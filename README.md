@@ -36,11 +36,29 @@ Database details (tables, migrations, DBeaver): [apps/api/README.md](apps/api/RE
 
 | What | URL |
 |------|-----|
-| Web app | http://localhost:5180 |
+| Web app (sign in) | http://localhost:5180/login |
 | API docs | http://localhost:8100/docs |
 | API health | http://localhost:8100/api/health |
 | Mailpit (test email inbox) | http://localhost:8035 |
 | SeaweedFS S3 endpoint | http://localhost:8333 |
+
+## Sign in (local sample data)
+
+After `pnpm --filter api db:seed`, every sample user has the password `Ticketing-Dev-2026`:
+
+| Email | Role | Sees |
+|-------|------|------|
+| admin@ticketing.example | Admin | Everything, plus Users and Settings |
+| rahul@ticketing.example | Agent | Acme and Globex projects |
+| sara@ticketing.example | Agent | Globex project only |
+| john@acme.example | Customer | Acme Corp tickets only |
+| mary@globex.example | Customer | Globex Ltd tickets only |
+
+Login cookies are `Secure`. Chrome, Edge and Firefox accept them on
+`http://localhost`; Safari does not. For Safari, set `COOKIE_SECURE=false` in
+`apps/api/.env` (local only, never in production).
+
+Password-reset and invite emails arrive in Mailpit: http://localhost:8035
 
 PostgreSQL listens on `localhost:5442` and Redis on `localhost:6389`. These are not the
 default ports, so this project can run next to others. Change them in `.env` if needed.

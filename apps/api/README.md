@@ -38,12 +38,14 @@ uv run alembic check               # fails if models and migrations differ
 New connection, PostgreSQL: host `127.0.0.1`, port `5442`, database `ticketing`,
 user and password from the root `.env`.
 
-### Sample users (no passwords until Step 3)
+### Sample users
+
+Local development only. Password for all of them: `Ticketing-Dev-2026`
 
 | Email | Role |
 |-------|------|
-| admin@ticketing.test | Admin |
-| rahul@ticketing.test | Agent (both projects) |
-| sara@ticketing.test | Agent (Globex) |
-| john@acme.test | Customer, Acme Corp |
-| mary@globex.test | Customer, Globex Ltd |
+| admin@ticketing.example | Admin |
+| rahul@ticketing.example | Agent (both projects) |
+| sara@ticketing.example | Agent (Globex) |
+| john@acme.example | Customer, Acme Corp |
+| mary@globex.example | Customer, Globex Ltd |

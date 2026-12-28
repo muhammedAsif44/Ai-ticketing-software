@@ -1,8 +1,9 @@
 """Sample data for local development.
 
 Run: uv run python -m app.seed
-Safe to run twice: if the admin user already exists, nothing is added.
-Never run against production.
+Safe to run twice: if the admin user already exists, no new rows are added
+(sample users without a password get the dev password).
+Refuses to run when ENVIRONMENT=production.
 """
 
 from dataclasses import dataclass
@@ -11,7 +12,9 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.db import SessionLocal
+from app.core.security import hash_password
 from app.models import (
     ActivityLog,
     Contact,
@@ -35,7 +38,16 @@ from app.models.enums import (
 )
 from app.schemas.custom_fields import CustomFields
 
-ADMIN_EMAIL = "admin@ticketing.test"
+ADMIN_EMAIL = "admin@ticketing.example"
+SAMPLE_EMAILS = (
+    ADMIN_EMAIL,
+    "rahul@ticketing.example",
+    "sara@ticketing.example",
+    "john@acme.example",
+    "mary@globex.example",
+)
+# Local development only. Every sample user gets this password.
+DEV_PASSWORD = "Ticketing-Dev-2026"
 
 # Rough sample due times. Real business-hour maths comes in Step 5.
 DUE_AFTER = {
@@ -68,6 +80,8 @@ def seed(db: Session) -> bool:
         select(User).where(func.lower(User.email) == ADMIN_EMAIL.lower())
     )
     if existing is not None:
+        set_dev_passwords(db)
+        db.commit()
         return False
 
     now = datetime.now(UTC)
@@ -75,12 +89,16 @@ def seed(db: Session) -> bool:
     # --- People ---
     admin = User(email=ADMIN_EMAIL, full_name="Aisha Admin", role=UserRole.ADMIN)
     rahul = User(
-        email="rahul@ticketing.test", full_name="Rahul Nair", role=UserRole.AGENT
+        email="rahul@ticketing.example", full_name="Rahul Nair", role=UserRole.AGENT
     )
-    sara = User(email="sara@ticketing.test", full_name="Sara Khan", role=UserRole.AGENT)
-    john = User(email="john@acme.test", full_name="John Miller", role=UserRole.CUSTOMER)
+    sara = User(
+        email="sara@ticketing.example", full_name="Sara Khan", role=UserRole.AGENT
+    )
+    john = User(
+        email="john@acme.example", full_name="John Miller", role=UserRole.CUSTOMER
+    )
     mary = User(
-        email="mary@globex.test", full_name="Mary Lopez", role=UserRole.CUSTOMER
+        email="mary@globex.example", full_name="Mary Lopez", role=UserRole.CUSTOMER
     )
     db.add_all([admin, rahul, sara, john, mary])
 
@@ -232,16 +250,34 @@ def seed(db: Session) -> bool:
             title=f"{payment_ticket.display_number} was assigned to you",
         )
     )
+    db.flush()
+    set_dev_passwords(db)
     db.commit()
     return True
 
 
+def set_dev_passwords(db: Session) -> int:
+    """Give sample users without a password the dev password."""
+    users = db.scalars(
+        select(User).where(
+            func.lower(User.email).in_(SAMPLE_EMAILS), User.password_hash.is_(None)
+        )
+    ).all()
+    for user in users:
+        user.password_hash = hash_password(DEV_PASSWORD)
+    return len(users)
+
+
 def main() -> None:
+    if get_settings().environment == "production":
+        raise SystemExit("Refusing to add sample data in production.")
     with SessionLocal() as db:
         if seed(db):
-            print("Sample data added. Admin:", ADMIN_EMAIL)
+            print("Sample data added.")
         else:
-            print("Sample data already exists. Nothing changed.")
+            print("Sample data already exists. No new rows added.")
+        print(f"Sample users: {', '.join(SAMPLE_EMAILS)}")
+        print(f"Password for all of them: {DEV_PASSWORD}")
 
 
 if __name__ == "__main__":

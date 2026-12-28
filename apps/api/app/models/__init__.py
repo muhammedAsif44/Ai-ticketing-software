@@ -3,6 +3,7 @@
 Alembic reads Base.metadata, which only knows the models that were imported.
 """
 
+from app.models.auth import AuthToken, RefreshToken
 from app.models.base import Base
 from app.models.conversation import (
     ActivityLog,
@@ -21,6 +22,7 @@ from app.models.user import User
 __all__ = [
     "ActivityLog",
     "Attachment",
+    "AuthToken",
     "Base",
     "Contact",
     "Customer",
@@ -30,6 +32,7 @@ __all__ = [
     "Project",
     "ProjectMember",
     "Rating",
+    "RefreshToken",
     "SavedReply",
     "Tag",
     "Ticket",

@@ -40,3 +40,8 @@ class TicketSource(StrEnum):
 class MessageVisibility(StrEnum):
     PUBLIC = "PUBLIC"  # customer can see it
     INTERNAL = "INTERNAL"  # staff only, never shown to customers
+
+
+class AuthTokenPurpose(StrEnum):
+    INVITE = "INVITE"
+    PASSWORD_RESET = "PASSWORD_RESET"

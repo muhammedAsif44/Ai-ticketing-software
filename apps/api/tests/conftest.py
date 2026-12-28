@@ -26,6 +26,9 @@ TEST_URL: str = _test_url
 
 # Must happen before app.core.db is imported anywhere.
 os.environ["DATABASE_URL"] = TEST_URL
+os.environ["ENVIRONMENT"] = "test"
+# Redis database 15 is only for tests; it is emptied before each auth test.
+os.environ["REDIS_URL"] = "redis://127.0.0.1:6389/15"
 get_settings.cache_clear()
 
 

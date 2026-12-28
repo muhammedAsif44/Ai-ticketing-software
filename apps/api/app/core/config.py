@@ -6,7 +6,9 @@ file exists. In production there is no .env file: the host sets the variables.
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # apps/api/app/core/config.py -> parents[2] is apps/api, where .env lives.
@@ -20,9 +22,36 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    environment: Literal["development", "test", "production"] = "development"
+
     database_url: str
     # Separate database for pytest, so tests never wipe development data.
     test_database_url: str | None = None
+    redis_url: str = "redis://127.0.0.1:6389/0"
+
+    # --- Auth ---
+    # Signs every token. Long and random; different in every environment.
+    jwt_secret: str = Field(min_length=32)
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    invite_token_hours: int = 72
+    password_reset_minutes: int = 30
+    # Secure cookies are only sent over HTTPS. Browsers also allow them on
+    # http://localhost (Chrome, Edge, Firefox; not Safari).
+    cookie_secure: bool = True
+    login_max_attempts: int = 5
+    login_window_seconds: int = 15 * 60
+
+    # --- Email ---
+    smtp_host: str = "127.0.0.1"
+    smtp_port: int = 1035
+    # Production mail servers usually need these. Mailpit does not.
+    smtp_starttls: bool = False
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    mail_from: str = "Ticketing System <no-reply@ticketing.example>"
+    # Where links in emails point (the web app).
+    web_base_url: str = "http://localhost:5180"
 
 
 @lru_cache

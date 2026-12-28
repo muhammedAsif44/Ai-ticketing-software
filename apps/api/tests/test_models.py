@@ -23,7 +23,7 @@ MakeTicket = Callable[[], Ticket]
 
 @pytest.fixture
 def user(db: Session) -> User:
-    u = User(email="agent@example.test", full_name="Test Agent", role=UserRole.AGENT)
+    u = User(email="agent@example.com", full_name="Test Agent", role=UserRole.AGENT)
     db.add(u)
     db.flush()
     return u
@@ -58,7 +58,7 @@ def assert_rejected(db: Session, sql: str, params: dict[str, object]) -> None:
 
 
 def test_email_is_unique_ignoring_case(db: Session, user: User) -> None:
-    db.add(User(email="AGENT@Example.TEST", full_name="Copy", role=UserRole.AGENT))
+    db.add(User(email="AGENT@Example.COM", full_name="Copy", role=UserRole.AGENT))
     with pytest.raises(IntegrityError):
         db.flush()
 
