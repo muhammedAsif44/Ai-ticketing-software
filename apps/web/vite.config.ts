@@ -10,7 +10,7 @@ export default defineConfig({
     strictPort: true,
     // Send /api/* to the FastAPI dev server, so the browser sees one origin.
     proxy: {
-      '/api': 'http://localhost:8100',
+      '/api': 'http://127.0.0.1:8100',
     },
   },
 })

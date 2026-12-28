@@ -25,10 +25,14 @@ uvx pre-commit install           # runs checks before each commit
 ## Daily use
 
 ```powershell
-docker compose up -d     # start the services
-docker compose ps        # every service should say (healthy)
-pnpm dev                 # start web and API together
+docker compose up -d           # start the services
+docker compose ps              # every service should say (healthy)
+pnpm --filter api db:migrate   # apply database migrations
+pnpm --filter api db:seed      # first time only: sample data
+pnpm dev                       # start web and API together
 ```
+
+Database details (tables, migrations, DBeaver): [apps/api/README.md](apps/api/README.md).
 
 | What | URL |
 |------|-----|

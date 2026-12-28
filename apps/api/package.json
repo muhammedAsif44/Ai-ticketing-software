@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "uv run fastapi dev app/main.py --port 8100",
     "test": "uv run pytest",
-    "lint": "uv run ruff check . && uv run ruff format --check . && uv run pyright"
+    "lint": "uv run ruff check . && uv run ruff format --check . && uv run pyright",
+    "db:migrate": "uv run alembic upgrade head",
+    "db:seed": "uv run python -m app.seed"
   }
 }
