@@ -10,8 +10,10 @@ from app.routers import (
     contacts,
     customers,
     health,
+    messages,
     projects,
     roles,
+    saved_replies,
     settings,
     tags,
     tickets,
@@ -38,4 +40,6 @@ app.include_router(contacts.router)
 app.include_router(projects.router)
 app.include_router(tickets.router)
 app.include_router(tags.router)
+app.include_router(messages.router)
+app.include_router(saved_replies.router)
 app.include_router(settings.router)

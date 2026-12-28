@@ -35,6 +35,63 @@ export type AssignRequest = {
 };
 
 /**
+ * AttachmentLink
+ *
+ * A download link that stops working at expires_at.
+ */
+export type AttachmentLink = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * AttachmentOut
+ */
+export type AttachmentOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * File Name
+     */
+    file_name: string;
+    /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Size Bytes
+     */
+    size_bytes: number;
+};
+
+/**
+ * Body_add_message
+ */
+export type BodyAddMessage = {
+    /**
+     * Body
+     */
+    body: string;
+    visibility?: MessageVisibility;
+    /**
+     * Mention Ids
+     */
+    mention_ids?: Array<string> | null;
+    /**
+     * Files
+     */
+    files?: Array<Blob | File> | null;
+};
+
+/**
  * ContactCreate
  */
 export type ContactCreate = {
@@ -341,6 +398,43 @@ export type MergeRequest = {
 };
 
 /**
+ * MessageOut
+ */
+export type MessageOut = {
+    /**
+     * Id
+     */
+    id: string;
+    visibility: MessageVisibility;
+    /**
+     * Body
+     */
+    body: string;
+    author: PersonRef;
+    /**
+     * From Staff
+     */
+    from_staff: boolean;
+    /**
+     * Attachments
+     */
+    attachments: Array<AttachmentOut>;
+    /**
+     * Mentions
+     */
+    mentions: Array<PersonRef>;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * MessageVisibility
+ */
+export type MessageVisibility = 'PUBLIC' | 'INTERNAL';
+
+/**
  * ModuleOut
  */
 export type ModuleOut = {
@@ -482,6 +576,27 @@ export type PersonRef = {
      * Full Name
      */
     full_name: string;
+};
+
+/**
+ * PresenceIn
+ */
+export type PresenceIn = {
+    /**
+     * State
+     */
+    state: 'viewing' | 'replying';
+};
+
+/**
+ * PresenceOut
+ */
+export type PresenceOut = {
+    user: PersonRef;
+    /**
+     * State
+     */
+    state: 'viewing' | 'replying';
 };
 
 /**
@@ -767,6 +882,51 @@ export type RolesOverview = {
      * Roles
      */
     roles: Array<RoleOut>;
+};
+
+/**
+ * SavedReplyIn
+ */
+export type SavedReplyIn = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Is Shared
+     */
+    is_shared?: boolean;
+};
+
+/**
+ * SavedReplyOut
+ */
+export type SavedReplyOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Is Shared
+     */
+    is_shared: boolean;
+    author: PersonRef;
+    /**
+     * Can Edit
+     */
+    can_edit: boolean;
 };
 
 /**
@@ -2528,6 +2688,373 @@ export type ListTagsResponses = {
 };
 
 export type ListTagsResponse = ListTagsResponses[keyof ListTagsResponses];
+
+export type ListMessagesData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/messages';
+};
+
+export type ListMessagesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMessagesError = ListMessagesErrors[keyof ListMessagesErrors];
+
+export type ListMessagesResponses = {
+    /**
+     * Response List Messages
+     *
+     * Successful Response
+     */
+    200: Array<MessageOut>;
+};
+
+export type ListMessagesResponse = ListMessagesResponses[keyof ListMessagesResponses];
+
+export type AddMessageData = {
+    body: BodyAddMessage;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/messages';
+};
+
+export type AddMessageErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Content Too Large
+     */
+    413: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddMessageError = AddMessageErrors[keyof AddMessageErrors];
+
+export type AddMessageResponses = {
+    /**
+     * Successful Response
+     */
+    201: MessageOut;
+};
+
+export type AddMessageResponse = AddMessageResponses[keyof AddMessageResponses];
+
+export type GetAttachmentLinkData = {
+    body?: never;
+    path: {
+        /**
+         * Attachment Id
+         */
+        attachment_id: string;
+    };
+    query?: never;
+    url: '/api/attachments/{attachment_id}/link';
+};
+
+export type GetAttachmentLinkErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAttachmentLinkError = GetAttachmentLinkErrors[keyof GetAttachmentLinkErrors];
+
+export type GetAttachmentLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: AttachmentLink;
+};
+
+export type GetAttachmentLinkResponse = GetAttachmentLinkResponses[keyof GetAttachmentLinkResponses];
+
+export type ListMentionableData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/mentionable';
+};
+
+export type ListMentionableErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMentionableError = ListMentionableErrors[keyof ListMentionableErrors];
+
+export type ListMentionableResponses = {
+    /**
+     * Response List Mentionable
+     *
+     * Successful Response
+     */
+    200: Array<StaffOption>;
+};
+
+export type ListMentionableResponse = ListMentionableResponses[keyof ListMentionableResponses];
+
+export type LeaveTicketData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/presence';
+};
+
+export type LeaveTicketErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LeaveTicketError = LeaveTicketErrors[keyof LeaveTicketErrors];
+
+export type LeaveTicketResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveTicketResponse = LeaveTicketResponses[keyof LeaveTicketResponses];
+
+export type HeartbeatData = {
+    body: PresenceIn;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/presence';
+};
+
+export type HeartbeatErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type HeartbeatError = HeartbeatErrors[keyof HeartbeatErrors];
+
+export type HeartbeatResponses = {
+    /**
+     * Response Heartbeat
+     *
+     * Successful Response
+     */
+    200: Array<PresenceOut>;
+};
+
+export type HeartbeatResponse = HeartbeatResponses[keyof HeartbeatResponses];
+
+export type ListSavedRepliesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string | null;
+    };
+    url: '/api/saved-replies';
+};
+
+export type ListSavedRepliesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSavedRepliesError = ListSavedRepliesErrors[keyof ListSavedRepliesErrors];
+
+export type ListSavedRepliesResponses = {
+    /**
+     * Response List Saved Replies
+     *
+     * Successful Response
+     */
+    200: Array<SavedReplyOut>;
+};
+
+export type ListSavedRepliesResponse = ListSavedRepliesResponses[keyof ListSavedRepliesResponses];
+
+export type CreateSavedReplyData = {
+    body: SavedReplyIn;
+    path?: never;
+    query?: never;
+    url: '/api/saved-replies';
+};
+
+export type CreateSavedReplyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateSavedReplyError = CreateSavedReplyErrors[keyof CreateSavedReplyErrors];
+
+export type CreateSavedReplyResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedReplyOut;
+};
+
+export type CreateSavedReplyResponse = CreateSavedReplyResponses[keyof CreateSavedReplyResponses];
+
+export type DeleteSavedReplyData = {
+    body?: never;
+    path: {
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/saved-replies/{reply_id}';
+};
+
+export type DeleteSavedReplyErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteSavedReplyError = DeleteSavedReplyErrors[keyof DeleteSavedReplyErrors];
+
+export type DeleteSavedReplyResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSavedReplyResponse = DeleteSavedReplyResponses[keyof DeleteSavedReplyResponses];
+
+export type UpdateSavedReplyData = {
+    body: SavedReplyIn;
+    path: {
+        /**
+         * Reply Id
+         */
+        reply_id: string;
+    };
+    query?: never;
+    url: '/api/saved-replies/{reply_id}';
+};
+
+export type UpdateSavedReplyErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateSavedReplyError = UpdateSavedReplyErrors[keyof UpdateSavedReplyErrors];
+
+export type UpdateSavedReplyResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedReplyOut;
+};
+
+export type UpdateSavedReplyResponse = UpdateSavedReplyResponses[keyof UpdateSavedReplyResponses];
 
 export type GetTicketRulesData = {
     body?: never;

@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react'
 import { toast } from 'sonner'
 import { OverdueBadge, PriorityBadge, ReopenedBadge, StatusBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Conversation } from '@/components/conversation'
 import { ErrorState } from '@/components/page'
 import { AssignDialog, EditTicketDialog, MergeDialog } from '@/components/ticket-dialogs'
 import { Button } from '@/components/ui/button'
@@ -82,6 +83,7 @@ function TicketView({ ticket }: { ticket: TicketDetail }) {
             </h2>
             <p className="mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{ticket.description}</p>
           </section>
+          <Conversation ticket={ticket} user={user} />
           {isStaff(user) && <HistorySection ticketId={ticket.id} />}
         </div>
         <DetailsPanel ticket={ticket} />

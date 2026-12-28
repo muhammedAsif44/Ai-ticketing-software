@@ -13,7 +13,12 @@ from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.services.errors import ConflictError, NotFoundError, ServiceError
+from app.services.errors import (
+    ConflictError,
+    NotFoundError,
+    ServiceError,
+    TooLargeError,
+)
 
 # Where FastAPI found the value. Not part of the field name.
 _SOURCES = {"body", "query", "path", "header", "cookie"}
@@ -65,6 +70,8 @@ def _service_status(exc: ServiceError) -> int:
         return status.HTTP_404_NOT_FOUND
     if isinstance(exc, ConflictError):
         return status.HTTP_409_CONFLICT
+    if isinstance(exc, TooLargeError):
+        return status.HTTP_413_CONTENT_TOO_LARGE
     return status.HTTP_400_BAD_REQUEST  # RuleError and anything else
 
 

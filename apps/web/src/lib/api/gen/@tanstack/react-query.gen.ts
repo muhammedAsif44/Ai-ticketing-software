@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { addProjectMember, assignTicket, changeStatus, createContact, createCustomer, createProject, createRole, createTicket, deleteRole, getCustomer, getHistory, getProject, getTicket, getTicketRules, health, invite, inviteAccept, listAssignable, listContacts, listCustomers, listMergeCandidates, listProjects, listRaiseProjects, listRoleOptions, listRoles, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
-import type { AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { addMessage, addProjectMember, assignTicket, changeStatus, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getCustomer, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listProjects, listRaiseProjects, listRoleOptions, listRoles, listSavedReplies, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
+import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -921,6 +921,192 @@ export const listTagsOptions = (options?: Options<ListTagsData>) => queryOptions
     },
     queryKey: listTagsQueryKey(options)
 });
+
+export const listMessagesQueryKey = (options: Options<ListMessagesData>) => createQueryKey('listMessages', options);
+
+/**
+ * List Messages
+ *
+ * Replies, and internal notes for staff who may read them. Oldest first.
+ */
+export const listMessagesOptions = (options: Options<ListMessagesData>) => queryOptions<ListMessagesResponse, ListMessagesError, ListMessagesResponse, ReturnType<typeof listMessagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMessages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMessagesQueryKey(options)
+});
+
+/**
+ * Add Message
+ *
+ * Post a reply (PUBLIC) or an internal note (INTERNAL, staff only), with files.
+ */
+export const addMessageMutation = (options?: Partial<Options<AddMessageData>>): UseMutationOptions<AddMessageResponse, AddMessageError, Options<AddMessageData>> => {
+    const mutationOptions: UseMutationOptions<AddMessageResponse, AddMessageError, Options<AddMessageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addMessage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getAttachmentLinkQueryKey = (options: Options<GetAttachmentLinkData>) => createQueryKey('getAttachmentLink', options);
+
+/**
+ * Get Attachment Link
+ *
+ * A download link that works for a minute.
+ */
+export const getAttachmentLinkOptions = (options: Options<GetAttachmentLinkData>) => queryOptions<GetAttachmentLinkResponse, GetAttachmentLinkError, GetAttachmentLinkResponse, ReturnType<typeof getAttachmentLinkQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAttachmentLink({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAttachmentLinkQueryKey(options)
+});
+
+export const listMentionableQueryKey = (options: Options<ListMentionableData>) => createQueryKey('listMentionable', options);
+
+/**
+ * List Mentionable
+ *
+ * Staff who can be @mentioned on this ticket.
+ */
+export const listMentionableOptions = (options: Options<ListMentionableData>) => queryOptions<ListMentionableResponse, ListMentionableError, ListMentionableResponse, ReturnType<typeof listMentionableQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMentionable({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMentionableQueryKey(options)
+});
+
+/**
+ * Leave Ticket
+ */
+export const leaveTicketMutation = (options?: Partial<Options<LeaveTicketData>>): UseMutationOptions<LeaveTicketResponse, LeaveTicketError, Options<LeaveTicketData>> => {
+    const mutationOptions: UseMutationOptions<LeaveTicketResponse, LeaveTicketError, Options<LeaveTicketData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await leaveTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Heartbeat
+ *
+ * I am here (viewing or replying). Returns the other staff here now.
+ */
+export const heartbeatMutation = (options?: Partial<Options<HeartbeatData>>): UseMutationOptions<HeartbeatResponse, HeartbeatError, Options<HeartbeatData>> => {
+    const mutationOptions: UseMutationOptions<HeartbeatResponse, HeartbeatError, Options<HeartbeatData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await heartbeat({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listSavedRepliesQueryKey = (options?: Options<ListSavedRepliesData>) => createQueryKey('listSavedReplies', options);
+
+/**
+ * List Saved Replies
+ *
+ * Your saved replies and the shared ones.
+ */
+export const listSavedRepliesOptions = (options?: Options<ListSavedRepliesData>) => queryOptions<ListSavedRepliesResponse, ListSavedRepliesError, ListSavedRepliesResponse, ReturnType<typeof listSavedRepliesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSavedReplies({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSavedRepliesQueryKey(options)
+});
+
+/**
+ * Create Saved Reply
+ */
+export const createSavedReplyMutation = (options?: Partial<Options<CreateSavedReplyData>>): UseMutationOptions<CreateSavedReplyResponse, CreateSavedReplyError, Options<CreateSavedReplyData>> => {
+    const mutationOptions: UseMutationOptions<CreateSavedReplyResponse, CreateSavedReplyError, Options<CreateSavedReplyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createSavedReply({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Saved Reply
+ */
+export const deleteSavedReplyMutation = (options?: Partial<Options<DeleteSavedReplyData>>): UseMutationOptions<DeleteSavedReplyResponse, DeleteSavedReplyError, Options<DeleteSavedReplyData>> => {
+    const mutationOptions: UseMutationOptions<DeleteSavedReplyResponse, DeleteSavedReplyError, Options<DeleteSavedReplyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteSavedReply({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update Saved Reply
+ */
+export const updateSavedReplyMutation = (options?: Partial<Options<UpdateSavedReplyData>>): UseMutationOptions<UpdateSavedReplyResponse, UpdateSavedReplyError, Options<UpdateSavedReplyData>> => {
+    const mutationOptions: UseMutationOptions<UpdateSavedReplyResponse, UpdateSavedReplyError, Options<UpdateSavedReplyData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateSavedReply({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getTicketRulesQueryKey = (options?: Options<GetTicketRulesData>) => createQueryKey('getTicketRules', options);
 

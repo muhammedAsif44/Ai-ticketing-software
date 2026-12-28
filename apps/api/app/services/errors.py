@@ -19,3 +19,7 @@ class ConflictError(ServiceError):
 
 class RuleError(ServiceError):
     """The request is valid input but breaks a business rule."""
+
+
+class TooLargeError(RuleError):
+    """An upload is bigger than allowed (413)."""

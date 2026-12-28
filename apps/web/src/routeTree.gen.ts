@@ -22,6 +22,7 @@ import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/ind
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
+import { Route as AppSettingsSavedRepliesRouteImport } from './routes/_app/settings/saved-replies'
 import { Route as AppSettingsTicketRulesRouteImport } from './routes/_app/settings/ticket-rules'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 import { Route as AppTicketsIndexRouteImport } from './routes/_app/tickets/index'
@@ -92,6 +93,11 @@ const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   path: '/settings/roles',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsSavedRepliesRoute = AppSettingsSavedRepliesRouteImport.update({
+  id: '/settings/saved-replies',
+  path: '/settings/saved-replies',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsTicketRulesRoute = AppSettingsTicketRulesRouteImport.update({
   id: '/settings/ticket-rules',
   path: '/settings/ticket-rules',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
+  '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
+  '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
+  '/_app/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/_app/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/customers/$customerId'
     | '/projects/$projectId'
     | '/settings/roles'
+    | '/settings/saved-replies'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/customers/$customerId'
     | '/projects/$projectId'
     | '/settings/roles'
+    | '/settings/saved-replies'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/_app/customers/$customerId'
     | '/_app/projects/$projectId'
     | '/_app/settings/roles'
+    | '/_app/settings/saved-replies'
     | '/_app/settings/ticket-rules'
     | '/_app/settings/users'
     | '/_app/tickets/$ticketId'
@@ -339,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRolesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/saved-replies': {
+      id: '/_app/settings/saved-replies'
+      path: '/settings/saved-replies'
+      fullPath: '/settings/saved-replies'
+      preLoaderRoute: typeof AppSettingsSavedRepliesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/ticket-rules': {
       id: '/_app/settings/ticket-rules'
       path: '/settings/ticket-rules'
@@ -383,6 +402,7 @@ interface AppRouteChildren {
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
+  AppSettingsSavedRepliesRoute: typeof AppSettingsSavedRepliesRoute
   AppSettingsTicketRulesRoute: typeof AppSettingsTicketRulesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppTicketsTicketIdRoute: typeof AppTicketsTicketIdRoute
@@ -399,6 +419,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
+  AppSettingsSavedRepliesRoute: AppSettingsSavedRepliesRoute,
   AppSettingsTicketRulesRoute: AppSettingsTicketRulesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppTicketsTicketIdRoute: AppTicketsTicketIdRoute,

@@ -4,6 +4,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   type LucideIcon,
+  MessageSquareText,
   Settings,
   ShieldCheck,
   Ticket,
@@ -51,6 +52,7 @@ export type AppPath =
   | '/settings/users'
   | '/settings/roles'
   | '/settings/ticket-rules'
+  | '/settings/saved-replies'
 
 export type NavLink = {
   to: AppPath
@@ -98,6 +100,8 @@ export const NAV: readonly NavEntry[] = [
       { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
       { to: '/settings/roles', label: 'Roles', icon: ShieldCheck, need: ['roles', 'read'] },
       { to: '/settings/ticket-rules', label: 'Ticket rules', icon: Timer, need: ['settings', 'read'] },
+      // Staff only: customers never have the right to edit tickets.
+      { to: '/settings/saved-replies', label: 'Saved replies', icon: MessageSquareText, need: ['tickets', 'update'] },
     ],
   },
 ]

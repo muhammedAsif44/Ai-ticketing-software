@@ -60,6 +60,18 @@ class Settings(BaseSettings):
     # Where links in emails point (the web app).
     web_base_url: str = "http://localhost:5180"
 
+    # --- Files (S3 or any S3-compatible store; SeaweedFS locally) ---
+    s3_endpoint_url: str | None = "http://127.0.0.1:8333"
+    s3_region: str = "us-east-1"
+    s3_bucket: str = "attachments"
+    # Empty: boto3 finds credentials itself (environment, instance role).
+    s3_access_key: str | None = None
+    s3_secret_key: str | None = None
+    attachment_max_bytes: int = 10 * 1024 * 1024
+    attachment_max_files: int = 5
+    # Download links work this many seconds, then expire.
+    attachment_link_seconds: int = 60
+
     @model_validator(mode="after")
     def production_is_safe(self) -> Self:
         if self.environment == "production" and not self.cookie_secure:

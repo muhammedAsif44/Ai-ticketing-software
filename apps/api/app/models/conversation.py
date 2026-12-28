@@ -14,10 +14,11 @@ from sqlalchemy import (
     Text,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enum
 from app.models.enums import MessageVisibility
+from app.models.user import User
 
 
 class Message(UUIDPrimaryKey, Timestamps, Base):
@@ -37,8 +38,30 @@ class Message(UUIDPrimaryKey, Timestamps, Base):
     body: Mapped[str] = mapped_column(Text)
     edited_at: Mapped[datetime | None]
 
+    author: Mapped[User] = relationship(lazy="joined")
+    # Files are added as their own rows (with message_id), so this list only reads.
+    attachments: Mapped[list["Attachment"]] = relationship(
+        lazy="selectin", order_by="Attachment.file_name", viewonly=True
+    )
+    mentions: Mapped[list[User]] = relationship(
+        secondary="message_mentions", lazy="selectin", order_by=User.full_name
+    )
+
     # Conversation is always read per ticket, oldest first.
     __table_args__ = (Index(None, "ticket_id", "created_at"),)
+
+
+class MessageMention(Base):
+    """A staff member named with @ in a message."""
+
+    __tablename__ = "message_mentions"
+
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), primary_key=True, index=True
+    )
 
 
 class Attachment(UUIDPrimaryKey, CreatedAt, Base):
@@ -96,6 +119,8 @@ class SavedReply(UUIDPrimaryKey, Timestamps, Base):
     )
     # False: only the author sees it. True: every agent sees it.
     is_shared: Mapped[bool] = mapped_column(server_default=text("false"))
+
+    created_by: Mapped[User] = relationship(lazy="joined")
 
 
 class Rating(UUIDPrimaryKey, CreatedAt, Base):
