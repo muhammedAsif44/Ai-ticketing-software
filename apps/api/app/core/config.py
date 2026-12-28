@@ -6,9 +6,9 @@ file exists. In production there is no .env file: the host sets the variables.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # apps/api/app/core/config.py -> parents[2] is apps/api, where .env lives.
@@ -36,8 +36,9 @@ class Settings(BaseSettings):
     refresh_token_days: int = 7
     invite_token_hours: int = 72
     password_reset_minutes: int = 30
-    # Secure cookies are only sent over HTTPS. Browsers also allow them on
-    # http://localhost (Chrome, Edge, Firefox; not Safari).
+    # Secure cookies are only sent over HTTPS. Local development runs on plain
+    # http://localhost, so apps/api/.env sets COOKIE_SECURE=false there.
+    # Production must keep it true (checked below).
     cookie_secure: bool = True
     login_max_attempts: int = 5
     login_window_seconds: int = 15 * 60
@@ -52,6 +53,12 @@ class Settings(BaseSettings):
     mail_from: str = "Ticketing System <no-reply@ticketing.example>"
     # Where links in emails point (the web app).
     web_base_url: str = "http://localhost:5180"
+
+    @model_validator(mode="after")
+    def production_is_safe(self) -> Self:
+        if self.environment == "production" and not self.cookie_secure:
+            raise ValueError("COOKIE_SECURE must be true in production (HTTPS only).")
+        return self
 
 
 @lru_cache

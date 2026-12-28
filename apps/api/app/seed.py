@@ -2,7 +2,7 @@
 
 Run: uv run python -m app.seed
 Safe to run twice: if the admin user already exists, no new rows are added
-(sample users without a password get the dev password).
+(the sample users' passwords are reset to the dev password).
 Refuses to run when ENVIRONMENT=production.
 """
 
@@ -46,8 +46,8 @@ SAMPLE_EMAILS = (
     "john@acme.example",
     "mary@globex.example",
 )
-# Local development only. Every sample user gets this password.
-DEV_PASSWORD = "Ticketing-Dev-2026"
+# Local development only. Every sample user gets this simple password.
+DEV_PASSWORD = "password123"
 
 # Rough sample due times. Real business-hour maths comes in Step 5.
 DUE_AFTER = {
@@ -257,11 +257,9 @@ def seed(db: Session) -> bool:
 
 
 def set_dev_passwords(db: Session) -> int:
-    """Give sample users without a password the dev password."""
+    """Set every sample user's password to the dev password (local use only)."""
     users = db.scalars(
-        select(User).where(
-            func.lower(User.email).in_(SAMPLE_EMAILS), User.password_hash.is_(None)
-        )
+        select(User).where(func.lower(User.email).in_(SAMPLE_EMAILS))
     ).all()
     for user in users:
         user.password_hash = hash_password(DEV_PASSWORD)
