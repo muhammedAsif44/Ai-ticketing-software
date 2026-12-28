@@ -1,52 +1,16 @@
 import uuid
-from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.core.db import get_db
-from app.core.rate_limit import get_redis
 from app.core.security import create_token, new_csrf_token
 from app.main import app
 from app.services import auth as auth_service
-from tests.auth_helpers import PASSWORD, World, build_world, csrf, login
+from tests.auth_helpers import PASSWORD, SentEmail, World, csrf, login, token_from
 
-SentEmail = tuple[str, str, str]
-
-
-@pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
-    """API client on the test session. https so Secure cookies are sent."""
-    # Fresh rate-limit counters (Redis database 15). redis types are incomplete.
-    get_redis().flushdb()  # pyright: ignore[reportUnknownMemberType]
-    app.dependency_overrides[get_db] = lambda: db
-    with TestClient(app, base_url="https://testserver") as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def world(db: Session) -> World:
-    return build_world(db)
-
-
-@pytest.fixture
-def outbox(monkeypatch: pytest.MonkeyPatch) -> list[SentEmail]:
-    """Catch emails instead of sending them."""
-    sent: list[SentEmail] = []
-
-    def fake_send(to: str, subject: str, body: str) -> None:
-        sent.append((to, subject, body))
-
-    monkeypatch.setattr("app.routers.auth.send_email", fake_send)
-    monkeypatch.setattr("app.routers.users.send_email", fake_send)
-    return sent
-
-
-def _token_from(body: str) -> str:
-    return body.split("token=")[1].split()[0]
+# client, world and outbox fixtures live in tests/conftest.py.
 
 
 # --- Login ---
@@ -238,7 +202,7 @@ def test_password_reset_flow(
     )
     assert answer.status_code == 202
     assert len(outbox) == 1 and outbox[0][0] == "agent@t.example"
-    token = _token_from(outbox[0][2])
+    token = token_from(outbox[0][2])
 
     new_password = "A-brand-new-password-9"
     confirm = client.post(
@@ -297,7 +261,7 @@ def test_admin_invites_customer_who_sets_password(
     )
     assert invite.status_code == 201
     assert invite.json()["customer_id"] == str(world.customer_a_company.id)
-    token = _token_from(outbox[0][2])
+    token = token_from(outbox[0][2])
 
     accept = client.post(
         "/api/auth/invite/accept",

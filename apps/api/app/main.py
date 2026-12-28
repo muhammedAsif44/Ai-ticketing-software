@@ -1,10 +1,21 @@
 """Starts the API. Run with: uv run fastapi dev app/main.py --port 8100"""
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 
+from app.core.errors import validation_error_handler
 from app.routers import auth, health, tickets, users
 
-app = FastAPI(title="Ticketing System API")
+
+def operation_id(route: APIRoute) -> str:
+    """Name each endpoint after its function (list_users, not
+    list_users_api_users_get), so the generated web client reads well."""
+    return route.name
+
+
+app = FastAPI(title="Ticketing System API", generate_unique_id_function=operation_id)
+app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(users.router)

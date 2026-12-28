@@ -90,3 +90,11 @@ def login(client: TestClient, email: str, password: str = PASSWORD):
 def csrf(client: TestClient) -> dict[str, str]:
     """The header the web app sends with every POST."""
     return {"X-CSRF-Token": client.cookies.get("csrf_token") or ""}
+
+
+SentEmail = tuple[str, str, str]  # (to, subject, body)
+
+
+def token_from(body: str) -> str:
+    """The one-time token from the link in an email body."""
+    return body.split("token=")[1].split()[0]

@@ -83,3 +83,48 @@ def db() -> Iterator[Session]:
             session.close()
             transaction.rollback()
     engine.dispose()
+
+
+# --- API fixtures shared by the route tests ---
+# Imported here, after DATABASE_URL is set above, so the app uses the test DB.
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.core.db import get_db  # noqa: E402
+from app.core.rate_limit import get_redis  # noqa: E402
+from app.main import app  # noqa: E402
+from tests.auth_helpers import SentEmail, World, build_world  # noqa: E402
+
+# Every module that sends email. The outbox fixture replaces them all.
+EMAIL_SENDERS = (
+    "app.routers.auth.send_email",
+    "app.routers.users.send_email",
+)
+
+
+@pytest.fixture
+def client(db: Session) -> Iterator[TestClient]:
+    """API client on the test session. https so Secure cookies are sent."""
+    # Fresh rate-limit counters (Redis database 15). redis types are incomplete.
+    get_redis().flushdb()  # pyright: ignore[reportUnknownMemberType]
+    app.dependency_overrides[get_db] = lambda: db
+    with TestClient(app, base_url="https://testserver") as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def world(db: Session) -> World:
+    return build_world(db)
+
+
+@pytest.fixture
+def outbox(monkeypatch: pytest.MonkeyPatch) -> list[SentEmail]:
+    """Catch emails instead of sending them."""
+    sent: list[SentEmail] = []
+
+    def fake_send(to: str, subject: str, body: str) -> None:
+        sent.append((to, subject, body))
+
+    for target in EMAIL_SENDERS:
+        monkeypatch.setattr(target, fake_send)
+    return sent
