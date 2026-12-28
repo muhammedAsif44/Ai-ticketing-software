@@ -41,6 +41,15 @@ function readCookie(name: string): string | undefined {
     ?.slice(name.length + 1)
 }
 
+/**
+ * False when this browser has no login session at all. The csrf_token cookie
+ * lives exactly as long as the refresh token, so without it there is nothing
+ * to refresh and no reason to ask the API who we are.
+ */
+export function hasSession(): boolean {
+  return readCookie('csrf_token') !== undefined
+}
+
 type ValidationItem = { loc?: unknown[]; msg?: unknown }
 
 /** Turn an error answer from FastAPI into an ApiError. */
@@ -108,7 +117,7 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
   let response = await send(request)
 
   const path = new URL(request.url).pathname
-  if (response.status === 401 && !NO_REFRESH_PATHS.includes(path)) {
+  if (response.status === 401 && !NO_REFRESH_PATHS.includes(path) && hasSession()) {
     // Another tab may have refreshed already, so retry even if this failed.
     // send() reads the CSRF cookie again: the refresh replaced it.
     await refreshSession()

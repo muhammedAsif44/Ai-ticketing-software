@@ -8,13 +8,18 @@ import {
   Ticket,
   Users,
 } from 'lucide-react'
+import { ApiError, hasSession } from './api/client'
 import { type CurrentUser, me, type UserRole } from './api/gen'
 
 export type Role = UserRole
 
 export const meQuery = queryOptions({
   queryKey: ['me'],
-  queryFn: async () => (await me()).data,
+  queryFn: async () => {
+    // Not signed in on this browser: answer at once, no 401s in the console.
+    if (!hasSession()) throw new ApiError(401, 'Not signed in.')
+    return (await me()).data
+  },
   retry: false,
   staleTime: 5 * 60 * 1000,
 })

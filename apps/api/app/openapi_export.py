@@ -13,7 +13,8 @@ from app.main import app
 
 def write_openapi(target: Path) -> None:
     text = json.dumps(app.openapi(), indent=2, ensure_ascii=False)
-    target.write_text(text + "\n", encoding="utf-8")
+    # Bytes, not write_text: on Windows write_text turns \n into \r\n.
+    target.write_bytes((text + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":

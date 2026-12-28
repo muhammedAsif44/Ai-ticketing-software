@@ -2,6 +2,8 @@ import type { ComponentProps } from 'react'
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 
 type FormFieldProps<T extends FieldValues> = {
   control: Control<T>
@@ -50,6 +52,110 @@ export function FormField<T extends FieldValues>({
             {fieldState.error && (
               <FieldError id={`${id}-error`} errors={[fieldState.error]} />
             )}
+          </Field>
+        )
+      }}
+    />
+  )
+}
+
+type TextareaFieldProps<T extends FieldValues> = {
+  control: Control<T>
+  name: FieldPath<T>
+  label: string
+  description?: string
+} & Omit<ComponentProps<typeof Textarea>, 'name' | 'id' | 'defaultValue' | 'value'>
+
+/** Same as FormField, for longer text. */
+export function TextareaField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  description,
+  ...textareaProps
+}: TextareaFieldProps<T>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const id = `field-${name}`
+        return (
+          <Field data-invalid={fieldState.invalid || undefined}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <Textarea
+              {...textareaProps}
+              {...field}
+              value={(field.value as string | undefined) ?? ''}
+              id={id}
+              aria-invalid={fieldState.invalid || undefined}
+              aria-describedby={fieldState.error ? `${id}-error` : undefined}
+            />
+            {description && <FieldDescription>{description}</FieldDescription>}
+            {fieldState.error && <FieldError id={`${id}-error`} errors={[fieldState.error]} />}
+          </Field>
+        )
+      }}
+    />
+  )
+}
+
+type SelectFieldProps<T extends FieldValues> = {
+  control: Control<T>
+  name: FieldPath<T>
+  label: string
+  /** value -> text shown */
+  items: Record<string, string>
+  placeholder?: string
+  description?: string
+  disabled?: boolean
+}
+
+/** A labelled drop-down wired to React Hook Form. */
+export function SelectField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  items,
+  placeholder = 'Choose...',
+  description,
+  disabled,
+}: SelectFieldProps<T>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const id = `field-${name}`
+        return (
+          <Field data-invalid={fieldState.invalid || undefined}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <Select
+              items={items}
+              value={(field.value as string | undefined) || null}
+              onValueChange={(value) => field.onChange(value ?? '')}
+              disabled={disabled}
+            >
+              <SelectTrigger
+                id={id}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                className="w-full"
+                aria-invalid={fieldState.invalid || undefined}
+                aria-describedby={fieldState.error ? `${id}-error` : undefined}
+              >
+                <SelectValue placeholder={placeholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(items).map(([value, text]) => (
+                  <SelectItem key={value} value={value}>
+                    {text}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {description && <FieldDescription>{description}</FieldDescription>}
+            {fieldState.error && <FieldError id={`${id}-error`} errors={[fieldState.error]} />}
           </Field>
         )
       }}
