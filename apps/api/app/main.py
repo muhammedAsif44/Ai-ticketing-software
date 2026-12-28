@@ -12,6 +12,8 @@ from app.routers import (
     health,
     projects,
     roles,
+    settings,
+    tags,
     tickets,
     users,
 )
@@ -35,3 +37,5 @@ app.include_router(customers.router)
 app.include_router(contacts.router)
 app.include_router(projects.router)
 app.include_router(tickets.router)
+app.include_router(tags.router)
+app.include_router(settings.router)

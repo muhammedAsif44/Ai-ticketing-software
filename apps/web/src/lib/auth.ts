@@ -7,6 +7,7 @@ import {
   Settings,
   ShieldCheck,
   Ticket,
+  Timer,
   Users,
 } from 'lucide-react'
 import { ApiError, hasSession } from './api/client'
@@ -42,7 +43,14 @@ export function can(user: CurrentUser, module: Module, action: Action): boolean 
 }
 
 /** Every page that has its own menu entry. */
-export type AppPath = '/' | '/tickets' | '/customers' | '/projects' | '/settings/users' | '/settings/roles'
+export type AppPath =
+  | '/'
+  | '/tickets'
+  | '/customers'
+  | '/projects'
+  | '/settings/users'
+  | '/settings/roles'
+  | '/settings/ticket-rules'
 
 export type NavLink = {
   to: AppPath
@@ -89,6 +97,7 @@ export const NAV: readonly NavEntry[] = [
     children: [
       { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
       { to: '/settings/roles', label: 'Roles', icon: ShieldCheck, need: ['roles', 'read'] },
+      { to: '/settings/ticket-rules', label: 'Ticket rules', icon: Timer, need: ['settings', 'read'] },
     ],
   },
 ]

@@ -19,6 +19,22 @@ export type ActionOut = {
 };
 
 /**
+ * AssignRequest
+ *
+ * The owner (one person) and helpers. Helpers replace the old list.
+ */
+export type AssignRequest = {
+    /**
+     * Owner Id
+     */
+    owner_id: string | null;
+    /**
+     * Helper Ids
+     */
+    helper_ids?: Array<string>;
+};
+
+/**
  * ContactCreate
  */
 export type ContactCreate = {
@@ -225,6 +241,35 @@ export type HealthResponse = {
 };
 
 /**
+ * HistoryEntry
+ */
+export type HistoryEntry = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    actor: PersonRef | null;
+    /**
+     * Details
+     */
+    details: {
+        [key: string]: unknown;
+    };
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * InviteAccept
  */
 export type InviteAccept = {
@@ -283,6 +328,16 @@ export type MemberAdd = {
      * User Id
      */
     user_id: string;
+};
+
+/**
+ * MergeRequest
+ */
+export type MergeRequest = {
+    /**
+     * Target Id
+     */
+    target_id: string;
 };
 
 /**
@@ -416,6 +471,31 @@ export type PasswordResetRequest = {
 };
 
 /**
+ * PersonRef
+ */
+export type PersonRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Full Name
+     */
+    full_name: string;
+};
+
+/**
+ * PriorityTarget
+ */
+export type PriorityTarget = {
+    priority: TicketPriority;
+    /**
+     * Target Hours
+     */
+    target_hours: number | null;
+};
+
+/**
  * ProjectCreate
  */
 export type ProjectCreate = {
@@ -476,6 +556,26 @@ export type ProjectDetail = {
 };
 
 /**
+ * ProjectOption
+ *
+ * A project someone may raise a ticket in.
+ */
+export type ProjectOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+};
+
+/**
  * ProjectOut
  */
 export type ProjectOut = {
@@ -511,6 +611,28 @@ export type ProjectOut = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * ProjectRef
+ */
+export type ProjectRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Customer Id
+     */
+    customer_id: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
 };
 
 /**
@@ -648,6 +770,31 @@ export type RolesOverview = {
 };
 
 /**
+ * StaffOption
+ */
+export type StaffOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Full Name
+     */
+    full_name: string;
+    /**
+     * Role Label
+     */
+    role_label: string;
+};
+
+/**
+ * StatusChange
+ */
+export type StatusChange = {
+    status: TicketStatus;
+};
+
+/**
  * TeamMember
  */
 export type TeamMember = {
@@ -675,9 +822,150 @@ export type TeamMember = {
 };
 
 /**
+ * TicketCreate
+ */
+export type TicketCreate = {
+    /**
+     * Project Id
+     */
+    project_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    type: TicketType;
+    priority?: TicketPriority | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string>;
+};
+
+/**
+ * TicketDetail
+ */
+export type TicketDetail = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Number
+     */
+    number: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description: string;
+    type: TicketType;
+    priority: TicketPriority;
+    status: TicketStatus;
+    source: TicketSource;
+    project: ProjectRef;
+    owner: PersonRef | null;
+    /**
+     * Helpers
+     */
+    helpers: Array<PersonRef>;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    created_by: PersonRef;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Due At
+     */
+    due_at: string | null;
+    /**
+     * Resolved At
+     */
+    resolved_at: string | null;
+    /**
+     * Closed At
+     */
+    closed_at: string | null;
+    /**
+     * Is Overdue
+     */
+    is_overdue: boolean;
+    /**
+     * Reopen Count
+     */
+    reopen_count: number;
+    merged_into: TicketRef | null;
+    /**
+     * Allowed Statuses
+     */
+    allowed_statuses: Array<TicketStatus>;
+};
+
+/**
  * TicketPriority
  */
 export type TicketPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+/**
+ * TicketRef
+ */
+export type TicketRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Number
+     */
+    number: string;
+    /**
+     * Title
+     */
+    title: string;
+    status: TicketStatus;
+};
+
+/**
+ * TicketRules
+ *
+ * Business hours and the target time per priority, used for due dates.
+ */
+export type TicketRules = {
+    /**
+     * Timezone
+     */
+    timezone: string;
+    /**
+     * Work Days
+     */
+    work_days: Array<number>;
+    /**
+     * Day Start
+     */
+    day_start: string;
+    /**
+     * Day End
+     */
+    day_end: string;
+    /**
+     * Targets
+     */
+    targets: Array<PriorityTarget>;
+};
 
 /**
  * TicketScope
@@ -687,6 +975,11 @@ export type TicketPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 export type TicketScope = 'TEAM' | 'ALL';
 
 /**
+ * TicketSource
+ */
+export type TicketSource = 'PORTAL' | 'EMAIL' | 'MANUAL';
+
+/**
  * TicketStatus
  */
 export type TicketStatus = 'NEW' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_CUSTOMER' | 'RESOLVED' | 'CLOSED';
@@ -694,7 +987,7 @@ export type TicketStatus = 'NEW' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_CUSTOME
 /**
  * TicketSummary
  *
- * Minimal ticket shape. Step 5 adds the full ticket screens and fields.
+ * One row in a ticket list.
  */
 export type TicketSummary = {
     /**
@@ -723,6 +1016,33 @@ export type TicketSummary = {
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * TicketType
+ */
+export type TicketType = 'BUG' | 'FEATURE_REQUEST' | 'SUPPORT_QUESTION';
+
+/**
+ * TicketUpdate
+ *
+ * Only the fields that are sent are changed. tags replaces the list.
+ */
+export type TicketUpdate = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    type?: TicketType | null;
+    priority?: TicketPriority | null;
+    /**
+     * Tags
+     */
+    tags?: Array<string> | null;
 };
 
 /**
@@ -1823,6 +2143,57 @@ export type ListTicketsResponses = {
 
 export type ListTicketsResponse = ListTicketsResponses[keyof ListTicketsResponses];
 
+export type CreateTicketData = {
+    body: TicketCreate;
+    path?: never;
+    query?: never;
+    url: '/api/tickets';
+};
+
+export type CreateTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTicketError = CreateTicketErrors[keyof CreateTicketErrors];
+
+export type CreateTicketResponses = {
+    /**
+     * Successful Response
+     */
+    201: TicketDetail;
+};
+
+export type CreateTicketResponse = CreateTicketResponses[keyof CreateTicketResponses];
+
+export type ListRaiseProjectsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/projects';
+};
+
+export type ListRaiseProjectsResponses = {
+    /**
+     * Response List Raise Projects
+     *
+     * Successful Response
+     */
+    200: Array<ProjectOption>;
+};
+
+export type ListRaiseProjectsResponse = ListRaiseProjectsResponses[keyof ListRaiseProjectsResponses];
+
 export type GetTicketData = {
     body?: never;
     path: {
@@ -1852,7 +2223,349 @@ export type GetTicketResponses = {
     /**
      * Successful Response
      */
-    200: TicketSummary;
+    200: TicketDetail;
 };
 
 export type GetTicketResponse = GetTicketResponses[keyof GetTicketResponses];
+
+export type UpdateTicketData = {
+    body: TicketUpdate;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}';
+};
+
+export type UpdateTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateTicketError = UpdateTicketErrors[keyof UpdateTicketErrors];
+
+export type UpdateTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type UpdateTicketResponse = UpdateTicketResponses[keyof UpdateTicketResponses];
+
+export type AssignTicketData = {
+    body: AssignRequest;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/assign';
+};
+
+export type AssignTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AssignTicketError = AssignTicketErrors[keyof AssignTicketErrors];
+
+export type AssignTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type AssignTicketResponse = AssignTicketResponses[keyof AssignTicketResponses];
+
+export type ChangeStatusData = {
+    body: StatusChange;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/status';
+};
+
+export type ChangeStatusErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeStatusError = ChangeStatusErrors[keyof ChangeStatusErrors];
+
+export type ChangeStatusResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type ChangeStatusResponse = ChangeStatusResponses[keyof ChangeStatusResponses];
+
+export type MergeTicketData = {
+    body: MergeRequest;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/merge';
+};
+
+export type MergeTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MergeTicketError = MergeTicketErrors[keyof MergeTicketErrors];
+
+export type MergeTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type MergeTicketResponse = MergeTicketResponses[keyof MergeTicketResponses];
+
+export type ListMergeCandidatesData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: {
+        /**
+         * Search
+         */
+        search?: string | null;
+    };
+    url: '/api/tickets/{ticket_id}/merge-candidates';
+};
+
+export type ListMergeCandidatesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMergeCandidatesError = ListMergeCandidatesErrors[keyof ListMergeCandidatesErrors];
+
+export type ListMergeCandidatesResponses = {
+    /**
+     * Response List Merge Candidates
+     *
+     * Successful Response
+     */
+    200: Array<TicketRef>;
+};
+
+export type ListMergeCandidatesResponse = ListMergeCandidatesResponses[keyof ListMergeCandidatesResponses];
+
+export type GetHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/history';
+};
+
+export type GetHistoryErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetHistoryError = GetHistoryErrors[keyof GetHistoryErrors];
+
+export type GetHistoryResponses = {
+    /**
+     * Response Get History
+     *
+     * Successful Response
+     */
+    200: Array<HistoryEntry>;
+};
+
+export type GetHistoryResponse = GetHistoryResponses[keyof GetHistoryResponses];
+
+export type ListAssignableData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/assignable';
+};
+
+export type ListAssignableErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListAssignableError = ListAssignableErrors[keyof ListAssignableErrors];
+
+export type ListAssignableResponses = {
+    /**
+     * Response List Assignable
+     *
+     * Successful Response
+     */
+    200: Array<StaffOption>;
+};
+
+export type ListAssignableResponse = ListAssignableResponses[keyof ListAssignableResponses];
+
+export type ListTagsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Search
+         */
+        search?: string | null;
+    };
+    url: '/api/tags';
+};
+
+export type ListTagsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTagsError = ListTagsErrors[keyof ListTagsErrors];
+
+export type ListTagsResponses = {
+    /**
+     * Response List Tags
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type ListTagsResponse = ListTagsResponses[keyof ListTagsResponses];
+
+export type GetTicketRulesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/settings/ticket-rules';
+};
+
+export type GetTicketRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketRules;
+};
+
+export type GetTicketRulesResponse = GetTicketRulesResponses[keyof GetTicketRulesResponses];
+
+export type UpdateTicketRulesData = {
+    body: TicketRules;
+    path?: never;
+    query?: never;
+    url: '/api/settings/ticket-rules';
+};
+
+export type UpdateTicketRulesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateTicketRulesError = UpdateTicketRulesErrors[keyof UpdateTicketRulesErrors];
+
+export type UpdateTicketRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketRules;
+};
+
+export type UpdateTicketRulesResponse = UpdateTicketRulesResponses[keyof UpdateTicketRulesResponses];

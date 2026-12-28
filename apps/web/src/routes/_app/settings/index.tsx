@@ -1,14 +1,17 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { guardPage } from '@/lib/guards'
+import { canSee, isNavGroup, NAV } from '@/lib/auth'
+
+const SETTINGS_PAGES = NAV.flatMap((entry) =>
+  isNavGroup(entry) && entry.id === 'settings' ? entry.children : [],
+)
 
 /**
- * /settings has no page of its own: open the first section.
- * Its sections (Users, and later Roles, Ticket rules, Saved replies) are in
- * the Settings part of the left menu.
+ * /settings has no page of its own: open the first settings page this
+ * person may see (Users, Roles, Ticket rules, in menu order).
  */
 export const Route = createFileRoute('/_app/settings/')({
-  beforeLoad: (options) => {
-    guardPage('/settings/users')(options)
-    throw redirect({ to: '/settings/users', replace: true })
+  beforeLoad: ({ context }) => {
+    const first = SETTINGS_PAGES.find((page) => canSee(context.user, page.to))
+    throw redirect({ to: first?.to ?? '/forbidden', replace: true })
   },
 })

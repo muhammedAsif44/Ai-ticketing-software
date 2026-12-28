@@ -187,3 +187,13 @@ def require_ticket_access(
 
 
 TicketDep = Annotated[Ticket, Depends(require_ticket_access)]
+
+
+def require_staff(user: CurrentUserDep) -> User:
+    """Admins and agents only. Customers get 403."""
+    if user.role == UserRole.CUSTOMER:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only staff can do this.")
+    return user
+
+
+StaffDep = Annotated[User, Depends(require_staff)]

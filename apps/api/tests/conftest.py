@@ -7,6 +7,7 @@ database if needed, and runs every migration on it.
 
 import os
 from collections.abc import Iterator
+from datetime import datetime
 
 import pytest
 from alembic import command
@@ -118,6 +119,15 @@ def client(db: Session) -> Iterator[TestClient]:
 @pytest.fixture
 def world(db: Session) -> World:
     return build_world(db)
+
+
+@pytest.fixture
+def frozen_clock(monkeypatch: pytest.MonkeyPatch) -> datetime:
+    """The app's clock stops at FIXED_NOW (Tuesday 10:00 in Kolkata)."""
+    from tests.ticket_helpers import FIXED_NOW
+
+    monkeypatch.setattr("app.core.clock.utcnow", lambda: FIXED_NOW)
+    return FIXED_NOW
 
 
 @pytest.fixture

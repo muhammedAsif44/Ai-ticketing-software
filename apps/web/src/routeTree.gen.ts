@@ -16,14 +16,17 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppForbiddenRouteImport } from './routes/_app/forbidden'
-import { Route as AppTicketsRouteImport } from './routes/_app/tickets'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
+import { Route as AppSettingsTicketRulesRouteImport } from './routes/_app/settings/ticket-rules'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
+import { Route as AppTicketsIndexRouteImport } from './routes/_app/tickets/index'
+import { Route as AppTicketsTicketIdRouteImport } from './routes/_app/tickets/$ticketId'
+import { Route as AppTicketsNewRouteImport } from './routes/_app/tickets/new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -59,11 +62,6 @@ const AppForbiddenRoute = AppForbiddenRouteImport.update({
   path: '/forbidden',
   getParentRoute: () => AppRoute,
 } as any)
-const AppTicketsRoute = AppTicketsRouteImport.update({
-  id: '/tickets',
-  path: '/tickets',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -94,9 +92,29 @@ const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   path: '/settings/roles',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsTicketRulesRoute = AppSettingsTicketRulesRouteImport.update({
+  id: '/settings/ticket-rules',
+  path: '/settings/ticket-rules',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsUsersRoute = AppSettingsUsersRouteImport.update({
   id: '/settings/users',
   path: '/settings/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTicketsIndexRoute = AppTicketsIndexRouteImport.update({
+  id: '/tickets/',
+  path: '/tickets/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTicketsTicketIdRoute = AppTicketsTicketIdRouteImport.update({
+  id: '/tickets/$ticketId',
+  path: '/tickets/$ticketId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTicketsNewRoute = AppTicketsNewRouteImport.update({
+  id: '/tickets/new',
+  path: '/tickets/new',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -107,14 +125,17 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/forbidden': typeof AppForbiddenRoute
-  '/tickets': typeof AppTicketsRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
+  '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
+  '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
+  '/tickets/new': typeof AppTicketsNewRoute
   '/customers/': typeof AppCustomersIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/tickets/': typeof AppTicketsIndexRoute
 }
 export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
@@ -122,15 +143,18 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/forbidden': typeof AppForbiddenRoute
-  '/tickets': typeof AppTicketsRoute
   '/': typeof AppIndexRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
+  '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
+  '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
+  '/tickets/new': typeof AppTicketsNewRoute
   '/customers': typeof AppCustomersIndexRoute
   '/projects': typeof AppProjectsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/tickets': typeof AppTicketsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -140,15 +164,18 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_app/forbidden': typeof AppForbiddenRoute
-  '/_app/tickets': typeof AppTicketsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
+  '/_app/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
+  '/_app/tickets/$ticketId': typeof AppTicketsTicketIdRoute
+  '/_app/tickets/new': typeof AppTicketsNewRoute
   '/_app/customers/': typeof AppCustomersIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/_app/tickets/': typeof AppTicketsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -159,14 +186,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/forbidden'
-    | '/tickets'
     | '/customers/$customerId'
     | '/projects/$projectId'
     | '/settings/roles'
+    | '/settings/ticket-rules'
     | '/settings/users'
+    | '/tickets/$ticketId'
+    | '/tickets/new'
     | '/customers/'
     | '/projects/'
     | '/settings/'
+    | '/tickets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invite'
@@ -174,15 +204,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/forbidden'
-    | '/tickets'
     | '/'
     | '/customers/$customerId'
     | '/projects/$projectId'
     | '/settings/roles'
+    | '/settings/ticket-rules'
     | '/settings/users'
+    | '/tickets/$ticketId'
+    | '/tickets/new'
     | '/customers'
     | '/projects'
     | '/settings'
+    | '/tickets'
   id:
     | '__root__'
     | '/_app'
@@ -191,15 +224,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/_app/forbidden'
-    | '/_app/tickets'
     | '/_app/'
     | '/_app/customers/$customerId'
     | '/_app/projects/$projectId'
     | '/_app/settings/roles'
+    | '/_app/settings/ticket-rules'
     | '/_app/settings/users'
+    | '/_app/tickets/$ticketId'
+    | '/_app/tickets/new'
     | '/_app/customers/'
     | '/_app/projects/'
     | '/_app/settings/'
+    | '/_app/tickets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,13 +297,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppForbiddenRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/tickets': {
-      id: '/_app/tickets'
-      path: '/tickets'
-      fullPath: '/tickets'
-      preLoaderRoute: typeof AppTicketsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/customers/': {
       id: '/_app/customers/'
       path: '/customers'
@@ -310,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRolesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/ticket-rules': {
+      id: '/_app/settings/ticket-rules'
+      path: '/settings/ticket-rules'
+      fullPath: '/settings/ticket-rules'
+      preLoaderRoute: typeof AppSettingsTicketRulesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/users': {
       id: '/_app/settings/users'
       path: '/settings/users'
@@ -317,33 +353,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsUsersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/tickets/': {
+      id: '/_app/tickets/'
+      path: '/tickets'
+      fullPath: '/tickets/'
+      preLoaderRoute: typeof AppTicketsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tickets/$ticketId': {
+      id: '/_app/tickets/$ticketId'
+      path: '/tickets/$ticketId'
+      fullPath: '/tickets/$ticketId'
+      preLoaderRoute: typeof AppTicketsTicketIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tickets/new': {
+      id: '/_app/tickets/new'
+      path: '/tickets/new'
+      fullPath: '/tickets/new'
+      preLoaderRoute: typeof AppTicketsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppForbiddenRoute: typeof AppForbiddenRoute
-  AppTicketsRoute: typeof AppTicketsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
+  AppSettingsTicketRulesRoute: typeof AppSettingsTicketRulesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
+  AppTicketsTicketIdRoute: typeof AppTicketsTicketIdRoute
+  AppTicketsNewRoute: typeof AppTicketsNewRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+  AppTicketsIndexRoute: typeof AppTicketsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppForbiddenRoute: AppForbiddenRoute,
-  AppTicketsRoute: AppTicketsRoute,
   AppIndexRoute: AppIndexRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
+  AppSettingsTicketRulesRoute: AppSettingsTicketRulesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
+  AppTicketsTicketIdRoute: AppTicketsTicketIdRoute,
+  AppTicketsNewRoute: AppTicketsNewRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
+  AppTicketsIndexRoute: AppTicketsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

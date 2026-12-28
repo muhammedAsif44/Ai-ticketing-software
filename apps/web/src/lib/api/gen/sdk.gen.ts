@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, HealthData, HealthErrors, HealthResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListTicketsData, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
+import type { AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRaiseProjectsData, ListRaiseProjectsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTicketsData, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -284,6 +284,120 @@ export const removeProjectMember = <ThrowOnError extends boolean = true>(options
 export const listTickets = <ThrowOnError extends boolean = true>(options?: Options<ListTicketsData, ThrowOnError>): RequestResult<ListTicketsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListTicketsResponses, unknown, ThrowOnError>({ url: '/api/tickets', ...options });
 
 /**
+ * Create Ticket
+ */
+export const createTicket = <ThrowOnError extends boolean = true>(options: Options<CreateTicketData, ThrowOnError>): RequestResult<CreateTicketResponses, CreateTicketErrors, ThrowOnError> => (options.client ?? client).post<CreateTicketResponses, CreateTicketErrors, ThrowOnError>({
+    url: '/api/tickets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Raise Projects
+ *
+ * Projects this person may raise a ticket in.
+ */
+export const listRaiseProjects = <ThrowOnError extends boolean = true>(options?: Options<ListRaiseProjectsData, ThrowOnError>): RequestResult<ListRaiseProjectsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListRaiseProjectsResponses, unknown, ThrowOnError>({ url: '/api/tickets/projects', ...options });
+
+/**
  * Get Ticket
  */
 export const getTicket = <ThrowOnError extends boolean = true>(options: Options<GetTicketData, ThrowOnError>): RequestResult<GetTicketResponses, GetTicketErrors, ThrowOnError> => (options.client ?? client).get<GetTicketResponses, GetTicketErrors, ThrowOnError>({ url: '/api/tickets/{ticket_id}', ...options });
+
+/**
+ * Update Ticket
+ */
+export const updateTicket = <ThrowOnError extends boolean = true>(options: Options<UpdateTicketData, ThrowOnError>): RequestResult<UpdateTicketResponses, UpdateTicketErrors, ThrowOnError> => (options.client ?? client).patch<UpdateTicketResponses, UpdateTicketErrors, ThrowOnError>({
+    url: '/api/tickets/{ticket_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Assign Ticket
+ */
+export const assignTicket = <ThrowOnError extends boolean = true>(options: Options<AssignTicketData, ThrowOnError>): RequestResult<AssignTicketResponses, AssignTicketErrors, ThrowOnError> => (options.client ?? client).post<AssignTicketResponses, AssignTicketErrors, ThrowOnError>({
+    url: '/api/tickets/{ticket_id}/assign',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Change Status
+ */
+export const changeStatus = <ThrowOnError extends boolean = true>(options: Options<ChangeStatusData, ThrowOnError>): RequestResult<ChangeStatusResponses, ChangeStatusErrors, ThrowOnError> => (options.client ?? client).post<ChangeStatusResponses, ChangeStatusErrors, ThrowOnError>({
+    url: '/api/tickets/{ticket_id}/status',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Merge Ticket
+ *
+ * Merge this ticket into another one. Returns the ticket it went into.
+ */
+export const mergeTicket = <ThrowOnError extends boolean = true>(options: Options<MergeTicketData, ThrowOnError>): RequestResult<MergeTicketResponses, MergeTicketErrors, ThrowOnError> => (options.client ?? client).post<MergeTicketResponses, MergeTicketErrors, ThrowOnError>({
+    url: '/api/tickets/{ticket_id}/merge',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Merge Candidates
+ */
+export const listMergeCandidates = <ThrowOnError extends boolean = true>(options: Options<ListMergeCandidatesData, ThrowOnError>): RequestResult<ListMergeCandidatesResponses, ListMergeCandidatesErrors, ThrowOnError> => (options.client ?? client).get<ListMergeCandidatesResponses, ListMergeCandidatesErrors, ThrowOnError>({ url: '/api/tickets/{ticket_id}/merge-candidates', ...options });
+
+/**
+ * Get History
+ *
+ * Every change, oldest first. Staff only.
+ */
+export const getHistory = <ThrowOnError extends boolean = true>(options: Options<GetHistoryData, ThrowOnError>): RequestResult<GetHistoryResponses, GetHistoryErrors, ThrowOnError> => (options.client ?? client).get<GetHistoryResponses, GetHistoryErrors, ThrowOnError>({ url: '/api/tickets/{ticket_id}/history', ...options });
+
+/**
+ * List Assignable
+ *
+ * Staff who may own or help on this ticket.
+ */
+export const listAssignable = <ThrowOnError extends boolean = true>(options: Options<ListAssignableData, ThrowOnError>): RequestResult<ListAssignableResponses, ListAssignableErrors, ThrowOnError> => (options.client ?? client).get<ListAssignableResponses, ListAssignableErrors, ThrowOnError>({ url: '/api/tickets/{ticket_id}/assignable', ...options });
+
+/**
+ * List Tags
+ *
+ * Tag names for autocomplete, up to 20.
+ */
+export const listTags = <ThrowOnError extends boolean = true>(options?: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, ListTagsErrors, ThrowOnError> => (options?.client ?? client).get<ListTagsResponses, ListTagsErrors, ThrowOnError>({ url: '/api/tags', ...options });
+
+/**
+ * Get Ticket Rules
+ */
+export const getTicketRules = <ThrowOnError extends boolean = true>(options?: Options<GetTicketRulesData, ThrowOnError>): RequestResult<GetTicketRulesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetTicketRulesResponses, unknown, ThrowOnError>({ url: '/api/settings/ticket-rules', ...options });
+
+/**
+ * Update Ticket Rules
+ *
+ * New rules apply to new tickets and to later priority changes.
+ */
+export const updateTicketRules = <ThrowOnError extends boolean = true>(options: Options<UpdateTicketRulesData, ThrowOnError>): RequestResult<UpdateTicketRulesResponses, UpdateTicketRulesErrors, ThrowOnError> => (options.client ?? client).put<UpdateTicketRulesResponses, UpdateTicketRulesErrors, ThrowOnError>({
+    url: '/api/settings/ticket-rules',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

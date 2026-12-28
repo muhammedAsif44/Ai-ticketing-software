@@ -1,0 +1,410 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { useDeferredValue, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { StatusBadge } from '@/components/badges'
+import { FormField, SelectField, TextareaField } from '@/components/form-field'
+import { TagsField } from '@/components/tag-input'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { errorMessage } from '@/lib/api/client'
+import type { TicketDetail, TicketPriority, TicketRef, TicketType } from '@/lib/api/gen'
+import {
+  assignTicketMutation,
+  listAssignableOptions,
+  listMergeCandidatesOptions,
+  mergeTicketMutation,
+  updateTicketMutation,
+} from '@/lib/api/gen/@tanstack/react-query.gen'
+import { invalidate } from '@/lib/api/queries'
+import { showFormError } from '@/lib/forms'
+import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { ticketDescriptionField, ticketTitleField } from '@/lib/validation'
+
+type DialogProps = {
+  ticket: TicketDetail
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+/** Lists and the page that show this ticket load it again after a change. */
+const TICKET_QUERIES = ['getTicket', 'getHistory', 'listTickets'] as const
+
+const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]]))
+
+// Each dialog's form lives in its own component inside DialogContent. The
+// content is removed when the dialog closes, so every opening starts from
+// the ticket as saved, and a reload of the ticket never wipes what is typed.
+
+const editSchema = z.object({
+  title: ticketTitleField,
+  description: ticketDescriptionField,
+  type: z.string().min(1, 'Choose a type.'),
+  priority: z.string().min(1, 'Choose a priority.'),
+  tags: z.array(z.string()),
+})
+type EditValues = z.infer<typeof editSchema>
+
+export function EditTicketDialog({ ticket, open, onOpenChange }: DialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Edit {ticket.number}</DialogTitle>
+          <DialogDescription>Every change is kept in the ticket history.</DialogDescription>
+        </DialogHeader>
+        <EditForm ticket={ticket} onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
+  const queryClient = useQueryClient()
+  const update = useMutation(updateTicketMutation())
+  const form = useForm<EditValues>({
+    resolver: zodResolver(editSchema),
+    defaultValues: {
+      title: ticket.title,
+      description: ticket.description,
+      type: ticket.type,
+      priority: ticket.priority,
+      tags: ticket.tags,
+    },
+  })
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await update.mutateAsync({
+        path: { ticket_id: ticket.id },
+        body: {
+          title: values.title,
+          description: values.description,
+          type: values.type as TicketType,
+          priority: values.priority as TicketPriority,
+          tags: values.tags,
+        },
+      })
+      await invalidate(queryClient, ...TICKET_QUERIES)
+      toast.success('Ticket saved.')
+      onDone()
+    } catch (error) {
+      showFormError(form, error)
+    }
+  })
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}
+      className="grid gap-4"
+    >
+      <FieldGroup>
+        <FormField control={form.control} name="title" label="Title" maxLength={200} />
+        <TextareaField control={form.control} name="description" label="Description" rows={6} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField control={form.control} name="type" label="Type" items={TYPE_LABEL} />
+          <SelectField
+            control={form.control}
+            name="priority"
+            label="Priority"
+            items={PRIORITY_ITEMS}
+            description="A new priority moves the due date."
+          />
+        </div>
+        <TagsField control={form.control} name="tags" />
+      </FieldGroup>
+      <DialogFooter>
+        <DialogClose render={<Button type="button" variant="outline" disabled={update.isPending} />}>
+          Cancel
+        </DialogClose>
+        <Button type="submit" disabled={update.isPending}>
+          {update.isPending ? 'Saving...' : 'Save'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+export function AssignDialog({ ticket, open, onOpenChange }: DialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Owner and helpers</DialogTitle>
+          <DialogDescription>
+            The owner is responsible for {ticket.number}. Helpers work on it too.
+          </DialogDescription>
+        </DialogHeader>
+        <AssignForm ticket={ticket} onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
+  const queryClient = useQueryClient()
+  const staff = useQuery(listAssignableOptions({ path: { ticket_id: ticket.id } }))
+  const assign = useMutation(assignTicketMutation())
+  const [owner, setOwner] = useState(ticket.owner?.id ?? '')
+  const [helpers, setHelpers] = useState(() => ticket.helpers.map((h) => h.id))
+  const [error, setError] = useState<string | null>(null)
+
+  async function save() {
+    setError(null)
+    try {
+      await assign.mutateAsync({
+        path: { ticket_id: ticket.id },
+        body: { owner_id: owner || null, helper_ids: helpers.filter((id) => id !== owner) },
+      })
+      await invalidate(queryClient, ...TICKET_QUERIES)
+      toast.success('Saved.')
+      onDone()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  if (staff.isPending) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-label="Loading">
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    )
+  }
+  if (staff.isError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {errorMessage(staff.error)}
+      </p>
+    )
+  }
+
+  const people = staff.data
+  const items = Object.fromEntries(people.map((p) => [p.id, p.full_name]))
+  const others = people.filter((p) => p.id !== owner)
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+      className="grid gap-4"
+    >
+      {people.length === 0 ? (
+        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          Nobody can work on this project yet. Add staff to the project team first.
+        </p>
+      ) : (
+        <>
+          <Field>
+            <FieldLabel htmlFor="assign-owner">Owner</FieldLabel>
+            <Select items={items} value={owner || null} onValueChange={(value) => setOwner(value ?? '')}>
+              <SelectTrigger id="assign-owner" className="w-full">
+                <SelectValue placeholder="Choose the owner" />
+              </SelectTrigger>
+              <SelectContent>
+                {people.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.full_name}
+                    <span className="text-xs text-muted-foreground">{p.role_label}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldDescription>Only staff who can work on {ticket.project.name} are listed.</FieldDescription>
+          </Field>
+          <fieldset className="grid gap-1">
+            <legend className="mb-1 text-sm font-medium">Helpers (optional)</legend>
+            {others.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nobody else can work on this project.</p>
+            ) : (
+              others.map((p) => (
+                <label
+                  key={p.id}
+                  className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-1 text-sm hover:bg-muted/50"
+                >
+                  <Checkbox
+                    checked={helpers.includes(p.id)}
+                    onCheckedChange={(checked) =>
+                      setHelpers((current) =>
+                        checked ? [...current, p.id] : current.filter((id) => id !== p.id),
+                      )
+                    }
+                  />
+                  <span className="flex-1">{p.full_name}</span>
+                  <span className="text-xs text-muted-foreground">{p.role_label}</span>
+                </label>
+              ))
+            )}
+          </fieldset>
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <DialogFooter>
+        <DialogClose render={<Button type="button" variant="outline" disabled={assign.isPending} />}>
+          Cancel
+        </DialogClose>
+        <Button type="submit" disabled={assign.isPending || people.length === 0}>
+          {assign.isPending ? 'Saving...' : 'Save'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+export function MergeDialog({ ticket, open, onOpenChange }: DialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+        <MergeForm ticket={ticket} onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [search, setSearch] = useState('')
+  const typed = useDeferredValue(search.trim())
+  const candidates = useQuery({
+    ...listMergeCandidatesOptions({
+      path: { ticket_id: ticket.id },
+      query: typed ? { search: typed } : undefined,
+    }),
+    placeholderData: keepPreviousData,
+  })
+  const merge = useMutation(mergeTicketMutation())
+  const [target, setTarget] = useState<TicketRef | null>(null)
+  const [confirming, setConfirming] = useState(false)
+
+  async function run(into: TicketRef) {
+    try {
+      const result = await merge.mutateAsync({
+        path: { ticket_id: ticket.id },
+        body: { target_id: into.id },
+      })
+      await invalidate(queryClient, ...TICKET_QUERIES, 'listMergeCandidates')
+      toast.success(`${ticket.number} merged into ${result.number}.`)
+      onDone()
+      await navigate({ to: '/tickets/$ticketId', params: { ticketId: result.id } })
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
+  if (confirming && target) {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>
+            Merge {ticket.number} into {target.number}?
+          </DialogTitle>
+          <DialogDescription>
+            {ticket.number} will be closed. Its messages and files move to {target.number}, and both
+            histories show the merge. This cannot be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" disabled={merge.isPending} onClick={() => setConfirming(false)}>
+            Back
+          </Button>
+          <Button variant="destructive" disabled={merge.isPending} onClick={() => void run(target)}>
+            {merge.isPending ? 'Merging...' : 'Merge'}
+          </Button>
+        </DialogFooter>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Merge {ticket.number}</DialogTitle>
+        <DialogDescription>
+          Choose the open ticket in {ticket.project.name} that this one repeats.
+        </DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-3">
+        <Field>
+          <FieldLabel htmlFor="merge-search">Find a ticket</FieldLabel>
+          <Input
+            id="merge-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Number or words from the title"
+            autoComplete="off"
+          />
+        </Field>
+        {candidates.isPending ? (
+          <Skeleton className="h-28 w-full" />
+        ) : candidates.isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage(candidates.error)}
+          </p>
+        ) : candidates.data.length === 0 ? (
+          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+            No open ticket in this project matches.
+          </p>
+        ) : (
+          <div role="radiogroup" aria-label="Ticket to merge into" className="grid max-h-72 gap-1.5 overflow-y-auto p-0.5">
+            {candidates.data.map((c) => (
+              <label
+                key={c.id}
+                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+              >
+                <input
+                  type="radio"
+                  name="merge-target"
+                  value={c.id}
+                  checked={target?.id === c.id}
+                  onChange={() => setTarget(c)}
+                  className="size-4 accent-primary outline-none"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-muted-foreground tabular-nums">{c.number}</span>
+                  <span className="block truncate font-medium">{c.title}</span>
+                </span>
+                <StatusBadge status={c.status} />
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+      <DialogFooter>
+        <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+        <Button disabled={!target} onClick={() => setConfirming(true)}>
+          Continue
+        </Button>
+      </DialogFooter>
+    </>
+  )
+}

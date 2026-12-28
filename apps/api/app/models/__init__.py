@@ -16,7 +16,7 @@ from app.models.conversation import (
 from app.models.customer import Contact, Customer
 from app.models.project import Project, ProjectMember
 from app.models.role import StaffRole
-from app.models.settings import PrioritySetting
+from app.models.settings import BusinessHours, PrioritySetting
 from app.models.ticket import Tag, Ticket, TicketAssignee, TicketTag, ticket_number_seq
 from app.models.user import User
 
@@ -25,6 +25,7 @@ __all__ = [
     "Attachment",
     "AuthToken",
     "Base",
+    "BusinessHours",
     "Contact",
     "Customer",
     "Message",

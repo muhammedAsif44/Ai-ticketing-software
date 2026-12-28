@@ -15,3 +15,14 @@ export const optionalText = (max: number, label: string) =>
 export function orNull(value: string): string | null {
   return value.trim() === '' ? null : value.trim()
 }
+
+export const ticketTitleField = z
+  .string()
+  .trim()
+  .min(1, 'Title is required.')
+  .max(200, 'Title must be at most 200 characters.')
+export const ticketDescriptionField = z
+  .string()
+  .trim()
+  .min(1, 'Description is required.')
+  .max(20000, 'Description must be at most 20,000 characters.')

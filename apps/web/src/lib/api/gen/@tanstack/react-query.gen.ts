@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { addProjectMember, createContact, createCustomer, createProject, createRole, deleteRole, getCustomer, getProject, getTicket, health, invite, inviteAccept, listContacts, listCustomers, listProjects, listRoleOptions, listRoles, listTickets, listUsers, login, logout, me, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateUser } from '../sdk.gen.js';
-import type { AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, HealthData, HealthError, HealthResponse2, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { addProjectMember, assignTicket, changeStatus, createContact, createCustomer, createProject, createRole, createTicket, deleteRole, getCustomer, getHistory, getProject, getTicket, getTicketRules, health, invite, inviteAccept, listAssignable, listContacts, listCustomers, listMergeCandidates, listProjects, listRaiseProjects, listRoleOptions, listRoles, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
+import type { AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -719,6 +719,43 @@ export const listTicketsOptions = (options?: Options<ListTicketsData>) => queryO
     queryKey: listTicketsQueryKey(options)
 });
 
+/**
+ * Create Ticket
+ */
+export const createTicketMutation = (options?: Partial<Options<CreateTicketData>>): UseMutationOptions<CreateTicketResponse, CreateTicketError, Options<CreateTicketData>> => {
+    const mutationOptions: UseMutationOptions<CreateTicketResponse, CreateTicketError, Options<CreateTicketData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listRaiseProjectsQueryKey = (options?: Options<ListRaiseProjectsData>) => createQueryKey('listRaiseProjects', options);
+
+/**
+ * List Raise Projects
+ *
+ * Projects this person may raise a ticket in.
+ */
+export const listRaiseProjectsOptions = (options?: Options<ListRaiseProjectsData>) => queryOptions<ListRaiseProjectsResponse, DefaultError, ListRaiseProjectsResponse, ReturnType<typeof listRaiseProjectsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRaiseProjects({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRaiseProjectsQueryKey(options)
+});
+
 export const getTicketQueryKey = (options: Options<GetTicketData>) => createQueryKey('getTicket', options);
 
 /**
@@ -736,3 +773,188 @@ export const getTicketOptions = (options: Options<GetTicketData>) => queryOption
     },
     queryKey: getTicketQueryKey(options)
 });
+
+/**
+ * Update Ticket
+ */
+export const updateTicketMutation = (options?: Partial<Options<UpdateTicketData>>): UseMutationOptions<UpdateTicketResponse, UpdateTicketError, Options<UpdateTicketData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTicketResponse, UpdateTicketError, Options<UpdateTicketData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Assign Ticket
+ */
+export const assignTicketMutation = (options?: Partial<Options<AssignTicketData>>): UseMutationOptions<AssignTicketResponse, AssignTicketError, Options<AssignTicketData>> => {
+    const mutationOptions: UseMutationOptions<AssignTicketResponse, AssignTicketError, Options<AssignTicketData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await assignTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Change Status
+ */
+export const changeStatusMutation = (options?: Partial<Options<ChangeStatusData>>): UseMutationOptions<ChangeStatusResponse, ChangeStatusError, Options<ChangeStatusData>> => {
+    const mutationOptions: UseMutationOptions<ChangeStatusResponse, ChangeStatusError, Options<ChangeStatusData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await changeStatus({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Merge Ticket
+ *
+ * Merge this ticket into another one. Returns the ticket it went into.
+ */
+export const mergeTicketMutation = (options?: Partial<Options<MergeTicketData>>): UseMutationOptions<MergeTicketResponse, MergeTicketError, Options<MergeTicketData>> => {
+    const mutationOptions: UseMutationOptions<MergeTicketResponse, MergeTicketError, Options<MergeTicketData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mergeTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listMergeCandidatesQueryKey = (options: Options<ListMergeCandidatesData>) => createQueryKey('listMergeCandidates', options);
+
+/**
+ * List Merge Candidates
+ */
+export const listMergeCandidatesOptions = (options: Options<ListMergeCandidatesData>) => queryOptions<ListMergeCandidatesResponse, ListMergeCandidatesError, ListMergeCandidatesResponse, ReturnType<typeof listMergeCandidatesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMergeCandidates({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMergeCandidatesQueryKey(options)
+});
+
+export const getHistoryQueryKey = (options: Options<GetHistoryData>) => createQueryKey('getHistory', options);
+
+/**
+ * Get History
+ *
+ * Every change, oldest first. Staff only.
+ */
+export const getHistoryOptions = (options: Options<GetHistoryData>) => queryOptions<GetHistoryResponse, GetHistoryError, GetHistoryResponse, ReturnType<typeof getHistoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getHistory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getHistoryQueryKey(options)
+});
+
+export const listAssignableQueryKey = (options: Options<ListAssignableData>) => createQueryKey('listAssignable', options);
+
+/**
+ * List Assignable
+ *
+ * Staff who may own or help on this ticket.
+ */
+export const listAssignableOptions = (options: Options<ListAssignableData>) => queryOptions<ListAssignableResponse, ListAssignableError, ListAssignableResponse, ReturnType<typeof listAssignableQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listAssignable({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listAssignableQueryKey(options)
+});
+
+export const listTagsQueryKey = (options?: Options<ListTagsData>) => createQueryKey('listTags', options);
+
+/**
+ * List Tags
+ *
+ * Tag names for autocomplete, up to 20.
+ */
+export const listTagsOptions = (options?: Options<ListTagsData>) => queryOptions<ListTagsResponse, ListTagsError, ListTagsResponse, ReturnType<typeof listTagsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTags({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTagsQueryKey(options)
+});
+
+export const getTicketRulesQueryKey = (options?: Options<GetTicketRulesData>) => createQueryKey('getTicketRules', options);
+
+/**
+ * Get Ticket Rules
+ */
+export const getTicketRulesOptions = (options?: Options<GetTicketRulesData>) => queryOptions<GetTicketRulesResponse, DefaultError, GetTicketRulesResponse, ReturnType<typeof getTicketRulesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTicketRules({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTicketRulesQueryKey(options)
+});
+
+/**
+ * Update Ticket Rules
+ *
+ * New rules apply to new tickets and to later priority changes.
+ */
+export const updateTicketRulesMutation = (options?: Partial<Options<UpdateTicketRulesData>>): UseMutationOptions<UpdateTicketRulesResponse, UpdateTicketRulesError, Options<UpdateTicketRulesData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTicketRulesResponse, UpdateTicketRulesError, Options<UpdateTicketRulesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateTicketRules({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
