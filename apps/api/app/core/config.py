@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     # http://localhost, so apps/api/.env sets COOKIE_SECURE=false there.
     # Production must keep it true (checked below).
     cookie_secure: bool = True
+    # lax (default): the browser sends login cookies only when the app is the
+    # page you opened. none: also inside a frame on another site, such as an
+    # editor's built-in browser panel. none needs COOKIE_SECURE=true; Chrome
+    # and Edge accept Secure cookies on http://localhost. CSRF stays protected
+    # by the X-CSRF-Token header check either way.
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     login_max_attempts: int = 5
     login_window_seconds: int = 15 * 60
 
@@ -58,6 +64,8 @@ class Settings(BaseSettings):
     def production_is_safe(self) -> Self:
         if self.environment == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production (HTTPS only).")
+        if self.cookie_samesite == "none" and not self.cookie_secure:
+            raise ValueError("COOKIE_SAMESITE=none needs COOKIE_SECURE=true.")
         return self
 
 

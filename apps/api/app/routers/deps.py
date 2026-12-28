@@ -47,7 +47,8 @@ def _max_age(expires_at: datetime) -> int:
 
 
 def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
-    secure = get_settings().cookie_secure
+    settings = get_settings()
+    secure = settings.cookie_secure
     response.set_cookie(
         ACCESS_COOKIE,
         tokens.access_token,
@@ -55,7 +56,7 @@ def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
         path="/api",
         httponly=True,  # JavaScript cannot read it, so XSS cannot steal it
         secure=secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
     )
     response.set_cookie(
         REFRESH_COOKIE,
@@ -64,7 +65,7 @@ def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
         path=REFRESH_COOKIE_PATH,
         httponly=True,
         secure=secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
     )
     response.set_cookie(
         CSRF_COOKIE,
@@ -73,17 +74,22 @@ def set_session_cookies(response: Response, tokens: SessionTokens) -> None:
         path="/",
         httponly=False,  # the web app reads it and sends it back as a header
         secure=secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
     )
 
 
 def clear_session_cookies(response: Response) -> None:
-    secure = get_settings().cookie_secure
-    response.delete_cookie(ACCESS_COOKIE, path="/api", secure=secure, httponly=True)
-    response.delete_cookie(
-        REFRESH_COOKIE, path=REFRESH_COOKIE_PATH, secure=secure, httponly=True
-    )
-    response.delete_cookie(CSRF_COOKIE, path="/", secure=secure)
+    settings = get_settings()
+    # Same flags as when set, or a browser in a frame may keep the old cookie.
+    secure, samesite = settings.cookie_secure, settings.cookie_samesite
+    for name, path, httponly in (
+        (ACCESS_COOKIE, "/api", True),
+        (REFRESH_COOKIE, REFRESH_COOKIE_PATH, True),
+        (CSRF_COOKIE, "/", False),
+    ):
+        response.delete_cookie(
+            name, path=path, secure=secure, httponly=httponly, samesite=samesite
+        )
 
 
 def check_csrf(request: Request, claims: TokenClaims) -> None:

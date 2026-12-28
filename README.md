@@ -54,9 +54,13 @@ After `pnpm --filter api db:seed`, every sample user has the password `password1
 | john@acme.example | Customer | Acme Corp tickets only |
 | mary@globex.example | Customer | Globex Ltd tickets only |
 
-Locally the app runs on plain `http://`, so `apps/api/.env` sets
-`COOKIE_SECURE=false` (otherwise the browser drops the login cookies). The API
-refuses to start with `COOKIE_SECURE=false` when `ENVIRONMENT=production`.
+Open the app at http://localhost:5180 (not 127.0.0.1). Locally
+`apps/api/.env` sets `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none`: Chrome and
+Edge accept Secure cookies on `http://localhost`, and `none` keeps you signed in
+inside an editor's built-in browser panel too. With the default `lax`, login
+there loops back to the sign-in page. Production uses HTTPS with
+`COOKIE_SECURE=true` and `COOKIE_SAMESITE=lax`; the API refuses
+`COOKIE_SECURE=false` in production and `COOKIE_SAMESITE=none` without Secure.
 
 Password-reset and invite emails arrive in Mailpit: http://localhost:8035
 
