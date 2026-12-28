@@ -1,0 +1,57 @@
+# Ticketing System
+
+Monorepo for a ticketing system.
+
+- `apps/web`: React + Vite + TypeScript
+- `apps/api`: FastAPI (Python, managed with uv)
+- `docker-compose.yml`: PostgreSQL, Redis, SeaweedFS (S3 API) and Mailpit for local development
+
+Project rules live in [CLAUDE.md](CLAUDE.md).
+
+## Requirements
+
+Git, Node.js 22+, pnpm, uv and Docker Desktop.
+
+## First-time setup (Windows PowerShell)
+
+```powershell
+Copy-Item .env.example .env      # then edit the passwords in .env
+pnpm install                     # installs Turborepo and the web app
+cd apps/api; uv sync; cd ../..   # creates the Python virtual environment
+uvx pre-commit install           # runs checks before each commit
+```
+
+## Daily use
+
+```powershell
+docker compose up -d     # start the services
+docker compose ps        # every service should say (healthy)
+pnpm dev                 # start web and API together
+```
+
+| What | URL |
+|------|-----|
+| Web app | http://localhost:5180 |
+| API docs | http://localhost:8100/docs |
+| API health | http://localhost:8100/api/health |
+| Mailpit (test email inbox) | http://localhost:8035 |
+| SeaweedFS S3 endpoint | http://localhost:8333 |
+
+PostgreSQL listens on `localhost:5442` and Redis on `localhost:6389`. These are not the
+default ports, so this project can run next to others. Change them in `.env` if needed.
+
+## Checks
+
+```powershell
+pnpm test    # pytest for the API
+pnpm lint    # Ruff + Pyright for the API, Oxlint for the web app
+pnpm build   # type-check and build the web app
+uvx pre-commit run --all-files
+```
+
+## Stop
+
+```powershell
+docker compose down      # stop services, keep data
+docker compose down -v   # stop services and DELETE all local data
+```

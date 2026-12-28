@@ -1,0 +1,39 @@
+/* Temporary styles. The design-system step replaces this with Tailwind. */
+:root {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.status {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+}
+
+.status-healthy {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.status-unhealthy {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  cursor: pointer;
+}
