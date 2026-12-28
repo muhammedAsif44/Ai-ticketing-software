@@ -13,6 +13,8 @@ from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.services.errors import ConflictError, NotFoundError, ServiceError
+
 # Where FastAPI found the value. Not part of the field name.
 _SOURCES = {"body", "query", "path", "header", "cookie"}
 
@@ -56,3 +58,17 @@ async def validation_error_handler(request: Request, exc: Exception) -> JSONResp
         for e in exc.errors()
     ]
     return JSONResponse({"detail": detail}, status.HTTP_422_UNPROCESSABLE_CONTENT)
+
+
+def _service_status(exc: ServiceError) -> int:
+    if isinstance(exc, NotFoundError):
+        return status.HTTP_404_NOT_FOUND
+    if isinstance(exc, ConflictError):
+        return status.HTTP_409_CONFLICT
+    return status.HTTP_400_BAD_REQUEST  # RuleError and anything else
+
+
+async def service_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """A rule broken in a service becomes 400, 404 or 409 with its message."""
+    assert isinstance(exc, ServiceError)
+    return JSONResponse({"detail": str(exc)}, _service_status(exc))

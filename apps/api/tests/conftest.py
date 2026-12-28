@@ -98,6 +98,7 @@ from tests.auth_helpers import SentEmail, World, build_world  # noqa: E402
 EMAIL_SENDERS = (
     "app.routers.auth.send_email",
     "app.routers.users.send_email",
+    "app.routers.customers.send_email",
 )
 
 

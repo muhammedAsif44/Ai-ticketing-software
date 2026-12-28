@@ -22,6 +22,9 @@ from app.core.security import (
 from app.models import AuthToken, Contact, Customer, RefreshToken, User
 from app.models.enums import AuthTokenPurpose, UserRole
 from app.schemas.auth import InviteRequest
+from app.services.access import can_sign_in
+from app.services.errors import ConflictError, NotFoundError
+from app.services.unique import unique_or_raise
 
 # Two browser tabs may refresh at the same moment with the same token. The
 # second one is refused, but within this window it is not treated as theft.
@@ -32,11 +35,15 @@ class AuthError(Exception):
     """A rule was broken. The message is safe to show to the user."""
 
 
-class EmailTakenError(AuthError):
-    pass
+EMAIL_TAKEN = "A user with this email already exists."
 
 
-class CustomerNotFoundError(AuthError):
+class EmailTakenError(AuthError, ConflictError):
+    def __init__(self) -> None:
+        super().__init__(EMAIL_TAKEN)
+
+
+class CustomerNotFoundError(AuthError, NotFoundError):
     pass
 
 
@@ -61,10 +68,10 @@ def find_user_by_email(db: Session, email: str) -> User | None:
 
 
 def authenticate(db: Session, email: str, password: str) -> User | None:
-    """The user if email and password are right and the account is active."""
+    """The user if email and password are right and the account may sign in."""
     user = find_user_by_email(db, email)
     ok, new_hash = verify_password(password, user.password_hash if user else None)
-    if user is None or not ok or not user.is_active:
+    if user is None or not ok or not can_sign_in(db, user):
         return None
     if new_hash is not None:
         user.password_hash = new_hash  # hashing settings got stronger
@@ -159,7 +166,7 @@ def rotate_session(db: Session, claims: TokenClaims) -> SessionTokens:
             end_session(db, row.family_id)
         raise InvalidTokenError("refresh token already used")
     user = db.get(User, row.user_id)
-    if user is None or not user.is_active:
+    if user is None or not can_sign_in(db, user):
         end_session(db, row.family_id)
         raise InvalidTokenError("user disabled")
     row.revoked_at = now
@@ -212,7 +219,7 @@ def _use_one_time_token(db: Session, token: str, purpose: AuthTokenPurpose) -> U
     ):
         raise AuthError("This link is invalid or has expired.")
     user = db.get(User, row.user_id)
-    if user is None or not user.is_active:
+    if user is None or not can_sign_in(db, user):
         raise AuthError("This link is invalid or has expired.")
     row.used_at = _now()
     return user
@@ -221,7 +228,7 @@ def _use_one_time_token(db: Session, token: str, purpose: AuthTokenPurpose) -> U
 def request_password_reset(db: Session, email: str) -> tuple[User, str] | None:
     """A reset token for an active user, or None. Callers must not reveal which."""
     user = find_user_by_email(db, email)
-    if user is None or not user.is_active:
+    if user is None or not can_sign_in(db, user):
         return None
     minutes = get_settings().password_reset_minutes
     token = _create_one_time_token(
@@ -236,22 +243,32 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
     end_all_sessions(db, user.id)  # sign out everywhere after a reset
 
 
+def create_invited_user(
+    db: Session, email: str, full_name: str, role: UserRole
+) -> tuple[User, str]:
+    """A new user without a password, and the token for their invite link."""
+    if find_user_by_email(db, email) is not None:
+        raise EmailTakenError()
+    user = User(email=email, full_name=full_name, role=role)
+    with unique_or_raise(db, EmailTakenError()):  # also gives the user an id
+        db.add(user)
+    hours = get_settings().invite_token_hours
+    token = _create_one_time_token(
+        db, user, AuthTokenPurpose.INVITE, timedelta(hours=hours)
+    )
+    return user, token
+
+
 def invite_user(db: Session, data: InviteRequest) -> tuple[User, str]:
-    if find_user_by_email(db, data.email) is not None:
-        raise EmailTakenError("A user with this email already exists.")
-    user = User(email=data.email, full_name=data.full_name, role=data.role)
-    db.add(user)
+    customer: Customer | None = None
     if data.role == UserRole.CUSTOMER:
         assert data.customer_id is not None  # guaranteed by InviteRequest
         customer = db.get(Customer, data.customer_id)
         if customer is None or not customer.is_active:
             raise CustomerNotFoundError("Customer not found.")
+    user, token = create_invited_user(db, data.email, data.full_name, data.role)
+    if customer is not None:
         db.add(Contact(customer=customer, user=user))
-    db.flush()  # gives the user an id
-    hours = get_settings().invite_token_hours
-    token = _create_one_time_token(
-        db, user, AuthTokenPurpose.INVITE, timedelta(hours=hours)
-    )
     return user, token
 
 

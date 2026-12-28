@@ -23,7 +23,7 @@ from app.core.db import get_db
 from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.models import Ticket, User
 from app.models.enums import UserRole
-from app.services.access import get_visible_ticket
+from app.services.access import can_sign_in, get_visible_ticket
 from app.services.auth import SessionTokens, session_is_active
 
 ACCESS_COOKIE = "access_token"
@@ -112,7 +112,7 @@ def current_auth(request: Request, db: DbSession) -> AuthContext:
     except InvalidTokenError:
         raise NOT_SIGNED_IN from None
     user = db.get(User, claims.user_id)
-    if user is None or not user.is_active:
+    if user is None or not can_sign_in(db, user):
         raise NOT_SIGNED_IN
     # Logged out, or session ended after a password reset: refuse at once.
     if not session_is_active(db, claims.session_id):
@@ -157,3 +157,6 @@ def require_ticket_access(
 
 
 TicketDep = Annotated[Ticket, Depends(require_ticket_access)]
+
+
+StaffDep = Annotated[User, Depends(require_role(UserRole.ADMIN, UserRole.AGENT))]
