@@ -164,6 +164,21 @@ def _assignable(db: Session, ticket: Ticket, user_id: uuid.UUID) -> User:
     return user
 
 
+def all_staff(db: Session) -> list[StaffOption]:
+    """Active staff, for the owner filter of the ticket list."""
+    staff = db.scalars(
+        select(User)
+        .where(User.is_active, User.role != UserRole.CUSTOMER)
+        .order_by(func.lower(User.full_name), User.id)
+    )
+    return [
+        StaffOption(
+            id=u.id, full_name=u.full_name, role_label=permissions.role_label(u)
+        )
+        for u in staff
+    ]
+
+
 def assignable_staff(db: Session, ticket: Ticket) -> list[StaffOption]:
     staff = db.scalars(
         select(User)

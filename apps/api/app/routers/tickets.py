@@ -1,11 +1,14 @@
 """Ticket routes. Rules live in app/services/tickets.py."""
 
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query
 
-from app.models import Ticket, User
+from app.models import User
+from app.models.enums import TicketPriority, TicketStatus, TicketType
 from app.routers.deps import DbSession, StaffDep, TicketDep, require
+from app.schemas.common import Page
 from app.schemas.ticket import (
     AssignRequest,
     HistoryEntry,
@@ -15,13 +18,14 @@ from app.schemas.ticket import (
     StatusChange,
     TicketCreate,
     TicketDetail,
+    TicketListItem,
     TicketRef,
-    TicketSummary,
     TicketUpdate,
 )
 from app.services import activity
 from app.services import tickets as tickets_service
-from app.services.access import visible_tickets
+from app.services.ticket_list import Sort, TicketFilters, View
+from app.services.ticket_list import list_tickets as list_page
 
 router = APIRouter(prefix="/api/tickets", tags=["tickets"])
 
@@ -32,16 +36,52 @@ CanMerge = Annotated[User, Depends(require("tickets", "delete"))]
 
 
 @router.get("")
-def list_tickets(user: CanRead, db: DbSession) -> list[TicketSummary]:
-    query = visible_tickets(user).order_by(Ticket.number.desc()).limit(100)
-    return [TicketSummary.model_validate(t) for t in db.scalars(query)]
+def list_tickets(
+    user: CanRead,
+    db: DbSession,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+    search: Annotated[str, Query(max_length=100)] = "",
+    view: View = "all",
+    status: Annotated[list[TicketStatus] | None, Query()] = None,
+    priority: Annotated[list[TicketPriority] | None, Query()] = None,
+    ticket_type: Annotated[list[TicketType] | None, Query(alias="type")] = None,
+    project_id: uuid.UUID | None = None,
+    owner_id: uuid.UUID | None = None,
+    tag: Annotated[str, Query(max_length=50)] = "",
+    sort: Sort = "-updated",
+) -> Page[TicketListItem]:
+    """One page of the tickets this person may see.
+
+    search: a ticket number (1234 or TKT-1234), words, or part of a title.
+    view: mine (I own or help; for customers, ones I raised), unassigned or
+    overdue, each counting open tickets only.
+    """
+    filters = TicketFilters(
+        search=search,
+        view=view,
+        status=status or [],
+        priority=priority or [],
+        type=ticket_type or [],
+        project_id=project_id,
+        owner_id=owner_id,
+        tag=tag,
+        sort=sort,
+    )
+    return list_page(db, user, filters, page, page_size)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, responses={400: {}, 404: {}})
+@router.post("", status_code=201, responses={400: {}, 404: {}})
 def create_ticket(data: TicketCreate, user: CanCreate, db: DbSession) -> TicketDetail:
     ticket = tickets_service.create_ticket(db, user, data)
     db.commit()
     return tickets_service.ticket_detail(user, ticket)
+
+
+@router.get("/staff", responses={403: {}})
+def list_staff(user: StaffDep, db: DbSession) -> list[StaffOption]:
+    """Active staff, for the owner filter. Staff only."""
+    return tickets_service.all_staff(db)
 
 
 # Declared before /{ticket_id}, so "projects" is never read as a ticket id.

@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Computed,
     ForeignKey,
     Index,
     Sequence,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enum
@@ -72,6 +74,17 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
     )
     resolved_at: Mapped[datetime | None]
     closed_at: Mapped[datetime | None]
+    # Words of the title (weight A) and description (B), kept up to date by
+    # PostgreSQL itself. Not loaded unless asked for.
+    search_vector: Mapped[Any] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "setweight(to_tsvector('english', coalesce(title, '')), 'A') || "
+            "setweight(to_tsvector('english', coalesce(description, '')), 'B')",
+            persisted=True,
+        ),
+        deferred=True,
+    )
 
     project: Mapped[Project] = relationship()
     owner: Mapped[User | None] = relationship(foreign_keys=[owner_id])
@@ -90,6 +103,7 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
         Index(None, "project_id", "status"),
         Index(None, "owner_id", "status"),
         Index(None, "created_by_id"),
+        Index(None, "search_vector", postgresql_using="gin"),
         Index(None, "created_at"),
         # Small, fast index for the "Overdue" list: only open tickets.
         Index(

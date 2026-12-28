@@ -162,7 +162,7 @@ def test_added_agent_sees_the_project_and_its_tickets(
     assert [m["email"] for m in response.json()["members"]] == ["agent@t.example"]
 
     login(client, "agent@t.example")
-    tickets = {t["title"] for t in client.get("/api/tickets").json()}
+    tickets = {t["title"] for t in client.get("/api/tickets").json()["items"]}
     assert "B secret problem" in tickets
     customers = [c["name"] for c in client.get("/api/customers").json()["items"]]
     assert customers == ["Company A", "Company B"]
@@ -197,7 +197,7 @@ def test_removed_agent_loses_access(client: TestClient, world: World) -> None:
 
     login(client, "agent@t.example")
     assert client.get(f"/api/projects/{project}").status_code == 404
-    assert client.get("/api/tickets").json() == []
+    assert client.get("/api/tickets").json()["items"] == []
 
 
 def test_agent_cannot_change_a_team(client: TestClient, world: World) -> None:

@@ -1,30 +1,79 @@
-import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Plus, X } from 'lucide-react'
+import { useCallback } from 'react'
+import { FilterSelect, SearchInput } from '@/components/list-toolbar'
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/page'
+import { PaginationBar } from '@/components/pagination-bar'
 import { TicketList } from '@/components/ticket-list'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api/client'
-import { listTicketsOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
+import {
+  listRaiseProjectsOptions,
+  listStaffOptions,
+  listTicketsOptions,
+} from '@/lib/api/gen/@tanstack/react-query.gen'
 import { can } from '@/lib/auth'
 import { guardPage } from '@/lib/guards'
+import {
+  hasFilters,
+  SORT_LABEL,
+  TICKET_PAGE_SIZE,
+  ticketQuery,
+  type TicketSearch,
+  ticketSearchSchema,
+  type TicketView,
+} from '@/lib/ticket-search'
+import { PRIORITIES, PRIORITY_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/tickets/')({
+  validateSearch: ticketSearchSchema,
   beforeLoad: guardPage('/tickets'),
   component: TicketsPage,
 })
 
+const ANY = 'any'
+const withAny = (label: string, items: Record<string, string>) => ({ [ANY]: label, ...items })
+const STATUS_ITEMS = withAny('Any status', STATUS_LABEL)
+const PRIORITY_ITEMS = withAny('Any priority', Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]])))
+const TYPE_ITEMS = withAny('Any type', TYPE_LABEL)
+
 function TicketsPage() {
   const { user } = Route.useRouteContext()
-  const tickets = useQuery(listTicketsOptions())
+  const search = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  const staff = user.role !== 'CUSTOMER'
+  const tickets = useQuery({ ...listTicketsOptions({ query: ticketQuery(search) }), placeholderData: keepPreviousData })
+  const projects = useQuery(listRaiseProjectsOptions())
+  const people = useQuery({ ...listStaffOptions(), enabled: staff })
   const canRaise = can(user, 'tickets', 'create')
+
+  const setSearch = useCallback(
+    (next: Partial<TicketSearch>) =>
+      void navigate({ search: (prev) => ({ ...prev, page: undefined, ...next }), replace: true }),
+    [navigate],
+  )
+  const onText = useCallback((text: string) => setSearch({ search: text || undefined }), [setSearch])
+  const onTag = useCallback((text: string) => setSearch({ tag: text || undefined }), [setSearch])
+  const pick = (value: string) => (value === ANY ? undefined : value)
+
+  const views: [TicketView, string][] = staff
+    ? [['all', 'All'], ['open', 'Open'], ['mine', 'My tickets'], ['unassigned', 'Unassigned'], ['overdue', 'Overdue']]
+    : [['all', 'All'], ['open', 'Open'], ['mine', 'Raised by me'], ['overdue', 'Overdue']]
+  const current = search.view ?? 'all'
+  const projectItems = withAny(
+    'Any project',
+    Object.fromEntries((projects.data ?? []).map((p) => [p.id, staff ? `${p.customer_name} / ${p.name}` : p.name])),
+  )
+  const ownerItems = withAny('Any owner', Object.fromEntries((people.data ?? []).map((p) => [p.id, p.full_name])))
 
   return (
     <>
       <PageHeader
-        title={user.role === 'CUSTOMER' ? 'My tickets' : 'Tickets'}
+        title={staff ? 'Tickets' : 'My tickets'}
         description={
-          user.role === 'CUSTOMER'
+          !staff
             ? 'Tickets from your company.'
             : user.ticket_scope === 'ALL'
               ? 'All tickets.'
@@ -39,17 +88,79 @@ function TicketsPage() {
           )
         }
       />
+      <nav aria-label="Ticket views" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        {views.map(([view, label]) => (
+          <Link
+            key={view}
+            from={Route.fullPath}
+            to="/tickets"
+            search={(prev) => ({ ...prev, page: undefined, view: view === 'all' ? undefined : view })}
+            aria-current={current === view ? 'page' : undefined}
+            className={cn(
+              'inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              current === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex flex-col gap-2">
+        <SearchInput value={search.search ?? ''} onChange={onText} label="Search by number or words" />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <FilterSelect label="Status" items={STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
+          <FilterSelect label="Priority" items={PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
+          <FilterSelect label="Type" items={TYPE_ITEMS} value={search.type ?? ANY} onChange={(v) => setSearch({ type: pick(v) as TicketSearch['type'] })} />
+          <FilterSelect label="Project" items={projectItems} value={search.project_id ?? ANY} onChange={(v) => setSearch({ project_id: pick(v) })} />
+          {staff && (
+            <FilterSelect label="Owner" items={ownerItems} value={search.owner_id ?? ANY} onChange={(v) => setSearch({ owner_id: pick(v) })} />
+          )}
+          <FilterSelect label="Sort" items={SORT_LABEL} value={search.sort ?? '-updated'} onChange={(v) => setSearch({ sort: v as TicketSearch['sort'] })} />
+          {staff && (
+            <div className="col-span-2 sm:w-40">
+              <SearchInput value={search.tag ?? ''} onChange={onTag} label="Tag" />
+            </div>
+          )}
+          {hasFilters(search) && (
+            <Button
+              variant="ghost"
+              className="col-span-2 sm:col-span-1"
+              onClick={() => void navigate({ search: { view: search.view }, replace: true })}
+            >
+              <X aria-hidden />
+              Clear filters
+            </Button>
+          )}
+        </div>
+      </div>
       {tickets.isPending ? (
         <ListSkeleton />
       ) : tickets.isError ? (
         <ErrorState message={errorMessage(tickets.error)} onRetry={() => void tickets.refetch()} />
-      ) : tickets.data.length === 0 ? (
+      ) : tickets.data.items.length === 0 ? (
         <EmptyState
-          title="No tickets yet"
-          description={canRaise ? 'Use New ticket to raise the first one.' : 'New tickets will show up here.'}
+          title={hasFilters(search) || current !== 'all' ? 'No tickets match' : 'No tickets yet'}
+          description={
+            hasFilters(search) || current !== 'all'
+              ? 'Try other filters, or clear them.'
+              : canRaise
+                ? 'Use New ticket to raise the first one.'
+                : 'New tickets will show up here.'
+          }
         />
       ) : (
-        <TicketList tickets={tickets.data} label="Tickets" />
+        <div className={cn('space-y-3 transition-opacity', tickets.isPlaceholderData && 'opacity-60')} aria-busy={tickets.isFetching}>
+          <p className="text-sm text-muted-foreground tabular-nums" role="status">
+            {tickets.data.total.toLocaleString()} {tickets.data.total === 1 ? 'ticket' : 'tickets'}
+          </p>
+          <TicketList tickets={tickets.data.items} label="Tickets" showCustomer={staff} />
+          <PaginationBar
+            page={tickets.data.page}
+            pageSize={TICKET_PAGE_SIZE}
+            total={tickets.data.total}
+            onPage={(page) => void navigate({ search: (prev) => ({ ...prev, page }) })}
+          />
+        </div>
       )}
     </>
   )

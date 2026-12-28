@@ -519,6 +519,28 @@ export type PageProjectOut = {
 };
 
 /**
+ * Page[TicketListItem]
+ */
+export type PageTicketListItem = {
+    /**
+     * Items
+     */
+    items: Array<TicketListItem>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+};
+
+/**
  * Page[UserListItem]
  */
 export type PageUserListItem = {
@@ -982,6 +1004,34 @@ export type TeamMember = {
 };
 
 /**
+ * TicketCounts
+ *
+ * Dashboard numbers. Only tickets this person may see are counted.
+ */
+export type TicketCounts = {
+    /**
+     * Open
+     */
+    open: number;
+    /**
+     * Unassigned
+     */
+    unassigned: number;
+    /**
+     * Overdue
+     */
+    overdue: number;
+    /**
+     * Resolved This Week
+     */
+    resolved_this_week: number;
+    /**
+     * Mine
+     */
+    mine: number;
+};
+
+/**
  * TicketCreate
  */
 export type TicketCreate = {
@@ -1076,6 +1126,58 @@ export type TicketDetail = {
 };
 
 /**
+ * TicketListItem
+ *
+ * One row of the ticket list.
+ */
+export type TicketListItem = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Number
+     */
+    number: string;
+    /**
+     * Title
+     */
+    title: string;
+    status: TicketStatus;
+    priority: TicketPriority;
+    type: TicketType;
+    /**
+     * Project Id
+     */
+    project_id: string;
+    /**
+     * Project Name
+     */
+    project_name: string;
+    /**
+     * Customer Name
+     */
+    customer_name: string;
+    owner: PersonRef | null;
+    /**
+     * Due At
+     */
+    due_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Is Overdue
+     */
+    is_overdue: boolean;
+};
+
+/**
  * TicketPriority
  */
 export type TicketPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
@@ -1143,40 +1245,6 @@ export type TicketSource = 'PORTAL' | 'EMAIL' | 'MANUAL';
  * TicketStatus
  */
 export type TicketStatus = 'NEW' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_CUSTOMER' | 'RESOLVED' | 'CLOSED';
-
-/**
- * TicketSummary
- *
- * One row in a ticket list.
- */
-export type TicketSummary = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Number
-     */
-    number: string;
-    /**
-     * Title
-     */
-    title: string;
-    status: TicketStatus;
-    priority: TicketPriority;
-    /**
-     * Project Id
-     */
-    project_id: string;
-    /**
-     * Due At
-     */
-    due_at: string | null;
-    /**
-     * Created At
-     */
-    created_at: string;
-};
 
 /**
  * TicketType
@@ -2288,17 +2356,69 @@ export type RemoveProjectMemberResponse = RemoveProjectMemberResponses[keyof Rem
 export type ListTicketsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * View
+         */
+        view?: 'all' | 'open' | 'mine' | 'unassigned' | 'overdue';
+        /**
+         * Status
+         */
+        status?: Array<TicketStatus> | null;
+        /**
+         * Priority
+         */
+        priority?: Array<TicketPriority> | null;
+        /**
+         * Type
+         */
+        type?: Array<TicketType> | null;
+        /**
+         * Project Id
+         */
+        project_id?: string | null;
+        /**
+         * Owner Id
+         */
+        owner_id?: string | null;
+        /**
+         * Tag
+         */
+        tag?: string;
+        /**
+         * Sort
+         */
+        sort?: '-updated' | '-created' | 'created' | 'priority' | 'due' | '-number';
+    };
     url: '/api/tickets';
 };
 
+export type ListTicketsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTicketsError = ListTicketsErrors[keyof ListTicketsErrors];
+
 export type ListTicketsResponses = {
     /**
-     * Response List Tickets
-     *
      * Successful Response
      */
-    200: Array<TicketSummary>;
+    200: PageTicketListItem;
 };
 
 export type ListTicketsResponse = ListTicketsResponses[keyof ListTicketsResponses];
@@ -2335,6 +2455,31 @@ export type CreateTicketResponses = {
 };
 
 export type CreateTicketResponse = CreateTicketResponses[keyof CreateTicketResponses];
+
+export type ListStaffData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/tickets/staff';
+};
+
+export type ListStaffErrors = {
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type ListStaffResponses = {
+    /**
+     * Response List Staff
+     *
+     * Successful Response
+     */
+    200: Array<StaffOption>;
+};
+
+export type ListStaffResponse = ListStaffResponses[keyof ListStaffResponses];
 
 export type ListRaiseProjectsData = {
     body?: never;
@@ -2688,6 +2833,22 @@ export type ListTagsResponses = {
 };
 
 export type ListTagsResponse = ListTagsResponses[keyof ListTagsResponses];
+
+export type GetDashboardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/dashboard';
+};
+
+export type GetDashboardResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketCounts;
+};
+
+export type GetDashboardResponse = GetDashboardResponses[keyof GetDashboardResponses];
 
 export type ListMessagesData = {
     body?: never;

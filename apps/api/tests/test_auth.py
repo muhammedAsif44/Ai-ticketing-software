@@ -165,7 +165,7 @@ def test_customer_a_cannot_read_customer_b_data(
     me = login(client, "a@company-a.example").json()
     assert me["customer_id"] == str(world.customer_a_company.id)
 
-    listed = {t["id"] for t in client.get("/api/tickets").json()}
+    listed = {t["id"] for t in client.get("/api/tickets").json()["items"]}
     assert listed == {str(world.ticket_a.id)}
     assert client.get(f"/api/tickets/{world.ticket_a.id}").status_code == 200
     # 404, not 403: customer A cannot even tell that the ticket exists.
@@ -174,14 +174,14 @@ def test_customer_a_cannot_read_customer_b_data(
 
 def test_agent_sees_only_own_projects(client: TestClient, world: World) -> None:
     login(client, "agent@t.example")
-    listed = {t["id"] for t in client.get("/api/tickets").json()}
+    listed = {t["id"] for t in client.get("/api/tickets").json()["items"]}
     assert listed == {str(world.ticket_a.id)}
     assert client.get(f"/api/tickets/{world.ticket_b.id}").status_code == 404
 
 
 def test_admin_sees_every_ticket(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    listed = {t["id"] for t in client.get("/api/tickets").json()}
+    listed = {t["id"] for t in client.get("/api/tickets").json()["items"]}
     assert {str(world.ticket_a.id), str(world.ticket_b.id)} <= listed
 
 

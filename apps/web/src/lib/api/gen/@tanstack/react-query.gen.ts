@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { addMessage, addProjectMember, assignTicket, changeStatus, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getCustomer, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listProjects, listRaiseProjects, listRoleOptions, listRoles, listSavedReplies, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
-import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { addMessage, addProjectMember, assignTicket, changeStatus, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getCustomer, getDashboard, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listProjects, listRaiseProjects, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
+import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -705,8 +705,14 @@ export const listTicketsQueryKey = (options?: Options<ListTicketsData>) => creat
 
 /**
  * List Tickets
+ *
+ * One page of the tickets this person may see.
+ *
+ * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * view: mine (I own or help; for customers, ones I raised), unassigned or
+ * overdue, each counting open tickets only.
  */
-export const listTicketsOptions = (options?: Options<ListTicketsData>) => queryOptions<ListTicketsResponse, DefaultError, ListTicketsResponse, ReturnType<typeof listTicketsQueryKey>>({
+export const listTicketsOptions = (options?: Options<ListTicketsData>) => queryOptions<ListTicketsResponse, ListTicketsError, ListTicketsResponse, ReturnType<typeof listTicketsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
         const { data } = await listTickets({
             ...options,
@@ -718,6 +724,42 @@ export const listTicketsOptions = (options?: Options<ListTicketsData>) => queryO
     },
     queryKey: listTicketsQueryKey(options)
 });
+
+export const listTicketsInfiniteQueryKey = (options?: Options<ListTicketsData>): QueryKey<Options<ListTicketsData>> => createQueryKey('listTickets', options, true);
+
+/**
+ * List Tickets
+ *
+ * One page of the tickets this person may see.
+ *
+ * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * view: mine (I own or help; for customers, ones I raised), unassigned or
+ * overdue, each counting open tickets only.
+ */
+export const listTicketsInfiniteOptions = (options?: Options<ListTicketsData>) => {
+    const opts = infiniteQueryOptions<ListTicketsResponse, ListTicketsError, InfiniteData<ListTicketsResponse>, QueryKey<Options<ListTicketsData>>, number | Pick<QueryKey<Options<ListTicketsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListTicketsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listTickets({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listTicketsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
 
 /**
  * Create Ticket
@@ -735,6 +777,26 @@ export const createTicketMutation = (options?: Partial<Options<CreateTicketData>
     };
     return mutationOptions;
 };
+
+export const listStaffQueryKey = (options?: Options<ListStaffData>) => createQueryKey('listStaff', options);
+
+/**
+ * List Staff
+ *
+ * Active staff, for the owner filter. Staff only.
+ */
+export const listStaffOptions = (options?: Options<ListStaffData>) => queryOptions<ListStaffResponse, DefaultError, ListStaffResponse, ReturnType<typeof listStaffQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listStaff({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listStaffQueryKey(options)
+});
 
 export const listRaiseProjectsQueryKey = (options?: Options<ListRaiseProjectsData>) => createQueryKey('listRaiseProjects', options);
 
@@ -920,6 +982,26 @@ export const listTagsOptions = (options?: Options<ListTagsData>) => queryOptions
         return data;
     },
     queryKey: listTagsQueryKey(options)
+});
+
+export const getDashboardQueryKey = (options?: Options<GetDashboardData>) => createQueryKey('getDashboard', options);
+
+/**
+ * Get Dashboard
+ *
+ * Open, unassigned, overdue and resolved-this-week counts.
+ */
+export const getDashboardOptions = (options?: Options<GetDashboardData>) => queryOptions<GetDashboardResponse, DefaultError, GetDashboardResponse, ReturnType<typeof getDashboardQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getDashboard({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getDashboardQueryKey(options)
 });
 
 export const listMessagesQueryKey = (options: Options<ListMessagesData>) => createQueryKey('listMessages', options);

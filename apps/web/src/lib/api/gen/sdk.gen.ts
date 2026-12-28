@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRaiseProjectsData, ListRaiseProjectsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTicketsData, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
+import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetDashboardData, GetDashboardResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRaiseProjectsData, ListRaiseProjectsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTicketsData, ListTicketsErrors, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -280,8 +280,14 @@ export const removeProjectMember = <ThrowOnError extends boolean = true>(options
 
 /**
  * List Tickets
+ *
+ * One page of the tickets this person may see.
+ *
+ * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * view: mine (I own or help; for customers, ones I raised), unassigned or
+ * overdue, each counting open tickets only.
  */
-export const listTickets = <ThrowOnError extends boolean = true>(options?: Options<ListTicketsData, ThrowOnError>): RequestResult<ListTicketsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListTicketsResponses, unknown, ThrowOnError>({ url: '/api/tickets', ...options });
+export const listTickets = <ThrowOnError extends boolean = true>(options?: Options<ListTicketsData, ThrowOnError>): RequestResult<ListTicketsResponses, ListTicketsErrors, ThrowOnError> => (options?.client ?? client).get<ListTicketsResponses, ListTicketsErrors, ThrowOnError>({ url: '/api/tickets', ...options });
 
 /**
  * Create Ticket
@@ -294,6 +300,13 @@ export const createTicket = <ThrowOnError extends boolean = true>(options: Optio
         ...options.headers
     }
 });
+
+/**
+ * List Staff
+ *
+ * Active staff, for the owner filter. Staff only.
+ */
+export const listStaff = <ThrowOnError extends boolean = true>(options?: Options<ListStaffData, ThrowOnError>): RequestResult<ListStaffResponses, ListStaffErrors, ThrowOnError> => (options?.client ?? client).get<ListStaffResponses, ListStaffErrors, ThrowOnError>({ url: '/api/tickets/staff', ...options });
 
 /**
  * List Raise Projects
@@ -382,6 +395,13 @@ export const listAssignable = <ThrowOnError extends boolean = true>(options: Opt
  * Tag names for autocomplete, up to 20.
  */
 export const listTags = <ThrowOnError extends boolean = true>(options?: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, ListTagsErrors, ThrowOnError> => (options?.client ?? client).get<ListTagsResponses, ListTagsErrors, ThrowOnError>({ url: '/api/tags', ...options });
+
+/**
+ * Get Dashboard
+ *
+ * Open, unassigned, overdue and resolved-this-week counts.
+ */
+export const getDashboard = <ThrowOnError extends boolean = true>(options?: Options<GetDashboardData, ThrowOnError>): RequestResult<GetDashboardResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetDashboardResponses, unknown, ThrowOnError>({ url: '/api/dashboard', ...options });
 
 /**
  * List Messages

@@ -39,6 +39,36 @@ class PersonRef(BaseModel):
     full_name: str
 
 
+class TicketListItem(BaseModel):
+    """One row of the ticket list."""
+
+    id: uuid.UUID
+    number: str
+    title: str
+    status: TicketStatus
+    priority: TicketPriority
+    type: TicketType
+    project_id: uuid.UUID
+    project_name: str
+    customer_name: str
+    owner: PersonRef | None
+    due_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+    is_overdue: bool
+
+
+class TicketCounts(BaseModel):
+    """Dashboard numbers. Only tickets this person may see are counted."""
+
+    open: int
+    unassigned: int
+    overdue: int
+    resolved_this_week: int
+    # Open tickets I own or help on. For a customer: open tickets they raised.
+    mine: int
+
+
 class StaffOption(PersonRef):
     role_label: str
 

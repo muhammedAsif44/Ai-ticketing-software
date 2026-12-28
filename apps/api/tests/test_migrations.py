@@ -20,7 +20,9 @@ def test_upgrade_downgrade_upgrade() -> None:
 
     command.upgrade(config, "head")
     tables = _table_names() - {"alembic_version"}
-    assert len(tables) == 21  # 16 from 0001, 2 from 0002, 1 each from 0003-0005
+    assert (
+        len(tables) == 21
+    )  # 16 from 0001, 2 from 0002, 1 each from 0003-0005; 0006 adds a column
     assert {
         "users",
         "tickets",
