@@ -176,7 +176,7 @@ function TeamSection({ project }: { project: ProjectDetail }) {
           description={isAdmin ? 'Add Support staff so they can work on its tickets.' : undefined}
         />
       ) : (
-        <ul className="divide-y rounded-xl border" aria-label="Team members">
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Team members">
           {project.members.map((m) => (
             <li key={m.id} className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">

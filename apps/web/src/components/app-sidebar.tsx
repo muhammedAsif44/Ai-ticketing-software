@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { LifeBuoy } from 'lucide-react'
+import { APP_NAME, BrandMark } from '@/components/brand'
 import {
   Sidebar,
   SidebarContent,
@@ -27,10 +27,8 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" />}>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <LifeBuoy className="size-4" aria-hidden />
-              </span>
-              <span className="truncate font-semibold">Ticketing System</span>
+              <BrandMark />
+              <span className="truncate font-semibold text-white">{APP_NAME}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -48,6 +46,7 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
                       <SidebarMenuButton
                         isActive={active}
                         tooltip={item.label}
+                        className="h-9 data-active:[&>svg]:text-sidebar-primary"
                         render={
                           <Link
                             to={item.to}

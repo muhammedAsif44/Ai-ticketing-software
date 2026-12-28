@@ -16,7 +16,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { type CurrentUser, logout } from '@/lib/api/gen'
 import { initials, ROLE_LABEL } from '@/lib/auth'
@@ -39,7 +38,6 @@ export function TopBar({ user }: { user: CurrentUser }) {
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
       <SidebarTrigger className="size-9" aria-label="Toggle menu" />
-      <Separator orientation="vertical" className="mx-1 h-5" />
       <div className="flex-1" />
       <DropdownMenu>
         <DropdownMenuTrigger

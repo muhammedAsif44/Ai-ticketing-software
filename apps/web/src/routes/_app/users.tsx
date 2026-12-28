@@ -107,7 +107,7 @@ function UsersPage() {
       ) : users.data.items.length === 0 ? (
         <EmptyState title="No users match" description="Try another search or change the filters." />
       ) : (
-        <div className="rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

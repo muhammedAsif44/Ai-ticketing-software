@@ -91,7 +91,7 @@ function CustomersPage() {
           }
         />
       ) : (
-        <div className="rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -113,7 +113,7 @@ function CustomersPage() {
                       {c.name}
                     </Link>
                     <span className="text-xs text-muted-foreground sm:hidden">
-                      {plural(c.contact_count, 'contact')} · {plural(c.project_count, 'project')}
+                      {plural(c.contact_count, 'contact')}, {plural(c.project_count, 'project')}
                     </span>
                   </TableCell>
                   <TableCell className="hidden text-right tabular-nums sm:table-cell">

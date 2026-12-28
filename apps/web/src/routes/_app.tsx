@@ -35,9 +35,9 @@ function AppLayout() {
         Skip to content
       </a>
       <AppSidebar user={user} />
-      <SidebarInset>
+      <SidebarInset className="bg-canvas">
         <TopBar user={user} />
-        <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </SidebarInset>

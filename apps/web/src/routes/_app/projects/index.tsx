@@ -73,7 +73,7 @@ function ProjectsPage() {
           }
         />
       ) : (
-        <div className="rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

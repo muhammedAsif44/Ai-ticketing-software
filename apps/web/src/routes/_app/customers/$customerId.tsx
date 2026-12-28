@@ -226,7 +226,7 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
           }
         />
       ) : (
-        <div className="rounded-xl border">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -414,7 +414,7 @@ function ProjectsSection({ customer }: { customer: CustomerOut }) {
       ) : projects.data.items.length === 0 ? (
         <EmptyState title="No projects yet" />
       ) : (
-        <ul className="divide-y rounded-xl border" aria-label="Projects">
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Projects">
           {projects.data.items.map((p) => (
             <li key={p.id} className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
