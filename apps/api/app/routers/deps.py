@@ -26,9 +26,13 @@ from app.models.enums import UserRole
 from app.services.access import can_sign_in, get_visible_ticket
 from app.services.auth import SessionTokens, session_is_active
 
-ACCESS_COOKIE = "access_token"
-REFRESH_COOKIE = "refresh_token"
-CSRF_COOKIE = "csrf_token"
+# App-specific names: cookies are shared by every app on the same host (all
+# ports of localhost), and another app's "access_token" at path "/" would be
+# sent after ours and replace it. The web app reads the CSRF name too
+# (apps/web/src/lib/api/client.ts).
+ACCESS_COOKIE = "ticketing_access"
+REFRESH_COOKIE = "ticketing_refresh"
+CSRF_COOKIE = "ticketing_csrf"
 CSRF_HEADER = "X-CSRF-Token"
 # The refresh token is only ever sent to /api/auth/*, never to other routes.
 REFRESH_COOKIE_PATH = "/api/auth"

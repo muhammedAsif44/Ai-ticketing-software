@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.models import Contact, Customer, Project, Ticket, User
 from app.models.enums import TicketPriority, TicketSource, TicketType, UserRole
+from app.routers.deps import CSRF_COOKIE
 
 PASSWORD = "Correct-Horse-42"
 
@@ -89,7 +90,7 @@ def login(client: TestClient, email: str, password: str = PASSWORD):
 
 def csrf(client: TestClient) -> dict[str, str]:
     """The header the web app sends with every POST."""
-    return {"X-CSRF-Token": client.cookies.get("csrf_token") or ""}
+    return {"X-CSRF-Token": client.cookies.get(CSRF_COOKIE) or ""}
 
 
 SentEmail = tuple[str, str, str]  # (to, subject, body)

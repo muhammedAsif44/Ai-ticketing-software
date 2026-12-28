@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import create_token, new_csrf_token
 from app.main import app
+from app.routers.deps import ACCESS_COOKIE, CSRF_COOKIE, REFRESH_COOKIE
 from app.services import auth as auth_service
 from tests.auth_helpers import PASSWORD, SentEmail, World, csrf, login, token_from
 
@@ -24,7 +25,7 @@ def test_login_sets_secure_cookies_and_me_works(
     assert response.status_code == 200
     assert response.json()["role"] == "ADMIN"
     set_cookie = ";".join(response.headers.get_list("set-cookie")).lower()
-    assert "access_token=" in set_cookie and "refresh_token=" in set_cookie
+    assert f"{ACCESS_COOKIE}=" in set_cookie and f"{REFRESH_COOKIE}=" in set_cookie
     assert "httponly" in set_cookie and "secure" in set_cookie
     assert "samesite=lax" in set_cookie
     assert client.get("/api/auth/me").json()["email"] == "admin@t.example"
@@ -67,7 +68,7 @@ def test_expired_access_token_is_refused(world: World) -> None:
     )
     with TestClient(app, base_url="https://testserver") as fresh:
         response = fresh.get(
-            "/api/auth/me", headers={"Cookie": f"access_token={token}"}
+            "/api/auth/me", headers={"Cookie": f"{ACCESS_COOKIE}={token}"}
         )
     assert response.status_code == 401
 
@@ -75,7 +76,9 @@ def test_expired_access_token_is_refused(world: World) -> None:
 def test_forged_token_is_refused(client: TestClient, world: World) -> None:
     login(client, "customer@x.example")  # nothing set
     forged = "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0."  # alg "none", no signature
-    response = client.get("/api/auth/me", headers={"Cookie": f"access_token={forged}"})
+    response = client.get(
+        "/api/auth/me", headers={"Cookie": f"{ACCESS_COOKIE}={forged}"}
+    )
     assert response.status_code == 401
 
 
@@ -92,12 +95,12 @@ def test_login_is_rate_limited(client: TestClient, world: World) -> None:
 
 def test_refresh_gives_new_tokens(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    old_refresh = client.cookies.get("refresh_token")
+    old_refresh = client.cookies.get(REFRESH_COOKIE)
 
     response = client.post("/api/auth/refresh", headers=csrf(client))
 
     assert response.status_code == 200
-    assert client.cookies.get("refresh_token") != old_refresh
+    assert client.cookies.get(REFRESH_COOKIE) != old_refresh
     assert client.get("/api/auth/me").status_code == 200
 
 
@@ -111,14 +114,14 @@ def test_reused_refresh_token_ends_the_session(
 ) -> None:
     monkeypatch.setattr(auth_service, "REUSE_GRACE", timedelta(0))
     login(client, "admin@t.example")
-    stolen = client.cookies.get("refresh_token")
+    stolen = client.cookies.get(REFRESH_COOKIE)
     stolen_csrf = csrf(client)
     client.post("/api/auth/refresh", headers=csrf(client))  # real user refreshes
 
     with TestClient(app, base_url="https://testserver") as attacker:
         replay = attacker.post(
             "/api/auth/refresh",
-            headers={**stolen_csrf, "Cookie": f"refresh_token={stolen}"},
+            headers={**stolen_csrf, "Cookie": f"{REFRESH_COOKIE}={stolen}"},
         )
     assert replay.status_code == 401
     # The whole session is ended, so the real user is signed out too.
@@ -127,12 +130,12 @@ def test_reused_refresh_token_ends_the_session(
 
 def test_logout_ends_the_session(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    access = client.cookies.get("access_token")
+    access = client.cookies.get(ACCESS_COOKIE)
 
     assert client.post("/api/auth/logout", headers=csrf(client)).status_code == 204
     assert client.get("/api/auth/me").status_code == 401
     # A copy of the old access token does not work either.
-    reused = client.get("/api/auth/me", headers={"Cookie": f"access_token={access}"})
+    reused = client.get("/api/auth/me", headers={"Cookie": f"{ACCESS_COOKIE}={access}"})
     assert reused.status_code == 401
 
 
@@ -307,3 +310,28 @@ def test_invite_rejects_duplicate_email_and_bad_role_data(
     )
     assert customer_without_company.status_code == 422
     assert outbox == []
+
+
+def test_cookies_from_other_local_apps_do_not_break_the_session(
+    client: TestClient, world: World
+) -> None:
+    # Other apps on localhost often set cookies with these common names at
+    # path "/". The browser sends them after ours, and the last value wins.
+    login(client, "admin@t.example")
+    access = client.cookies.get(ACCESS_COOKIE)
+    refresh = client.cookies.get(REFRESH_COOKIE)
+    csrf_value = client.cookies.get(CSRF_COOKIE) or ""
+    client.cookies.clear()
+    other_app = "access_token=other; refresh_token=other; csrf_token=other"
+
+    me = client.get(
+        "/api/auth/me", headers={"Cookie": f"{ACCESS_COOKIE}={access}; {other_app}"}
+    )
+    assert me.status_code == 200
+
+    ours = f"{REFRESH_COOKIE}={refresh}; {CSRF_COOKIE}={csrf_value}"
+    renewed = client.post(
+        "/api/auth/refresh",
+        headers={"Cookie": f"{ours}; {other_app}", "X-CSRF-Token": csrf_value},
+    )
+    assert renewed.status_code == 200

@@ -3,7 +3,7 @@
  * `pnpm client`) uses apiFetch below as its fetch, see runtime.ts.
  *
  * - Cookies carry the login (httpOnly, so JavaScript never sees the tokens).
- * - POST/PUT/PATCH/DELETE send the CSRF token from the readable csrf_token cookie.
+ * - POST/PUT/PATCH/DELETE send the CSRF token from the readable CSRF cookie.
  * - On 401, try one silent refresh, then repeat the request once.
  * - A failed request throws ApiError with a message that is safe to show.
  */
@@ -33,6 +33,8 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 // Calls that must never trigger a refresh (they are part of signing in).
 const NO_REFRESH_PATHS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout']
 const OFFLINE_MESSAGE = 'Cannot reach the server. Check your connection and try again.'
+// Must match CSRF_COOKIE in apps/api/app/routers/deps.py.
+const CSRF_COOKIE = 'ticketing_csrf'
 
 function readCookie(name: string): string | undefined {
   return document.cookie
@@ -42,12 +44,12 @@ function readCookie(name: string): string | undefined {
 }
 
 /**
- * False when this browser has no login session at all. The csrf_token cookie
+ * False when this browser has no login session at all. The CSRF cookie
  * lives exactly as long as the refresh token, so without it there is nothing
  * to refresh and no reason to ask the API who we are.
  */
 export function hasSession(): boolean {
-  return readCookie('csrf_token') !== undefined
+  return readCookie(CSRF_COOKIE) !== undefined
 }
 
 type ValidationItem = { loc?: unknown[]; msg?: unknown }
@@ -82,7 +84,7 @@ async function toApiError(response: Response): Promise<ApiError> {
 
 function withCsrf(request: Request): Request {
   if (UNSAFE_METHODS.has(request.method.toUpperCase())) {
-    const csrf = readCookie('csrf_token')
+    const csrf = readCookie(CSRF_COOKIE)
     if (csrf) request.headers.set('X-CSRF-Token', csrf)
   }
   return request

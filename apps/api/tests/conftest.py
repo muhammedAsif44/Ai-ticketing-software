@@ -27,8 +27,10 @@ TEST_URL: str = _test_url
 # Must happen before app.core.db is imported anywhere.
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ["ENVIRONMENT"] = "test"
-# Tests run like production: Secure cookies (the test client uses https).
+# Tests run like production: Secure cookies (the test client uses https) and
+# SameSite=Lax, whatever the developer's apps/api/.env says.
 os.environ["COOKIE_SECURE"] = "true"
+os.environ["COOKIE_SAMESITE"] = "lax"
 # Redis database 15 is only for tests; it is emptied before each auth test.
 os.environ["REDIS_URL"] = "redis://127.0.0.1:6389/15"
 get_settings.cache_clear()

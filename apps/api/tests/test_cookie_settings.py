@@ -22,8 +22,10 @@ def test_samesite_none_needs_secure() -> None:
         _settings(cookie_samesite="none", cookie_secure=False)
 
 
-def test_samesite_defaults_to_lax() -> None:
-    assert _settings().cookie_samesite == "lax"
+def test_samesite_defaults_to_lax(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Ignore the environment and apps/api/.env, to see the value in the code.
+    monkeypatch.delenv("COOKIE_SAMESITE", raising=False)
+    assert _settings(_env_file=None).cookie_samesite == "lax"
 
 
 def test_cookies_use_the_samesite_setting(monkeypatch: pytest.MonkeyPatch) -> None:
