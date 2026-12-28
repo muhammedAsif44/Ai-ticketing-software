@@ -15,7 +15,8 @@ Git, Node.js 22+, pnpm, uv and Docker Desktop.
 ## First-time setup (Windows PowerShell)
 
 ```powershell
-Copy-Item .env.example .env      # then edit the passwords in .env
+Copy-Item .env.example .env                    # Docker settings
+Copy-Item apps/api/.env.example apps/api/.env  # API settings (same password as above)
 pnpm install                     # installs Turborepo and the web app
 cd apps/api; uv sync; cd ../..   # creates the Python virtual environment
 uvx pre-commit install           # runs checks before each commit
