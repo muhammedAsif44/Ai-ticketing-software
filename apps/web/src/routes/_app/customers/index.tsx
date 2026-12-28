@@ -24,6 +24,7 @@ import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 import { type ListSearch, listQuery, listSearchSchema, PAGE_SIZE } from '@/lib/list-search'
 import { nameField } from '@/lib/validation'
+import { can } from '@/lib/auth'
 
 export const Route = createFileRoute('/_app/customers/')({
   validateSearch: listSearchSchema,
@@ -59,7 +60,7 @@ function CustomersPage() {
         title="Customers"
         description="Client companies, their contacts and projects."
         actions={
-          user.role === 'ADMIN' && (
+          can(user, 'customers', 'create') && (
             <Button onClick={() => setCreating(true)}>
               <Plus aria-hidden />
               New customer
@@ -85,7 +86,7 @@ function CustomersPage() {
           description={
             query.search
               ? 'Try another name, or change the status filter.'
-              : user.role === 'ADMIN'
+              : can(user, 'customers', 'create')
                 ? 'Add the first client company with New customer.'
                 : 'You are not on any project team yet.'
           }

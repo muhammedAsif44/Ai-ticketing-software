@@ -2,7 +2,8 @@
 
 - Admin: everything.
 - Agent: projects where they are a team member, those projects' customers,
-  and those projects' tickets.
+  and those projects' tickets. A custom role with ticket scope ALL sees
+  every project, like an admin (app/services/permissions.py).
 - Customer: their own company, its projects and its tickets only.
 """
 
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Contact, Customer, Project, ProjectMember, Ticket, User
 from app.models.enums import UserRole
+from app.services.permissions import sees_every_project
 
 
 def customer_id_of(db: Session, user: User) -> uuid.UUID | None:
@@ -49,33 +51,29 @@ def _company_id(user: User) -> ScalarSelect[uuid.UUID]:
 
 def visible_projects(user: User) -> Select[tuple[Project]]:
     query = select(Project)
-    match user.role:
-        case UserRole.ADMIN:
-            return query
-        case UserRole.AGENT:
-            return query.where(Project.id.in_(_team_project_ids(user)))
-        case UserRole.CUSTOMER:
-            return query.where(Project.customer_id == _company_id(user))
+    if sees_every_project(user):
+        return query
+    if user.role == UserRole.CUSTOMER:
+        return query.where(Project.customer_id == _company_id(user))
+    return query.where(Project.id.in_(_team_project_ids(user)))
 
 
 def visible_customers(user: User) -> Select[tuple[Customer]]:
     query = select(Customer)
-    match user.role:
-        case UserRole.ADMIN:
-            return query
-        case UserRole.AGENT:
-            team_customers = select(Project.customer_id).where(
-                Project.id.in_(_team_project_ids(user))
-            )
-            return query.where(Customer.id.in_(team_customers))
-        case UserRole.CUSTOMER:
-            return query.where(Customer.id == _company_id(user))
+    if sees_every_project(user):
+        return query
+    if user.role == UserRole.CUSTOMER:
+        return query.where(Customer.id == _company_id(user))
+    team_customers = select(Project.customer_id).where(
+        Project.id.in_(_team_project_ids(user))
+    )
+    return query.where(Customer.id.in_(team_customers))
 
 
 def visible_tickets(user: User) -> Select[tuple[Ticket]]:
     """A query of only the tickets this user is allowed to see."""
     query = select(Ticket)
-    if user.role == UserRole.ADMIN:
+    if sees_every_project(user):
         return query
     project_ids = visible_projects(user).with_only_columns(Project.id)
     return query.where(Ticket.project_id.in_(project_ids))

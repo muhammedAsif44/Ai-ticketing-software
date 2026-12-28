@@ -365,6 +365,32 @@
         }
       }
     },
+    "/api/users/role-options": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "List Role Options",
+        "description": "Roles a staff account can have: Admin, Support staff, custom roles.",
+        "operationId": "list_role_options",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoleOption"
+                  },
+                  "type": "array",
+                  "title": "Response List Role Options"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/{user_id}": {
       "patch": {
         "tags": [
@@ -458,6 +484,174 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "List Roles",
+        "operationId": "list_roles",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolesOverview"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Create Role",
+        "operationId": "create_role",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/roles/{role_id}": {
+      "patch": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Update Role",
+        "operationId": "update_role",
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "roles"
+        ],
+        "summary": "Delete Role",
+        "operationId": "delete_role",
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Role Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
           },
           "422": {
             "description": "Validation Error",
@@ -1168,7 +1362,7 @@
           "projects"
         ],
         "summary": "Add Project Member",
-        "description": "Put an Admin or Support staff user on the project's team.",
+        "description": "Put a staff member (not a customer contact) on the project's team.",
         "operationId": "add_project_member",
         "parameters": [
           {
@@ -1348,6 +1542,30 @@
   },
   "components": {
     "schemas": {
+      "ActionOut": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "read",
+              "create",
+              "update",
+              "delete"
+            ],
+            "title": "Action"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "hint"
+        ],
+        "title": "ActionOut"
+      },
       "ContactCreate": {
         "properties": {
           "email": {
@@ -1560,6 +1778,47 @@
               }
             ],
             "title": "Customer Id"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
+          "permissions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "enum": [
+                "tickets",
+                "internal_notes",
+                "customers",
+                "projects",
+                "users",
+                "roles",
+                "settings"
+              ]
+            },
+            "type": "object",
+            "title": "Permissions"
+          },
+          "ticket_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1567,7 +1826,10 @@
           "id",
           "email",
           "full_name",
-          "role"
+          "role",
+          "role_label",
+          "permissions",
+          "ticket_scope"
         ],
         "title": "CurrentUser"
       },
@@ -1745,6 +2007,18 @@
               }
             ],
             "title": "Customer Id"
+          },
+          "staff_role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Role Id"
           }
         },
         "type": "object",
@@ -1789,6 +2063,41 @@
           "user_id"
         ],
         "title": "MemberAdd"
+      },
+      "ModuleOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "tickets",
+              "internal_notes",
+              "customers",
+              "projects",
+              "users",
+              "roles",
+              "settings"
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "type": "array",
+            "title": "Actions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "actions"
+        ],
+        "title": "ModuleOut"
       },
       "Page_ContactOut_": {
         "properties": {
@@ -2150,6 +2459,282 @@
         "title": "ProjectUpdate",
         "description": "Only the fields that are sent are changed. Send null to clear description."
       },
+      "RoleCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "default": ""
+          },
+          "ticket_scope": {
+            "$ref": "#/components/schemas/TicketScope",
+            "default": "TEAM"
+          },
+          "permissions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "enum": [
+                "tickets",
+                "internal_notes",
+                "customers",
+                "projects",
+                "users",
+                "roles",
+                "settings"
+              ]
+            },
+            "type": "object",
+            "title": "Permissions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "permissions"
+        ],
+        "title": "RoleCreate"
+      },
+      "RoleOption": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "staff_role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Role Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "staff_role_id",
+          "name",
+          "description"
+        ],
+        "title": "RoleOption",
+        "description": "One choice in the user form's role picker."
+      },
+      "RoleOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "support",
+              "customer",
+              "custom"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "ticket_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "enum": [
+                "tickets",
+                "internal_notes",
+                "customers",
+                "projects",
+                "users",
+                "roles",
+                "settings"
+              ]
+            },
+            "type": "object",
+            "title": "Permissions"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "description",
+          "ticket_scope",
+          "permissions",
+          "people"
+        ],
+        "title": "RoleOut"
+      },
+      "RoleUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ticket_scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "read",
+                      "create",
+                      "update",
+                      "delete"
+                    ]
+                  },
+                  "type": "array"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "tickets",
+                    "internal_notes",
+                    "customers",
+                    "projects",
+                    "users",
+                    "roles",
+                    "settings"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permissions"
+          }
+        },
+        "type": "object",
+        "title": "RoleUpdate",
+        "description": "Only the fields that are sent are changed."
+      },
+      "RolesOverview": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ModuleOut"
+            },
+            "type": "array",
+            "title": "Modules"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleOut"
+            },
+            "type": "array",
+            "title": "Roles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modules",
+          "roles"
+        ],
+        "title": "RolesOverview",
+        "description": "Everything the roles page needs: the rights table and every role."
+      },
       "TeamMember": {
         "properties": {
           "id": {
@@ -2168,6 +2753,10 @@
           "role": {
             "$ref": "#/components/schemas/UserRole"
           },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
@@ -2179,6 +2768,7 @@
           "full_name",
           "email",
           "role",
+          "role_label",
           "is_active"
         ],
         "title": "TeamMember"
@@ -2192,6 +2782,15 @@
           "LOW"
         ],
         "title": "TicketPriority"
+      },
+      "TicketScope": {
+        "type": "string",
+        "enum": [
+          "TEAM",
+          "ALL"
+        ],
+        "title": "TicketScope",
+        "description": "Which tickets a staff role sees."
       },
       "TicketStatus": {
         "type": "string",
@@ -2281,6 +2880,22 @@
           "role": {
             "$ref": "#/components/schemas/UserRole"
           },
+          "staff_role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Role Id"
+          },
+          "role_label": {
+            "type": "string",
+            "title": "Role Label"
+          },
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
@@ -2319,6 +2934,8 @@
           "email",
           "full_name",
           "role",
+          "staff_role_id",
+          "role_label",
           "is_active",
           "has_password",
           "last_login_at",
@@ -2360,6 +2977,18 @@
               }
             ]
           },
+          "staff_role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Role Id"
+          },
           "is_active": {
             "anyOf": [
               {
@@ -2374,7 +3003,7 @@
         },
         "type": "object",
         "title": "UserUpdate",
-        "description": "Only the fields that are sent are changed."
+        "description": "Only the fields that are sent are changed.\n\nTo change someone's role send `role`, and with AGENT also\n`staff_role_id` (empty means Support staff)."
       },
       "ValidationError": {
         "properties": {

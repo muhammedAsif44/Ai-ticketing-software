@@ -32,6 +32,7 @@ import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 import { PAGE_SIZE } from '@/lib/list-search'
 import { emailField, fullNameField, nameField, optionalText, orNull } from '@/lib/validation'
+import { can } from '@/lib/auth'
 
 export const Route = createFileRoute('/_app/customers/$customerId')({
   beforeLoad: guardPage('/customers'),
@@ -93,7 +94,7 @@ function CustomerHeader({ customer }: { customer: CustomerOut }) {
         </div>
         <p className="text-sm text-muted-foreground">Customer company</p>
       </div>
-      {user.role === 'ADMIN' && (
+      {can(user, 'customers', 'update') && (
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>
             Edit
@@ -186,7 +187,8 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
     }),
   )
   const update = useMutation(updateContactMutation())
-  const isAdmin = user.role === 'ADMIN'
+  const canAdd = can(user, 'customers', 'create')
+  const canEdit = can(user, 'customers', 'update')
 
   async function setActive(contact: ContactOut, isActive: boolean) {
     try {
@@ -205,7 +207,7 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
         <h2 id="contacts-heading" className="text-lg font-semibold">
           Contacts
         </h2>
-        {isAdmin && customer.is_active && (
+        {canAdd && customer.is_active && (
           <Button variant="outline" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
             Add contact
@@ -220,7 +222,7 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
         <EmptyState
           title="No contacts yet"
           description={
-            isAdmin
+            canAdd
               ? 'Add the people at this company who raise tickets. Each gets an email to set a password.'
               : undefined
           }
@@ -234,7 +236,7 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
                 <TableHead className="hidden md:table-cell">Phone</TableHead>
                 <TableHead className="hidden md:table-cell">Job title</TableHead>
                 <TableHead className="w-0">Status</TableHead>
-                {isAdmin && <TableHead className="w-0"><span className="sr-only">Actions</span></TableHead>}
+                {canEdit && <TableHead className="w-0"><span className="sr-only">Actions</span></TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -249,7 +251,7 @@ function ContactsSection({ customer }: { customer: CustomerOut }) {
                   <TableCell>
                     <StatusPill active={c.is_active} invited={!c.has_password} />
                   </TableCell>
-                  {isAdmin && (
+                  {canEdit && (
                     <TableCell>
                       <RowActions
                         label={c.full_name}
@@ -400,7 +402,7 @@ function ProjectsSection({ customer }: { customer: CustomerOut }) {
         <h2 id="projects-heading" className="text-lg font-semibold">
           Projects
         </h2>
-        {user.role === 'ADMIN' && customer.is_active && (
+        {can(user, 'projects', 'create') && customer.is_active && (
           <Button variant="outline" onClick={() => setCreating(true)}>
             <Plus aria-hidden />
             New project

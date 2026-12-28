@@ -77,7 +77,7 @@ def test_unknown_user_is_404(client: TestClient, world: World) -> None:
     assert _patch(client, uuid.uuid4(), {"full_name": "X"}).status_code == 404
 
 
-def test_role_changes_only_between_admin_and_support_staff(
+def test_role_changes_only_between_staff_roles(
     client: TestClient, world: World
 ) -> None:
     login(client, "admin@t.example")
@@ -86,9 +86,7 @@ def test_role_changes_only_between_admin_and_support_staff(
 
     to_customer = _patch(client, world.agent_a.id, {"role": "CUSTOMER"})
     assert to_customer.status_code == 400
-    assert to_customer.json()["detail"] == (
-        "Role can only change between Admin and Support staff."
-    )
+    assert to_customer.json()["detail"] == "Role can only change between staff roles."
     from_customer = _patch(client, world.customer_a.id, {"role": "AGENT"})
     assert from_customer.status_code == 400
 

@@ -16,7 +16,8 @@ from app.schemas.project import (
     ProjectUpdate,
     TeamMember,
 )
-from app.services.access import visible_projects
+from app.services import permissions
+from app.services.access import visible_customers, visible_projects
 from app.services.errors import ConflictError, NotFoundError, RuleError
 from app.services.paging import matches, paginate, with_status
 from app.services.unique import unique_or_raise
@@ -69,6 +70,7 @@ def project_detail(project: Project) -> ProjectDetail:
                 full_name=u.full_name,
                 email=u.email,
                 role=u.role,
+                role_label=permissions.role_label(u),
                 is_active=u.is_active,
             )
             for u in members
@@ -132,8 +134,8 @@ def _ensure_name_free(
         raise ConflictError(NAME_TAKEN)
 
 
-def create_project(db: Session, data: ProjectCreate) -> Project:
-    customer = db.get(Customer, data.customer_id)
+def create_project(db: Session, user: User, data: ProjectCreate) -> Project:
+    customer = db.scalar(visible_customers(user).where(Customer.id == data.customer_id))
     if customer is None:
         raise NotFoundError("Customer not found.")
     if not customer.is_active:

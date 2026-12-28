@@ -45,3 +45,10 @@ class MessageVisibility(StrEnum):
 class AuthTokenPurpose(StrEnum):
     INVITE = "INVITE"
     PASSWORD_RESET = "PASSWORD_RESET"
+
+
+class TicketScope(StrEnum):
+    """Which tickets a staff role sees."""
+
+    TEAM = "TEAM"  # only projects the person is a team member of
+    ALL = "ALL"  # every project

@@ -11,7 +11,10 @@ import {
 } from '@/components/ui/dialog'
 import { FieldGroup } from '@/components/ui/field'
 
-/** A dialog that holds one form: title, fields, Cancel and a submit button. */
+/**
+ * A dialog that holds one form: title, fields, Cancel and a submit button.
+ * wide: for long forms; the dialog scrolls when taller than the screen.
+ */
 export function FormDialog({
   open,
   onOpenChange,
@@ -20,6 +23,7 @@ export function FormDialog({
   submitLabel,
   pending,
   onSubmit,
+  wide = false,
   children,
 }: {
   open: boolean
@@ -29,11 +33,14 @@ export function FormDialog({
   submitLabel: string
   pending: boolean
   onSubmit: () => void
+  wide?: boolean
   children: ReactNode
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className={wide ? 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl' : 'sm:max-w-md'}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

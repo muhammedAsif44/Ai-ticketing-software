@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { addProjectMember, createContact, createCustomer, createProject, getCustomer, getProject, getTicket, health, invite, inviteAccept, listContacts, listCustomers, listProjects, listTickets, listUsers, login, logout, me, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateUser } from '../sdk.gen.js';
-import type { AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, HealthData, HealthError, HealthResponse2, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { addProjectMember, createContact, createCustomer, createProject, createRole, deleteRole, getCustomer, getProject, getTicket, health, invite, inviteAccept, listContacts, listCustomers, listProjects, listRoleOptions, listRoles, listTickets, listUsers, login, logout, me, type Options, passwordResetConfirm, passwordResetRequest, refresh, removeProjectMember, updateContact, updateCustomer, updateProject, updateRole, updateUser } from '../sdk.gen.js';
+import type { AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, HealthData, HealthError, HealthResponse2, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListTicketsData, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -254,6 +254,26 @@ export const listUsersInfiniteOptions = (options?: Options<ListUsersData>) => {
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const listRoleOptionsQueryKey = (options?: Options<ListRoleOptionsData>) => createQueryKey('listRoleOptions', options);
+
+/**
+ * List Role Options
+ *
+ * Roles a staff account can have: Admin, Support staff, custom roles.
+ */
+export const listRoleOptionsOptions = (options?: Options<ListRoleOptionsData>) => queryOptions<ListRoleOptionsResponse, DefaultError, ListRoleOptionsResponse, ReturnType<typeof listRoleOptionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRoleOptions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRoleOptionsQueryKey(options)
+});
+
 /**
  * Update User
  *
@@ -280,6 +300,75 @@ export const inviteMutation = (options?: Partial<Options<InviteData>>): UseMutat
     const mutationOptions: UseMutationOptions<InviteResponse, InviteError, Options<InviteData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await invite({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listRolesQueryKey = (options?: Options<ListRolesData>) => createQueryKey('listRoles', options);
+
+/**
+ * List Roles
+ */
+export const listRolesOptions = (options?: Options<ListRolesData>) => queryOptions<ListRolesResponse, DefaultError, ListRolesResponse, ReturnType<typeof listRolesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listRoles({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listRolesQueryKey(options)
+});
+
+/**
+ * Create Role
+ */
+export const createRoleMutation = (options?: Partial<Options<CreateRoleData>>): UseMutationOptions<CreateRoleResponse, CreateRoleError, Options<CreateRoleData>> => {
+    const mutationOptions: UseMutationOptions<CreateRoleResponse, CreateRoleError, Options<CreateRoleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createRole({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Role
+ */
+export const deleteRoleMutation = (options?: Partial<Options<DeleteRoleData>>): UseMutationOptions<DeleteRoleResponse, DeleteRoleError, Options<DeleteRoleData>> => {
+    const mutationOptions: UseMutationOptions<DeleteRoleResponse, DeleteRoleError, Options<DeleteRoleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteRole({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Update Role
+ */
+export const updateRoleMutation = (options?: Partial<Options<UpdateRoleData>>): UseMutationOptions<UpdateRoleResponse, UpdateRoleError, Options<UpdateRoleData>> => {
+    const mutationOptions: UseMutationOptions<UpdateRoleResponse, UpdateRoleError, Options<UpdateRoleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateRole({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -579,7 +668,7 @@ export const updateProjectMutation = (options?: Partial<Options<UpdateProjectDat
 /**
  * Add Project Member
  *
- * Put an Admin or Support staff user on the project's team.
+ * Put a staff member (not a customer contact) on the project's team.
  */
 export const addProjectMemberMutation = (options?: Partial<Options<AddProjectMemberData>>): UseMutationOptions<AddProjectMemberResponse, AddProjectMemberError, Options<AddProjectMemberData>> => {
     const mutationOptions: UseMutationOptions<AddProjectMemberResponse, AddProjectMemberError, Options<AddProjectMemberData>> = {

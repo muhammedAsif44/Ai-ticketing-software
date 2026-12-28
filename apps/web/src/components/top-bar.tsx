@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { type CurrentUser, logout } from '@/lib/api/gen'
-import { initials, navTrail, ROLE_LABEL } from '@/lib/auth'
+import { initials, navTrail } from '@/lib/auth'
 
 export function TopBar({ user }: { user: CurrentUser }) {
   const { theme = 'system', setTheme } = useTheme()
@@ -52,7 +52,7 @@ export function TopBar({ user }: { user: CurrentUser }) {
           </Avatar>
           <span className="hidden flex-col items-start text-left leading-tight sm:flex">
             <span className="text-sm font-medium">{user.full_name}</span>
-            <span className="text-xs text-muted-foreground">{ROLE_LABEL[user.role]}</span>
+            <span className="text-xs text-muted-foreground">{user.role_label}</span>
           </span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">

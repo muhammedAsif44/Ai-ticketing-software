@@ -20,8 +20,14 @@ def test_upgrade_downgrade_upgrade() -> None:
 
     command.upgrade(config, "head")
     tables = _table_names() - {"alembic_version"}
-    assert len(tables) == 18  # 16 from 0001, 2 from 0002
-    assert {"users", "tickets", "refresh_tokens", "auth_tokens"} <= tables
+    assert len(tables) == 19  # 16 from 0001, 2 from 0002, 1 from 0003
+    assert {
+        "users",
+        "tickets",
+        "refresh_tokens",
+        "auth_tokens",
+        "staff_roles",
+    } <= tables
 
 
 def test_models_match_database() -> None:

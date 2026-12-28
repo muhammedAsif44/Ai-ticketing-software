@@ -24,7 +24,7 @@ import {
   updateProjectMutation,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
-import { ROLE_LABEL } from '@/lib/auth'
+import { can } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 
@@ -99,7 +99,7 @@ function ProjectHeader({ project }: { project: ProjectDetail }) {
           <p className="max-w-prose pt-1 text-sm whitespace-pre-line">{project.description}</p>
         )}
       </div>
-      {user.role === 'ADMIN' && (
+      {can(user, 'projects', 'update') && (
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setEditing(true)}>
             Edit
@@ -139,7 +139,7 @@ function TeamSection({ project }: { project: ProjectDetail }) {
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<TeamMember | null>(null)
   const remove = useMutation(removeProjectMemberMutation())
-  const isAdmin = user.role === 'ADMIN'
+  const canManage = can(user, 'projects', 'update')
 
   async function removeMember(member: TeamMember) {
     try {
@@ -163,7 +163,7 @@ function TeamSection({ project }: { project: ProjectDetail }) {
             Team members see and work on this project's tickets.
           </p>
         </div>
-        {isAdmin && (
+        {canManage && (
           <Button variant="outline" onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
             Add member
@@ -173,7 +173,7 @@ function TeamSection({ project }: { project: ProjectDetail }) {
       {project.members.length === 0 ? (
         <EmptyState
           title="Nobody on the team yet"
-          description={isAdmin ? 'Add Support staff so they can work on its tickets.' : undefined}
+          description={canManage ? 'Add staff so they can work on its tickets.' : undefined}
         />
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Team members">
@@ -182,11 +182,11 @@ function TeamSection({ project }: { project: ProjectDetail }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.full_name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {m.email} · {ROLE_LABEL[m.role]}
+                  {m.email} · {m.role_label}
                 </p>
               </div>
               {!m.is_active && <StatusPill active={false} />}
-              {isAdmin && (
+              {canManage && (
                 <Button
                   variant="ghost"
                   onClick={() => setRemoving(m)}
@@ -199,7 +199,7 @@ function TeamSection({ project }: { project: ProjectDetail }) {
           ))}
         </ul>
       )}
-      {isAdmin && (
+      {canManage && (
         <AddMemberDialog project={project} open={adding} onOpenChange={setAdding} />
       )}
       <ConfirmDialog
@@ -247,7 +247,7 @@ function AddMemberDialog({
     (u) => !onTeam.has(u.id),
   )
   const items = Object.fromEntries(
-    choices.map((u) => [u.id, `${u.full_name} (${ROLE_LABEL[u.role]})`]),
+    choices.map((u) => [u.id, `${u.full_name} (${u.role_label})`]),
   )
   const loading = agents.isPending || admins.isPending
 

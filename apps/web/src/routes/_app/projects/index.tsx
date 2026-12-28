@@ -13,6 +13,7 @@ import { errorMessage } from '@/lib/api/client'
 import { listProjectsOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { guardPage } from '@/lib/guards'
 import { type ListSearch, listQuery, listSearchSchema, PAGE_SIZE } from '@/lib/list-search'
+import { can } from '@/lib/auth'
 
 export const Route = createFileRoute('/_app/projects/')({
   validateSearch: listSearchSchema,
@@ -39,9 +40,9 @@ function ProjectsPage() {
     <>
       <PageHeader
         title="Projects"
-        description={user.role === 'ADMIN' ? 'Every project and its team.' : 'Projects you work on.'}
+        description={user.ticket_scope === 'ALL' ? 'Every project and its team.' : 'Projects you work on.'}
         actions={
-          user.role === 'ADMIN' && (
+          can(user, 'projects', 'create') && (
             <Button onClick={() => setCreating(true)}>
               <Plus aria-hidden />
               New project
@@ -67,7 +68,7 @@ function ProjectsPage() {
           description={
             query.search
               ? 'Try another name, or change the status filter.'
-              : user.role === 'ADMIN'
+              : can(user, 'projects', 'create')
                 ? 'Add one with New project, then put Support staff on its team.'
                 : 'Ask an Admin to add you to a project team.'
           }

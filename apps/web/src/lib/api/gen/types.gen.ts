@@ -5,6 +5,20 @@ export type ClientOptions = {
 };
 
 /**
+ * ActionOut
+ */
+export type ActionOut = {
+    /**
+     * Action
+     */
+    action: 'read' | 'create' | 'update' | 'delete';
+    /**
+     * Hint
+     */
+    hint: string;
+};
+
+/**
  * ContactCreate
  */
 export type ContactCreate = {
@@ -117,6 +131,17 @@ export type CurrentUser = {
      * Customer Id
      */
     customer_id?: string | null;
+    /**
+     * Role Label
+     */
+    role_label: string;
+    /**
+     * Permissions
+     */
+    permissions: {
+        [key: string]: Array<'read' | 'create' | 'update' | 'delete'>;
+    };
+    ticket_scope: TicketScope | null;
 };
 
 /**
@@ -230,6 +255,10 @@ export type InviteRequest = {
      * Customer Id
      */
     customer_id?: string | null;
+    /**
+     * Staff Role Id
+     */
+    staff_role_id?: string | null;
 };
 
 /**
@@ -254,6 +283,24 @@ export type MemberAdd = {
      * User Id
      */
     user_id: string;
+};
+
+/**
+ * ModuleOut
+ */
+export type ModuleOut = {
+    /**
+     * Key
+     */
+    key: 'tickets' | 'internal_notes' | 'customers' | 'projects' | 'users' | 'roles' | 'settings';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Actions
+     */
+    actions: Array<ActionOut>;
 };
 
 /**
@@ -487,6 +534,120 @@ export type ProjectUpdate = {
 };
 
 /**
+ * RoleCreate
+ */
+export type RoleCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string;
+    ticket_scope?: TicketScope;
+    /**
+     * Permissions
+     */
+    permissions: {
+        [key: string]: Array<'read' | 'create' | 'update' | 'delete'>;
+    };
+};
+
+/**
+ * RoleOption
+ *
+ * One choice in the user form's role picker.
+ */
+export type RoleOption = {
+    role: UserRole;
+    /**
+     * Staff Role Id
+     */
+    staff_role_id: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+};
+
+/**
+ * RoleOut
+ */
+export type RoleOut = {
+    /**
+     * Id
+     */
+    id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'admin' | 'support' | 'customer' | 'custom';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+    ticket_scope: TicketScope | null;
+    /**
+     * Permissions
+     */
+    permissions: {
+        [key: string]: Array<'read' | 'create' | 'update' | 'delete'>;
+    };
+    /**
+     * People
+     */
+    people: number;
+};
+
+/**
+ * RoleUpdate
+ *
+ * Only the fields that are sent are changed.
+ */
+export type RoleUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    ticket_scope?: TicketScope | null;
+    /**
+     * Permissions
+     */
+    permissions?: {
+        [key: string]: Array<'read' | 'create' | 'update' | 'delete'>;
+    } | null;
+};
+
+/**
+ * RolesOverview
+ *
+ * Everything the roles page needs: the rights table and every role.
+ */
+export type RolesOverview = {
+    /**
+     * Modules
+     */
+    modules: Array<ModuleOut>;
+    /**
+     * Roles
+     */
+    roles: Array<RoleOut>;
+};
+
+/**
  * TeamMember
  */
 export type TeamMember = {
@@ -504,6 +665,10 @@ export type TeamMember = {
     email: string;
     role: UserRole;
     /**
+     * Role Label
+     */
+    role_label: string;
+    /**
      * Is Active
      */
     is_active: boolean;
@@ -513,6 +678,13 @@ export type TeamMember = {
  * TicketPriority
  */
 export type TicketPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+/**
+ * TicketScope
+ *
+ * Which tickets a staff role sees.
+ */
+export type TicketScope = 'TEAM' | 'ALL';
 
 /**
  * TicketStatus
@@ -571,6 +743,14 @@ export type UserListItem = {
     full_name: string;
     role: UserRole;
     /**
+     * Staff Role Id
+     */
+    staff_role_id: string | null;
+    /**
+     * Role Label
+     */
+    role_label: string;
+    /**
      * Is Active
      */
     is_active: boolean;
@@ -597,6 +777,9 @@ export type UserRole = 'ADMIN' | 'AGENT' | 'CUSTOMER';
  * UserUpdate
  *
  * Only the fields that are sent are changed.
+ *
+ * To change someone's role send `role`, and with AGENT also
+ * `staff_role_id` (empty means Support staff).
  */
 export type UserUpdate = {
     /**
@@ -604,6 +787,10 @@ export type UserUpdate = {
      */
     full_name?: string | null;
     role?: UserRole | null;
+    /**
+     * Staff Role Id
+     */
+    staff_role_id?: string | null;
     /**
      * Is Active
      */
@@ -895,6 +1082,24 @@ export type ListUsersResponses = {
 
 export type ListUsersResponse = ListUsersResponses[keyof ListUsersResponses];
 
+export type ListRoleOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/users/role-options';
+};
+
+export type ListRoleOptionsResponses = {
+    /**
+     * Response List Role Options
+     *
+     * Successful Response
+     */
+    200: Array<RoleOption>;
+};
+
+export type ListRoleOptionsResponse = ListRoleOptionsResponses[keyof ListRoleOptionsResponses];
+
 export type UpdateUserData = {
     body: UserUpdate;
     path: {
@@ -965,6 +1170,135 @@ export type InviteResponses = {
 };
 
 export type InviteResponse = InviteResponses[keyof InviteResponses];
+
+export type ListRolesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/roles';
+};
+
+export type ListRolesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RolesOverview;
+};
+
+export type ListRolesResponse = ListRolesResponses[keyof ListRolesResponses];
+
+export type CreateRoleData = {
+    body: RoleCreate;
+    path?: never;
+    query?: never;
+    url: '/api/roles';
+};
+
+export type CreateRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRoleError = CreateRoleErrors[keyof CreateRoleErrors];
+
+export type CreateRoleResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoleOut;
+};
+
+export type CreateRoleResponse = CreateRoleResponses[keyof CreateRoleResponses];
+
+export type DeleteRoleData = {
+    body?: never;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: never;
+    url: '/api/roles/{role_id}';
+};
+
+export type DeleteRoleErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteRoleError = DeleteRoleErrors[keyof DeleteRoleErrors];
+
+export type DeleteRoleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRoleResponse = DeleteRoleResponses[keyof DeleteRoleResponses];
+
+export type UpdateRoleData = {
+    body: RoleUpdate;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: string;
+    };
+    query?: never;
+    url: '/api/roles/{role_id}';
+};
+
+export type UpdateRoleErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRoleError = UpdateRoleErrors[keyof UpdateRoleErrors];
+
+export type UpdateRoleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleOut;
+};
+
+export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
 
 export type ListCustomersData = {
     body?: never;

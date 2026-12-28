@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Settings,
+  ShieldCheck,
   Ticket,
   Users,
 } from 'lucide-react'
@@ -24,20 +25,31 @@ export const meQuery = queryOptions({
   staleTime: 5 * 60 * 1000,
 })
 
+/** Account kinds. A person's exact role name is user.role_label. */
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: 'Admin',
-  AGENT: 'Support staff',
+  AGENT: 'Staff',
   CUSTOMER: 'Customer',
 }
 
+/** Areas and actions of the rights table (app/services/permissions.py). */
+export type Module = 'tickets' | 'internal_notes' | 'customers' | 'projects' | 'users' | 'roles' | 'settings'
+export type Action = 'read' | 'create' | 'update' | 'delete'
+
+/** True when this person's role gives them the right. The API checks again. */
+export function can(user: CurrentUser, module: Module, action: Action): boolean {
+  return user.permissions[module]?.includes(action) ?? false
+}
+
 /** Every page that has its own menu entry. */
-export type AppPath = '/' | '/tickets' | '/customers' | '/projects' | '/settings/users'
+export type AppPath = '/' | '/tickets' | '/customers' | '/projects' | '/settings/users' | '/settings/roles'
 
 export type NavLink = {
   to: AppPath
   label: string
   icon: LucideIcon
-  roles: readonly Role[]
+  /** The right needed to open the page. None: everyone who is signed in. */
+  need?: readonly [Module, Action]
 }
 
 /** A menu section that opens and closes, with its pages underneath. */
@@ -54,32 +66,36 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
   return 'children' in entry
 }
 
-const STAFF = ['ADMIN', 'AGENT'] as const
-const EVERYONE = ['ADMIN', 'AGENT', 'CUSTOMER'] as const
-
 /**
- * The left menu. A page's own guard uses the same roles (see canSee).
+ * The left menu. A page's own guard uses the same rights (see canSee).
  * New pages go inside the section they belong to, e.g. Roles under Settings.
  */
 export const NAV: readonly NavEntry[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: EVERYONE },
-  { to: '/tickets', label: 'Tickets', icon: Ticket, roles: EVERYONE },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
   {
     id: 'customers',
     label: 'Customers',
     icon: Building2,
     children: [
-      { to: '/customers', label: 'All customers', icon: Building2, roles: STAFF },
-      { to: '/projects', label: 'Projects', icon: FolderKanban, roles: STAFF },
+      { to: '/customers', label: 'All customers', icon: Building2, need: ['customers', 'read'] },
+      { to: '/projects', label: 'Projects', icon: FolderKanban, need: ['projects', 'read'] },
     ],
   },
   {
     id: 'settings',
     label: 'Settings',
     icon: Settings,
-    children: [{ to: '/settings/users', label: 'Users', icon: Users, roles: ['ADMIN'] }],
+    children: [
+      { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
+      { to: '/settings/roles', label: 'Roles', icon: ShieldCheck, need: ['roles', 'read'] },
+    ],
   },
 ]
+
+function allowed(user: CurrentUser, link: NavLink): boolean {
+  return link.need === undefined || can(user, ...link.need)
+}
 
 const NAV_LINKS: readonly NavLink[] = NAV.flatMap((entry) =>
   isNavGroup(entry) ? entry.children : [entry],
@@ -88,15 +104,15 @@ const NAV_LINKS: readonly NavLink[] = NAV.flatMap((entry) =>
 /** The menu as this user sees it: only pages they may open, and sections that still have one. */
 export function navFor(user: CurrentUser): NavEntry[] {
   return NAV.flatMap((entry): NavEntry[] => {
-    if (!isNavGroup(entry)) return entry.roles.includes(user.role) ? [entry] : []
-    const children = entry.children.filter((child) => child.roles.includes(user.role))
+    if (!isNavGroup(entry)) return allowed(user, entry) ? [entry] : []
+    const children = entry.children.filter((child) => allowed(user, child))
     return children.length > 0 ? [{ ...entry, children }] : []
   })
 }
 
 export function canSee(user: CurrentUser, to: AppPath): boolean {
   const link = NAV_LINKS.find((l) => l.to === to)
-  return link !== undefined && link.roles.includes(user.role)
+  return link !== undefined && allowed(user, link)
 }
 
 /** True when this menu link is the current page or one of its detail pages. */

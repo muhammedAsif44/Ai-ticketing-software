@@ -33,7 +33,7 @@ from app.schemas.auth import (
     PasswordResetRequest,
 )
 from app.services import auth as auth_service
-from app.services.access import customer_id_of
+from app.services import users as users_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -58,9 +58,7 @@ def _client_ip(request: Request) -> str:
 
 
 def _current_user_out(db: DbSession, user: User) -> CurrentUser:
-    out = CurrentUser.model_validate(user)
-    out.customer_id = customer_id_of(db, user)
-    return out
+    return users_service.current_user_out(db, user)
 
 
 @router.post("/login", responses={401: {}, 429: {}})

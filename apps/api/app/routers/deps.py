@@ -1,7 +1,8 @@
 """Dependencies used by every protected route.
 
     user: CurrentUserDep                           any signed-in user
-    user: Annotated[User, Depends(require_role(UserRole.ADMIN))]
+    user: Annotated[User, Depends(require("customers", "update"))]
+                                                   403 without that right
     ticket: TicketDep                              404 unless the user may see it
 
 CSRF is checked here too: every POST, PUT, PATCH or DELETE that uses the
@@ -25,6 +26,7 @@ from app.models import Ticket, User
 from app.models.enums import UserRole
 from app.services.access import can_sign_in, get_visible_ticket
 from app.services.auth import SessionTokens, session_is_active
+from app.services.permissions import Action, Module, allows
 
 # App-specific names: cookies are shared by every app on the same host (all
 # ports of localhost), and another app's "access_token" at path "/" would be
@@ -149,7 +151,21 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
     return dependency
 
 
-AdminDep = Annotated[User, Depends(require_role(UserRole.ADMIN))]
+def require(module: Module, action: Action) -> Callable[[User], User]:
+    """Only people whose role gives this right may call the route (else 403).
+
+    Rights are what someone may do; which rows they see is still checked by
+    app/services/access.py inside the services.
+    """
+
+    def dependency(user: CurrentUserDep) -> User:
+        if not allows(user, module, action):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, "You do not have permission to do this."
+            )
+        return user
+
+    return dependency
 
 
 def require_ticket_access(
@@ -160,6 +176,10 @@ def require_ticket_access(
     404 (not 403) when they may not, so nobody can find out which ticket
     ids exist in other companies.
     """
+    if not allows(user, "tickets", "read"):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "You do not have permission to do this."
+        )
     ticket = get_visible_ticket(db, user, ticket_id)
     if ticket is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Ticket not found.")
@@ -167,6 +187,3 @@ def require_ticket_access(
 
 
 TicketDep = Annotated[Ticket, Depends(require_ticket_access)]
-
-
-StaffDep = Annotated[User, Depends(require_role(UserRole.ADMIN, UserRole.AGENT))]

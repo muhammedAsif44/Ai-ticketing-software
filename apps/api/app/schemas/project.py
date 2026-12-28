@@ -37,6 +37,8 @@ class TeamMember(BaseModel):
     full_name: str
     email: str
     role: UserRole
+    # "Admin", "Support staff" or a custom role's name.
+    role_label: str
     is_active: bool
 
 

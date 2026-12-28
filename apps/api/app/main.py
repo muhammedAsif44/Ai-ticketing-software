@@ -5,7 +5,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 
 from app.core.errors import service_error_handler, validation_error_handler
-from app.routers import auth, contacts, customers, health, projects, tickets, users
+from app.routers import (
+    auth,
+    contacts,
+    customers,
+    health,
+    projects,
+    roles,
+    tickets,
+    users,
+)
 from app.services.errors import ServiceError
 
 
@@ -21,6 +30,7 @@ app.add_exception_handler(ServiceError, service_error_handler)
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(roles.router)
 app.include_router(customers.router)
 app.include_router(contacts.router)
 app.include_router(projects.router)

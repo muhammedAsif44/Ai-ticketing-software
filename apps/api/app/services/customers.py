@@ -95,9 +95,15 @@ def list_customers(db: Session, user: User, params: ListParams) -> Page[Customer
     )
 
 
+def get_visible_customer(
+    db: Session, user: User, customer_id: uuid.UUID
+) -> Customer | None:
+    return db.scalar(visible_customers(user).where(Customer.id == customer_id))
+
+
 def get_customer(db: Session, user: User, customer_id: uuid.UUID) -> Customer:
     """404 when it does not exist or this user may not see it."""
-    customer = db.scalar(visible_customers(user).where(Customer.id == customer_id))
+    customer = get_visible_customer(db, user, customer_id)
     if customer is None:
         raise NotFoundError("Customer not found.")
     return customer
@@ -169,12 +175,10 @@ def list_contacts(
 
 
 def create_contact(
-    db: Session, customer_id: uuid.UUID, data: ContactCreate
+    db: Session, user: User, customer_id: uuid.UUID, data: ContactCreate
 ) -> tuple[Contact, str]:
     """A contact person and the token for their invite link."""
-    customer = db.get(Customer, customer_id)
-    if customer is None:
-        raise NotFoundError("Customer not found.")
+    customer = get_customer(db, user, customer_id)
     if not customer.is_active:
         raise RuleError(INACTIVE)
     user, token = auth_service.create_invited_user(
@@ -188,9 +192,11 @@ def create_contact(
     return contact, token
 
 
-def update_contact(db: Session, contact_id: uuid.UUID, data: ContactUpdate) -> Contact:
+def update_contact(
+    db: Session, user: User, contact_id: uuid.UUID, data: ContactUpdate
+) -> Contact:
     contact = db.get(Contact, contact_id)
-    if contact is None:
+    if contact is None or get_visible_customer(db, user, contact.customer_id) is None:
         raise NotFoundError("Contact not found.")
     sent = data.model_fields_set
     if data.full_name is not None:
