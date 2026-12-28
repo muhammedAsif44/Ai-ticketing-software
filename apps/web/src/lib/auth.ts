@@ -19,7 +19,7 @@ export const meQuery = queryOptions({
 
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: 'Admin',
-  AGENT: 'Agent',
+  AGENT: 'Support staff',
   CUSTOMER: 'Customer',
 }
 

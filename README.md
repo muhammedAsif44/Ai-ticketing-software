@@ -49,8 +49,8 @@ After `pnpm --filter api db:seed`, every sample user has the password `Ticketing
 | Email | Role | Sees |
 |-------|------|------|
 | admin@ticketing.example | Admin | Everything, plus Users and Settings |
-| rahul@ticketing.example | Agent | Acme and Globex projects |
-| sara@ticketing.example | Agent | Globex project only |
+| rahul@ticketing.example | Support staff | Acme and Globex projects |
+| sara@ticketing.example | Support staff | Globex project only |
 | john@acme.example | Customer | Acme Corp tickets only |
 | mary@globex.example | Customer | Globex Ltd tickets only |
 

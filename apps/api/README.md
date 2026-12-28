@@ -45,7 +45,7 @@ Local development only. Password for all of them: `Ticketing-Dev-2026`
 | Email | Role |
 |-------|------|
 | admin@ticketing.example | Admin |
-| rahul@ticketing.example | Agent (both projects) |
-| sara@ticketing.example | Agent (Globex) |
+| rahul@ticketing.example | Support staff (both projects) |
+| sara@ticketing.example | Support staff (Globex) |
 | john@acme.example | Customer, Acme Corp |
 | mary@globex.example | Customer, Globex Ltd |
