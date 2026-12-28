@@ -123,7 +123,7 @@ function DashboardPage() {
         ) : latest.data.items.length === 0 ? (
           <EmptyState title="No tickets yet" description="New tickets will show up here." />
         ) : (
-          <TicketList tickets={latest.data.items} label="Latest tickets" showCustomer={staff} />
+          <TicketList tickets={latest.data.items} label="Latest tickets" showCustomer={staff} forCustomer={!staff} />
         )}
       </section>
     </>

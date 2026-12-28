@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import type { TicketPriority, TicketSource, TicketStatus, TicketType } from '@/lib/api/gen'
 
 /** Anything with a status and a due date: a list row or a full ticket. */
@@ -10,6 +11,21 @@ export const STATUS_LABEL: Record<TicketStatus, string> = {
   WAITING_CUSTOMER: 'Waiting on customer',
   RESOLVED: 'Resolved',
   CLOSED: 'Closed',
+}
+
+/** Plain names for customers: what the status means for them, not how staff work. */
+export const CUSTOMER_STATUS_LABEL: Record<TicketStatus, string> = {
+  NEW: 'Received',
+  ASSIGNED: 'With an agent',
+  IN_PROGRESS: 'Being worked on',
+  WAITING_CUSTOMER: 'Waiting for you',
+  RESOLVED: 'Fixed: please confirm',
+  CLOSED: 'Closed',
+}
+
+/** The status names this viewer should see. */
+export function statusLabels(customer: boolean): Record<TicketStatus, string> {
+  return customer ? CUSTOMER_STATUS_LABEL : STATUS_LABEL
 }
 
 export const PRIORITY_LABEL: Record<TicketPriority, string> = {
@@ -97,4 +113,16 @@ export function formatSize(bytes: number): string {
 /** Same limits as the API (app/core/config.py). The API checks again. */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
 export const MAX_FILES = 5
+/**
+ * Files picked so far plus newly picked ones, keeping the limits above.
+ * Says with a toast which files were left out and why.
+ */
+export function addPickedFiles(current: File[], picked: File[]): File[] {
+  const tooBig = picked.filter((f) => f.size > MAX_FILE_BYTES)
+  if (tooBig.length > 0) toast.error(`${tooBig.map((f) => f.name).join(', ')}: larger than 10 MB.`)
+  const next = [...current, ...picked.filter((f) => f.size <= MAX_FILE_BYTES)]
+  if (next.length > MAX_FILES) toast.error(`Attach at most ${MAX_FILES} files at once.`)
+  return next.slice(0, MAX_FILES)
+}
+
 export const FILE_ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.pdf,.docx,.xlsx,.pptx,.zip,.txt,.log,.csv,.json,.md'

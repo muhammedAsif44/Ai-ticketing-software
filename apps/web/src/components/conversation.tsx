@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AtSign, Eye, Lock, MessageSquareText, Paperclip, PenLine, Send, X } from 'lucide-react'
+import { AtSign, Eye, Lock, MessageSquareText, Paperclip, PenLine, Send } from 'lucide-react'
 import { type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { FileChips } from '@/components/file-picker'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -30,7 +31,7 @@ import {
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { can } from '@/lib/auth'
-import { FILE_ACCEPT, formatDateTime, formatSize, MAX_FILE_BYTES, MAX_FILES } from '@/lib/tickets'
+import { addPickedFiles, FILE_ACCEPT, formatDateTime, formatSize } from '@/lib/tickets'
 import { cn } from '@/lib/utils'
 
 /** Replies and internal notes, oldest first, with the reply box under them. */
@@ -190,11 +191,7 @@ function Composer({
   function addFiles(event: ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(event.target.files ?? [])
     event.target.value = ''
-    const tooBig = picked.filter((f) => f.size > MAX_FILE_BYTES)
-    if (tooBig.length > 0) toast.error(`${tooBig.map((f) => f.name).join(', ')}: larger than 10 MB.`)
-    const next = [...files, ...picked.filter((f) => f.size <= MAX_FILE_BYTES)]
-    if (next.length > MAX_FILES) toast.error(`Attach at most ${MAX_FILES} files at once.`)
-    setFiles(next.slice(0, MAX_FILES))
+    setFiles(addPickedFiles(files, picked))
   }
 
   async function submit() {
@@ -285,28 +282,7 @@ function Composer({
         placeholder={note ? 'Only staff see this note.' : 'Write your reply...'}
         className="bg-background"
       />
-      {files.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Files to send">
-          {files.map((file, index) => (
-            <li
-              key={`${file.name}-${index}`}
-              className="inline-flex items-center gap-1 rounded-lg border bg-background py-1 pr-1 pl-2.5 text-xs"
-            >
-              <Paperclip className="size-3.5" aria-hidden />
-              <span className="max-w-40 truncate">{file.name}</span>
-              <span className="text-muted-foreground">{formatSize(file.size)}</span>
-              <button
-                type="button"
-                onClick={() => setFiles(files.filter((_, i) => i !== index))}
-                className="grid size-7 place-items-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Remove ${file.name}`}
-              >
-                <X className="size-3.5" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <FileChips files={files} onRemove={(index) => setFiles(files.filter((_, i) => i !== index))} />
       <div className="flex flex-wrap items-center gap-2">
         <input ref={fileRef} type="file" multiple accept={FILE_ACCEPT} className="hidden" onChange={addFiles} />
         <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => fileRef.current?.click()}>

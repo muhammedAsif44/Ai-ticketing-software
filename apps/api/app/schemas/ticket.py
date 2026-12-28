@@ -87,6 +87,26 @@ class TicketRef(BaseModel):
     status: TicketStatus
 
 
+class RatingOut(BaseModel):
+    score: int
+    comment: str | None
+    created_at: datetime
+
+
+class RatingIn(BaseModel):
+    score: Annotated[int, Field(ge=1, le=5)]
+    comment: Annotated[
+        str | None, StringConstraints(strip_whitespace=True, max_length=2000)
+    ] = None
+
+
+class ReopenRequest(BaseModel):
+    # Optional: what is still wrong. Added to the conversation as a reply.
+    reason: Annotated[
+        str | None, StringConstraints(strip_whitespace=True, max_length=20000)
+    ] = None
+
+
 class TicketDetail(BaseModel):
     id: uuid.UUID
     number: str
@@ -112,6 +132,7 @@ class TicketDetail(BaseModel):
     merged_into: TicketRef | None
     # Statuses this person may move the ticket to now. Empty for customers.
     allowed_statuses: list[TicketStatus]
+    rating: RatingOut | None
 
 
 class TicketCreate(BaseModel):

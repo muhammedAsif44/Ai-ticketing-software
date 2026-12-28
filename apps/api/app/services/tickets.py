@@ -18,6 +18,7 @@ from app.models import (
     Message,
     Project,
     ProjectMember,
+    Rating,
     Tag,
     Ticket,
     User,
@@ -33,6 +34,7 @@ from app.schemas.ticket import (
     PersonRef,
     ProjectOption,
     ProjectRef,
+    RatingOut,
     StaffOption,
     TicketCreate,
     TicketDetail,
@@ -41,7 +43,7 @@ from app.schemas.ticket import (
 )
 from app.services import activity, permissions, ticket_rules, ticket_status
 from app.services.access import get_visible_ticket, visible_projects, visible_tickets
-from app.services.errors import NotFoundError, RuleError
+from app.services.errors import ConflictError, NotFoundError, RuleError
 
 S = TicketStatus
 
@@ -112,6 +114,13 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
             status=merged.status,
         ),
         allowed_statuses=allowed,
+        rating=None
+        if ticket.rating is None
+        else RatingOut(
+            score=ticket.rating.score,
+            comment=ticket.rating.comment,
+            created_at=ticket.rating.created_at,
+        ),
     )
 
 
@@ -451,3 +460,56 @@ def merge(db: Session, user: User, source: Ticket, target_id: uuid.UUID) -> Tick
     db.flush()
     db.expire(source)
     return target
+
+
+# --- Customer portal ---
+
+
+def confirm_fixed(db: Session, user: User, ticket: Ticket) -> None:
+    """The customer says the fix works: Resolved becomes Closed."""
+    db.refresh(ticket, with_for_update=True)
+    if ticket.status != S.RESOLVED:
+        raise RuleError("Only a ticket marked as fixed can be confirmed.")
+    _set_status(db, user, ticket, S.CLOSED)
+    db.flush()
+
+
+def reopen(db: Session, user: User, ticket: Ticket, reason: str | None) -> None:
+    """Still broken: a resolved or closed ticket goes back to In progress."""
+    db.refresh(ticket, with_for_update=True)
+    if ticket.merged_into_id is not None:
+        raise RuleError("This ticket was merged. Reply on the ticket it went into.")
+    if ticket.status not in ticket_status.DONE:
+        raise RuleError("Only a fixed or closed ticket can be reopened.")
+    _set_status(db, user, ticket, S.IN_PROGRESS)
+    if reason:
+        db.add(
+            Message(
+                ticket_id=ticket.id,
+                author_id=user.id,
+                visibility=MessageVisibility.PUBLIC,
+                body=reason,
+            )
+        )
+    db.flush()
+
+
+def rate(
+    db: Session, user: User, ticket: Ticket, score: int, comment: str | None
+) -> None:
+    """One rating per ticket, after it is closed."""
+    if ticket.status != S.CLOSED or ticket.merged_into_id is not None:
+        raise RuleError("You can rate a ticket once it is closed.")
+    if db.scalar(select(Rating.id).where(Rating.ticket_id == ticket.id)):
+        raise ConflictError("This ticket was already rated.")
+    db.add(
+        Rating(
+            ticket_id=ticket.id,
+            rated_by_id=user.id,
+            score=score,
+            comment=comment or None,
+        )
+    )
+    activity.record(db, ticket, user, "ticket.rated", {"score": score})
+    db.flush()
+    db.expire(ticket, ["rating"])

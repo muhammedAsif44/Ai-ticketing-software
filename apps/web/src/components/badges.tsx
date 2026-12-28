@@ -14,7 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react'
 import type { TicketPriority, TicketStatus } from '@/lib/api/gen'
-import { PRIORITY_LABEL, STATUS_LABEL } from '@/lib/tickets'
+import { PRIORITY_LABEL, statusLabels } from '@/lib/tickets'
 import { cn } from '@/lib/utils'
 
 // Text + icon + colour: the meaning never depends on colour alone.
@@ -36,12 +36,21 @@ const PRIORITY: Record<TicketPriority, { icon: LucideIcon; className: string }> 
 
 const PILL = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap'
 
-export function StatusBadge({ status, label }: { status: TicketStatus; label?: string }) {
+/** `customer` shows the plain names customers see ("Waiting for you"). */
+export function StatusBadge({
+  status,
+  label,
+  customer = false,
+}: {
+  status: TicketStatus
+  label?: string
+  customer?: boolean
+}) {
   const s = STATUS[status]
   return (
     <span className={cn(PILL, s.className)}>
       <s.icon className="size-3.5" aria-hidden />
-      {label ?? STATUS_LABEL[status]}
+      {label ?? statusLabels(customer)[status]}
     </span>
   )
 }

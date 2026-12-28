@@ -87,6 +87,8 @@ def summary(action: str, details: dict[str, Any]) -> str:
             return f"Tags: {'; '.join(parts)}"
         case "ticket.merged_into":
             return f"Merged into {details['target']['number']}"
+        case "ticket.rated":
+            return f"Rated {details['score']} out of 5"
         case "ticket.merged_from":
             return f"{details['source']['number']} was merged into this ticket"
         case _:

@@ -9,10 +9,13 @@ export function TicketList({
   tickets,
   label,
   showCustomer = true,
+  forCustomer = false,
 }: {
   tickets: TicketListItem[]
   label: string
   showCustomer?: boolean
+  /** The viewer is a customer: plain status names. */
+  forCustomer?: boolean
 }) {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label={label}>
@@ -36,7 +39,7 @@ export function TicketList({
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               {t.is_overdue && <OverdueBadge />}
               <PriorityBadge priority={t.priority} />
-              <StatusBadge status={t.status} />
+              <StatusBadge status={t.status} customer={forCustomer} />
               <time
                 dateTime={t.updated_at}
                 title={`Updated ${dateFormat.format(new Date(t.updated_at))}`}

@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     BigInteger,
@@ -21,6 +21,9 @@ from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enu
 from app.models.enums import TicketPriority, TicketSource, TicketStatus, TicketType
 from app.models.project import Project
 from app.models.user import User
+
+if TYPE_CHECKING:
+    from app.models.conversation import Rating
 
 # Ticket numbers come from a database sequence: unique, never reused,
 # safe when two tickets are created at the same moment. Shown as TKT-1001.
@@ -96,6 +99,8 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
     )
     assignees: Mapped[list[User]] = relationship(secondary="ticket_assignees")
     tags: Mapped[list[Tag]] = relationship(secondary="ticket_tags")
+    # The customer's score after closing, if they gave one.
+    rating: Mapped["Rating | None"] = relationship(viewonly=True, uselist=False)
 
     __table_args__ = (
         CheckConstraint("reopen_count >= 0", name="reopen_count_not_negative"),

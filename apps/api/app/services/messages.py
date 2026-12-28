@@ -16,10 +16,11 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.core.config import get_settings
 from app.models import Attachment, Message, ProjectMember, Ticket, User
-from app.models.enums import MessageVisibility, UserRole
+from app.models.enums import MessageVisibility, TicketStatus, UserRole
 from app.schemas.message import AttachmentLink, AttachmentOut, MessageOut
 from app.schemas.ticket import PersonRef, StaffOption
 from app.services import file_types, permissions
+from app.services import tickets as tickets_service
 from app.services.access import get_visible_ticket
 from app.services.errors import NotFoundError, RuleError, TooLargeError
 from app.services.storage import Storage
@@ -184,6 +185,13 @@ def add_message(
         )
     ticket.updated_at = clock.utcnow()
     db.flush()
+    # The customer answered: the ticket is ours to work on again.
+    if (
+        customer
+        and visibility == PUBLIC
+        and ticket.status == TicketStatus.WAITING_CUSTOMER
+    ):
+        tickets_service.change_status(db, author, ticket, TicketStatus.IN_PROGRESS)
     db.refresh(message, ["attachments"])
     return message
 

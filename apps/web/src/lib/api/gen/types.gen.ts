@@ -793,6 +793,48 @@ export type ProjectUpdate = {
 };
 
 /**
+ * RatingIn
+ */
+export type RatingIn = {
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Comment
+     */
+    comment?: string | null;
+};
+
+/**
+ * RatingOut
+ */
+export type RatingOut = {
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Comment
+     */
+    comment: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * ReopenRequest
+ */
+export type ReopenRequest = {
+    /**
+     * Reason
+     */
+    reason?: string | null;
+};
+
+/**
  * RoleCreate
  */
 export type RoleCreate = {
@@ -1123,6 +1165,7 @@ export type TicketDetail = {
      * Allowed Statuses
      */
     allowed_statuses: Array<TicketStatus>;
+    rating: RatingOut | null;
 };
 
 /**
@@ -2801,6 +2844,136 @@ export type ListAssignableResponses = {
 };
 
 export type ListAssignableResponse = ListAssignableResponses[keyof ListAssignableResponses];
+
+export type ConfirmFixedData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/confirm';
+};
+
+export type ConfirmFixedErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmFixedError = ConfirmFixedErrors[keyof ConfirmFixedErrors];
+
+export type ConfirmFixedResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type ConfirmFixedResponse = ConfirmFixedResponses[keyof ConfirmFixedResponses];
+
+export type ReopenTicketData = {
+    body: ReopenRequest;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/reopen';
+};
+
+export type ReopenTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReopenTicketError = ReopenTicketErrors[keyof ReopenTicketErrors];
+
+export type ReopenTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type ReopenTicketResponse = ReopenTicketResponses[keyof ReopenTicketResponses];
+
+export type RateTicketData = {
+    body: RatingIn;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/rating';
+};
+
+export type RateTicketErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RateTicketError = RateTicketErrors[keyof RateTicketErrors];
+
+export type RateTicketResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type RateTicketResponse = RateTicketResponses[keyof RateTicketResponses];
 
 export type ListTagsData = {
     body?: never;

@@ -2,10 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { FormField, SelectField, TextareaField } from '@/components/form-field'
+import { FilePicker } from '@/components/file-picker'
 import { EmptyState, ErrorState, PageHeader } from '@/components/page'
 import { TagsField } from '@/components/tag-input'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -13,7 +15,11 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
 import type { ProjectOption, TicketPriority, TicketType } from '@/lib/api/gen'
-import { createTicketMutation, listRaiseProjectsOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
+import {
+  addMessageMutation,
+  createTicketMutation,
+  listRaiseProjectsOptions,
+} from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { showFormError } from '@/lib/forms'
 import { guardRight } from '@/lib/guards'
@@ -89,6 +95,9 @@ function NewTicketForm({ projects }: { projects: ProjectOption[] }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const create = useMutation(createTicketMutation())
+  const upload = useMutation(addMessageMutation())
+  const [files, setFiles] = useState<File[]>([])
+  const busy = create.isPending || upload.isPending
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -115,6 +124,18 @@ function NewTicketForm({ projects }: { projects: ProjectOption[] }) {
           ...(staff ? { priority: values.priority as TicketPriority, tags: values.tags } : {}),
         },
       })
+      if (files.length > 0) {
+        // The files go in as the first reply, so they sit in the conversation
+        // with every later file (and follow the same visibility rules).
+        try {
+          await upload.mutateAsync({
+            path: { ticket_id: ticket.id },
+            body: { body: 'Files added when the ticket was raised.', visibility: 'PUBLIC', files },
+          })
+        } catch (error) {
+          toast.error(`${ticket.number} was created, but the files were not added: ${errorMessage(error)}`)
+        }
+      }
       await invalidate(queryClient, 'listTickets')
       toast.success(`${ticket.number} created.`)
       await navigate({ to: '/tickets/$ticketId', params: { ticketId: ticket.id } })
@@ -154,6 +175,7 @@ function NewTicketForm({ projects }: { projects: ProjectOption[] }) {
           rows={7}
           description="What happened, what you expected, and the steps to see it again."
         />
+        <FilePicker files={files} onChange={setFiles} disabled={busy} />
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             control={form.control}
@@ -178,8 +200,8 @@ function NewTicketForm({ projects }: { projects: ProjectOption[] }) {
         <Link to="/tickets" className={buttonVariants({ variant: 'outline' })}>
           Cancel
         </Link>
-        <Button type="submit" disabled={create.isPending}>
-          {create.isPending ? 'Creating...' : 'Create ticket'}
+        <Button type="submit" disabled={busy}>
+          {busy ? 'Creating...' : 'Create ticket'}
         </Button>
       </div>
     </form>

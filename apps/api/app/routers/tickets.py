@@ -6,14 +6,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.models import User
-from app.models.enums import TicketPriority, TicketStatus, TicketType
-from app.routers.deps import DbSession, StaffDep, TicketDep, require
+from app.models.enums import TicketPriority, TicketStatus, TicketType, UserRole
+from app.routers.deps import DbSession, StaffDep, TicketDep, require, require_role
 from app.schemas.common import Page
 from app.schemas.ticket import (
     AssignRequest,
     HistoryEntry,
     MergeRequest,
     ProjectOption,
+    RatingIn,
+    ReopenRequest,
     StaffOption,
     StatusChange,
     TicketCreate,
@@ -33,6 +35,7 @@ CanRead = Annotated[User, Depends(require("tickets", "read"))]
 CanCreate = Annotated[User, Depends(require("tickets", "create"))]
 CanUpdate = Annotated[User, Depends(require("tickets", "update"))]
 CanMerge = Annotated[User, Depends(require("tickets", "delete"))]
+CustomerDep = Annotated[User, Depends(require_role(UserRole.CUSTOMER))]
 
 
 @router.get("")
@@ -152,3 +155,34 @@ def list_assignable(
 ) -> list[StaffOption]:
     """Staff who may own or help on this ticket."""
     return tickets_service.assignable_staff(db, ticket)
+
+
+# --- Customer portal: confirm the fix, reopen, rate ---
+
+
+@router.post("/{ticket_id}/confirm", responses={400: {}, 403: {}, 404: {}})
+def confirm_fixed(ticket: TicketDep, user: CustomerDep, db: DbSession) -> TicketDetail:
+    """The customer confirms the fix: Resolved becomes Closed."""
+    tickets_service.confirm_fixed(db, user, ticket)
+    db.commit()
+    return tickets_service.ticket_detail(user, ticket)
+
+
+@router.post("/{ticket_id}/reopen", responses={400: {}, 403: {}, 404: {}})
+def reopen_ticket(
+    data: ReopenRequest, ticket: TicketDep, user: CustomerDep, db: DbSession
+) -> TicketDetail:
+    """Still not fixed: back to In progress, with an optional reason."""
+    tickets_service.reopen(db, user, ticket, data.reason)
+    db.commit()
+    return tickets_service.ticket_detail(user, ticket)
+
+
+@router.post("/{ticket_id}/rating", responses={400: {}, 403: {}, 404: {}, 409: {}})
+def rate_ticket(
+    data: RatingIn, ticket: TicketDep, user: CustomerDep, db: DbSession
+) -> TicketDetail:
+    """Score 1 to 5 after the ticket is closed. Once per ticket."""
+    tickets_service.rate(db, user, ticket, data.score, data.comment)
+    db.commit()
+    return tickets_service.ticket_detail(user, ticket)

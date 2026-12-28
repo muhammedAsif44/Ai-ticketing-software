@@ -24,7 +24,7 @@ import {
   ticketSearchSchema,
   type TicketView,
 } from '@/lib/ticket-search'
-import { PRIORITIES, PRIORITY_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { CUSTOMER_STATUS_LABEL, PRIORITIES, PRIORITY_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/lib/tickets'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/tickets/')({
@@ -36,6 +36,7 @@ export const Route = createFileRoute('/_app/tickets/')({
 const ANY = 'any'
 const withAny = (label: string, items: Record<string, string>) => ({ [ANY]: label, ...items })
 const STATUS_ITEMS = withAny('Any status', STATUS_LABEL)
+const CUSTOMER_STATUS_ITEMS = withAny('Any status', CUSTOMER_STATUS_LABEL)
 const PRIORITY_ITEMS = withAny('Any priority', Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]])))
 const TYPE_ITEMS = withAny('Any type', TYPE_LABEL)
 
@@ -108,7 +109,7 @@ function TicketsPage() {
       <div className="flex flex-col gap-2">
         <SearchInput value={search.search ?? ''} onChange={onText} label="Search by number or words" />
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <FilterSelect label="Status" items={STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
+          <FilterSelect label="Status" items={staff ? STATUS_ITEMS : CUSTOMER_STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
           <FilterSelect label="Priority" items={PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
           <FilterSelect label="Type" items={TYPE_ITEMS} value={search.type ?? ANY} onChange={(v) => setSearch({ type: pick(v) as TicketSearch['type'] })} />
           <FilterSelect label="Project" items={projectItems} value={search.project_id ?? ANY} onChange={(v) => setSearch({ project_id: pick(v) })} />
@@ -153,7 +154,7 @@ function TicketsPage() {
           <p className="text-sm text-muted-foreground tabular-nums" role="status">
             {tickets.data.total.toLocaleString()} {tickets.data.total === 1 ? 'ticket' : 'tickets'}
           </p>
-          <TicketList tickets={tickets.data.items} label="Tickets" showCustomer={staff} />
+          <TicketList tickets={tickets.data.items} label="Tickets" showCustomer={staff} forCustomer={!staff} />
           <PaginationBar
             page={tickets.data.page}
             pageSize={TICKET_PAGE_SIZE}

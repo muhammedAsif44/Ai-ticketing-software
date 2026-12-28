@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { OverdueBadge, PriorityBadge, ReopenedBadge, StatusBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Conversation } from '@/components/conversation'
+import { CustomerActions, RatingStars } from '@/components/customer-actions'
 import { ErrorState } from '@/components/page'
 import { AssignDialog, EditTicketDialog, MergeDialog } from '@/components/ticket-dialogs'
 import { Button } from '@/components/ui/button'
@@ -108,7 +109,7 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
           </p>
           <h1 className="text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={ticket.status} />
+            <StatusBadge status={ticket.status} customer={!isStaff(user)} />
             <PriorityBadge priority={ticket.priority} />
             {ticket.is_overdue && <OverdueBadge />}
             {ticket.reopen_count > 0 && <ReopenedBadge count={ticket.reopen_count} />}
@@ -148,6 +149,7 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
         </p>
       )}
       {ticket.allowed_statuses.length > 0 && <StatusActions ticket={ticket} />}
+      {!isStaff(user) && <CustomerActions ticket={ticket} />}
       {editable && <EditTicketDialog ticket={ticket} open={editing} onOpenChange={setEditing} />}
       {canMerge && <MergeDialog ticket={ticket} open={merging} onOpenChange={setMerging} />}
     </div>
@@ -301,6 +303,14 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
         </Item>
         {ticket.resolved_at && <Item label="Resolved">{formatDateTime(ticket.resolved_at)}</Item>}
         {ticket.closed_at && <Item label="Closed">{formatDateTime(ticket.closed_at)}</Item>}
+        {isStaff(user) && ticket.rating && (
+          <Item label="Customer rating">
+            <RatingStars score={ticket.rating.score} />
+            {ticket.rating.comment && (
+              <span className="mt-1 block text-sm whitespace-pre-wrap">{ticket.rating.comment}</span>
+            )}
+          </Item>
+        )}
       </dl>
       {editable && <AssignDialog ticket={ticket} open={assigning} onOpenChange={setAssigning} />}
     </aside>
