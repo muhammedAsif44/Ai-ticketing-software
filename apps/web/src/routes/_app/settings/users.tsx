@@ -34,9 +34,9 @@ const usersSearchSchema = listSearchSchema.extend({
   role: z.enum(['ADMIN', 'AGENT', 'CUSTOMER']).optional().catch(undefined),
 })
 
-export const Route = createFileRoute('/_app/users')({
+export const Route = createFileRoute('/_app/settings/users')({
   validateSearch: usersSearchSchema,
-  beforeLoad: guardPage('/users'),
+  beforeLoad: guardPage('/settings/users'),
   component: UsersPage,
 })
 

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { useState } from 'react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { TopBar } from '@/components/top-bar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
@@ -24,10 +25,31 @@ export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
+// Kept in localStorage (per site and port), not a cookie: cookies are shared
+// by every app on localhost.
+const SIDEBAR_KEY = 'ticketing.sidebar'
+
+function readSidebarOpen(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) !== 'collapsed'
+  } catch {
+    return true
+  }
+}
+
 function AppLayout() {
   const { user } = Route.useRouteContext()
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen)
+  const changeSidebar = (open: boolean) => {
+    setSidebarOpen(open)
+    try {
+      localStorage.setItem(SIDEBAR_KEY, open ? 'expanded' : 'collapsed')
+    } catch {
+      // not remembered; the menu still works
+    }
+  }
   return (
-    <SidebarProvider>
+    <SidebarProvider open={sidebarOpen} onOpenChange={changeSidebar}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"

@@ -1,7 +1,10 @@
-import type { ComponentProps } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { type ComponentProps, useState } from 'react'
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form'
+import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -15,6 +18,7 @@ type FormFieldProps<T extends FieldValues> = {
 /**
  * Label + input + help text + error, wired to React Hook Form.
  * The label is linked to the input, and the error is announced to screen readers.
+ * Password inputs get a button to show or hide what was typed.
  */
 export function FormField<T extends FieldValues>({
   control,
@@ -23,6 +27,8 @@ export function FormField<T extends FieldValues>({
   description,
   ...inputProps
 }: FormFieldProps<T>) {
+  const isPassword = inputProps.type === 'password'
+  const [revealed, setRevealed] = useState(false)
   return (
     <Controller
       control={control}
@@ -38,14 +44,32 @@ export function FormField<T extends FieldValues>({
         return (
           <Field data-invalid={fieldState.invalid || undefined}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Input
-              {...inputProps}
-              {...field}
-              value={(field.value as string | undefined) ?? ''}
-              id={id}
-              aria-invalid={fieldState.invalid || undefined}
-              aria-describedby={describedBy || undefined}
-            />
+            <div className="relative">
+              <Input
+                {...inputProps}
+                {...field}
+                type={isPassword && revealed ? 'text' : inputProps.type}
+                className={cn(inputProps.className, isPassword && 'pr-11')}
+                value={(field.value as string | undefined) ?? ''}
+                id={id}
+                aria-invalid={fieldState.invalid || undefined}
+                aria-describedby={describedBy || undefined}
+              />
+              {isPassword && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-1/2 right-0.5 size-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label="Show password"
+                  aria-pressed={revealed}
+                  aria-controls={id}
+                  onClick={() => setRevealed((shown) => !shown)}
+                >
+                  {revealed ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+                </Button>
+              )}
+            </div>
             {description && (
               <FieldDescription id={`${id}-description`}>{description}</FieldDescription>
             )}

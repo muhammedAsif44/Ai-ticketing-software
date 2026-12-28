@@ -48,7 +48,16 @@ declare module '@tanstack/react-router' {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    {/* next-themes also draws a <script> meant for server rendering. In this browser-only
+        app React never runs it and logs an error; marking it as data silences that.
+        index.html applies the saved theme before the first paint instead. */}
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      disableTransitionOnChange
+      scriptProps={{ type: 'application/json' }}
+    >
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

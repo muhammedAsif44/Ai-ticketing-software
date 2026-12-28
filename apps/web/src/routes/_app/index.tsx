@@ -87,9 +87,10 @@ function DashboardPage() {
                   </span>
                   <span className="text-sm font-medium">{stat.label}</span>
                 </div>
-                <p className="mt-3 text-3xl font-semibold tabular-nums">
+                {/* div, not p: the loading placeholder is a div, and a div inside a p is invalid HTML */}
+                <div className="mt-3 text-3xl font-semibold tabular-nums">
                   {tickets.data ? stat.count(tickets.data) : <Skeleton className="h-9 w-12" />}
-                </p>
+                </div>
                 <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
               </div>
             ))}

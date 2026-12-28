@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import { LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { ChevronRight, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { type CurrentUser, logout } from '@/lib/api/gen'
-import { initials, ROLE_LABEL } from '@/lib/auth'
+import { initials, navTrail, ROLE_LABEL } from '@/lib/auth'
 
 export function TopBar({ user }: { user: CurrentUser }) {
   const { theme = 'system', setTheme } = useTheme()
@@ -38,6 +38,8 @@ export function TopBar({ user }: { user: CurrentUser }) {
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
       <SidebarTrigger className="size-9" aria-label="Toggle menu" />
+      <span aria-hidden className="h-5 w-px bg-border" />
+      <PageTrail />
       <div className="flex-1" />
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -82,5 +84,27 @@ export function TopBar({ user }: { user: CurrentUser }) {
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
+  )
+}
+
+/** Where you are: "Settings > Users". On phones only the page name, to save room. */
+function PageTrail() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const trail = navTrail(pathname)
+  if (!trail) return null
+  return (
+    <nav aria-label="Breadcrumb" className="min-w-0 pl-1">
+      <ol className="flex items-center gap-1.5 text-sm">
+        {trail.section && (
+          <li className="hidden items-center gap-1.5 text-muted-foreground sm:flex">
+            {trail.section}
+            <ChevronRight className="size-3.5" aria-hidden />
+          </li>
+        )}
+        <li aria-current="page" className="truncate font-medium">
+          {trail.page}
+        </li>
+      </ol>
+    </nav>
   )
 }
