@@ -1,0 +1,13 @@
+{
+  "name": "api-client",
+  "private": true,
+  "type": "module",
+  "description": "Builds the web app's typed API client from FastAPI's OpenAPI file.",
+  "scripts": {
+    "generate": "uv --directory ../../apps/api run python -m app.openapi_export ../../tools/api-client/openapi.json && openapi-ts"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "typescript": "6.0.3"
+  }
+}

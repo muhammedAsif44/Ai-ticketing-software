@@ -4,13 +4,13 @@ import { ErrorState, PageHeader } from '@/components/page'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { dataApi } from '@/lib/api/data'
+import { listTicketsOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
 
 export const Route = createFileRoute('/_app/')({ component: DashboardPage })
 
 function DashboardPage() {
   const { user } = Route.useRouteContext()
-  const tickets = useQuery({ queryKey: ['tickets'], queryFn: dataApi.tickets })
+  const tickets = useQuery(listTicketsOptions())
 
   const counts = tickets.data
     ? {

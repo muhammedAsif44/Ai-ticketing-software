@@ -9,7 +9,7 @@ import { FormField } from '@/components/form-field'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
-import { authApi } from '@/lib/api/auth'
+import { passwordResetRequest } from '@/lib/api/gen'
 
 export const Route = createFileRoute('/forgot-password')({ component: ForgotPasswordPage })
 
@@ -26,7 +26,7 @@ function ForgotPasswordPage() {
   const onSubmit = form.handleSubmit(async ({ email }) => {
     setFailed(false)
     try {
-      await authApi.requestPasswordReset(email)
+      await passwordResetRequest({ body: { email } })
       setSent(true)
     } catch {
       setFailed(true)

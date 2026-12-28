@@ -12,11 +12,11 @@ import {
   ChevronDown,
   Lock,
 } from 'lucide-react'
-import type { TicketSummary } from '@/lib/api/data'
+import type { TicketPriority, TicketStatus } from '@/lib/api/gen'
 import { cn } from '@/lib/utils'
 
-type Status = TicketSummary['status']
-type Priority = TicketSummary['priority']
+type Status = TicketStatus
+type Priority = TicketPriority
 
 // Text + icon + colour: the meaning never depends on colour alone.
 const STATUS: Record<Status, { label: string; icon: LucideIcon; className: string }> = {

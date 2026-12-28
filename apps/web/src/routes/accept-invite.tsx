@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { AuthLayout } from '@/components/auth-layout'
 import { NewPasswordForm } from '@/components/new-password-form'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { authApi } from '@/lib/api/auth'
+import { inviteAccept } from '@/lib/api/gen'
 
 export const Route = createFileRoute('/accept-invite')({
   validateSearch: z.object({ token: z.string().optional() }),
@@ -32,7 +32,7 @@ function AcceptInvitePage() {
       <NewPasswordForm
         submitLabel="Create account"
         onSubmit={async (password) => {
-          await authApi.acceptInvite(token, password)
+          await inviteAccept({ body: { token, password } })
           toast.success('Account ready. Sign in with your new password.')
           await navigate({ to: '/login', replace: true })
         }}

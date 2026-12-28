@@ -8,11 +8,13 @@ import {
   Ticket,
   Users,
 } from 'lucide-react'
-import { authApi, type CurrentUser, type Role } from './api/auth'
+import { type CurrentUser, me, type UserRole } from './api/gen'
+
+export type Role = UserRole
 
 export const meQuery = queryOptions({
   queryKey: ['me'],
-  queryFn: authApi.me,
+  queryFn: async () => (await me()).data,
   retry: false,
   staleTime: 5 * 60 * 1000,
 })

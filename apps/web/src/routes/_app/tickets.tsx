@@ -2,15 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { OverdueBadge, PriorityBadge, StatusBadge } from '@/components/badges'
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/page'
-import { dataApi, type TicketSummary } from '@/lib/api/data'
+import type { TicketSummary } from '@/lib/api/gen'
+import { listTicketsOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { guardPage } from '@/lib/guards'
 
 export const Route = createFileRoute('/_app/tickets')({
   beforeLoad: guardPage('/tickets'),
   component: TicketsPage,
 })
-
-const ticketsQuery = { queryKey: ['tickets'], queryFn: dataApi.tickets }
 
 function isOverdue(t: TicketSummary): boolean {
   return (
@@ -25,7 +24,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
 function TicketsPage() {
   const { user } = Route.useRouteContext()
-  const tickets = useQuery(ticketsQuery)
+  const tickets = useQuery(listTicketsOptions())
 
   return (
     <>

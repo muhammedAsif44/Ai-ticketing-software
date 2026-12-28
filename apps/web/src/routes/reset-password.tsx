@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { AuthLayout } from '@/components/auth-layout'
 import { NewPasswordForm } from '@/components/new-password-form'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { authApi } from '@/lib/api/auth'
+import { passwordResetConfirm } from '@/lib/api/gen'
 
 export const Route = createFileRoute('/reset-password')({
   validateSearch: z.object({ token: z.string().optional() }),
@@ -35,7 +35,7 @@ function ResetPasswordPage() {
       <NewPasswordForm
         submitLabel="Save new password"
         onSubmit={async (password) => {
-          await authApi.confirmPasswordReset(token, password)
+          await passwordResetConfirm({ body: { token, new_password: password } })
           toast.success('Password changed. Sign in with your new password.')
           await navigate({ to: '/login', replace: true })
         }}

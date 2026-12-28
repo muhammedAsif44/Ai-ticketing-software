@@ -6,7 +6,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "client": "pnpm --filter api-client generate"
   },
   "devDependencies": {
     "turbo": "2.11.17"

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/page'
-import { dataApi } from '@/lib/api/data'
+import { errorMessage } from '@/lib/api/client'
+import { listUsersOptions } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { ROLE_LABEL } from '@/lib/auth'
 import { guardPage } from '@/lib/guards'
 
@@ -11,7 +12,7 @@ export const Route = createFileRoute('/_app/users')({
 })
 
 function UsersPage() {
-  const users = useQuery({ queryKey: ['users'], queryFn: dataApi.users })
+  const users = useQuery(listUsersOptions())
 
   return (
     <>
@@ -19,12 +20,12 @@ function UsersPage() {
       {users.isPending ? (
         <ListSkeleton />
       ) : users.isError ? (
-        <ErrorState message={users.error.message} onRetry={() => void users.refetch()} />
-      ) : users.data.length === 0 ? (
+        <ErrorState message={errorMessage(users.error)} onRetry={() => void users.refetch()} />
+      ) : users.data.items.length === 0 ? (
         <EmptyState title="No users" />
       ) : (
         <ul className="divide-y rounded-xl border" aria-label="Users">
-          {users.data.map((u) => (
+          {users.data.items.map((u) => (
             <li key={u.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{u.full_name}</p>

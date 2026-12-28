@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { authApi, type CurrentUser } from '@/lib/api/auth'
+import { type CurrentUser, logout } from '@/lib/api/gen'
 import { initials, ROLE_LABEL } from '@/lib/auth'
 
 export function TopBar({ user }: { user: CurrentUser }) {
@@ -28,7 +28,7 @@ export function TopBar({ user }: { user: CurrentUser }) {
 
   async function signOut() {
     try {
-      await authApi.logout()
+      await logout()
     } catch {
       toast.error('Could not reach the server. You are signed out on this device.')
     }

@@ -10,8 +10,8 @@ import { FormField } from '@/components/form-field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
-import { authApi } from '@/lib/api/auth'
 import { ApiError } from '@/lib/api/client'
+import { login } from '@/lib/api/gen'
 import { meQuery, safeRedirect } from '@/lib/auth'
 
 const searchSchema = z.object({ redirect: z.string().optional() })
@@ -45,7 +45,7 @@ function LoginPage() {
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
     setError(null)
     try {
-      const user = await authApi.login(email, password)
+      const { data: user } = await login({ body: { email, password } })
       queryClient.setQueryData(meQuery.queryKey, user)
       await navigate({ href: safeRedirect(search.redirect), replace: true })
     } catch (e) {

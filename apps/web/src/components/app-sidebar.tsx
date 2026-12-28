@@ -12,7 +12,7 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-import type { CurrentUser } from '@/lib/api/auth'
+import type { CurrentUser } from '@/lib/api/gen'
 import { NAV_ITEMS } from '@/lib/auth'
 
 /** Left menu. Shows only the pages this user's role may open. */

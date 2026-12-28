@@ -1,5 +1,5 @@
 import { redirect } from '@tanstack/react-router'
-import type { CurrentUser } from './api/auth'
+import type { CurrentUser } from './api/gen'
 import { canSee, type NavItem } from './auth'
 
 /**
