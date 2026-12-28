@@ -1,21 +1,39 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
-from sqlalchemy import select
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 
 from app.core.email import send_email
-from app.models import User
+from app.models.enums import UserRole
 from app.routers.deps import AdminDep, DbSession
 from app.schemas.auth import CurrentUser, InviteRequest
-from app.schemas.user import UserListItem
+from app.schemas.common import ListParams, Page
+from app.schemas.user import UserListItem, UserUpdate
 from app.services import auth as auth_service
+from app.services import users as users_service
 from app.services.access import customer_id_of
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
 
 @router.get("")
-def list_users(admin: AdminDep, db: DbSession) -> list[UserListItem]:
-    users = db.scalars(select(User).order_by(User.role, User.full_name))
-    return [UserListItem.model_validate(u) for u in users]
+def list_users(
+    params: Annotated[ListParams, Query()],
+    admin: AdminDep,
+    db: DbSession,
+    role: UserRole | None = None,
+) -> Page[UserListItem]:
+    return users_service.list_users(db, params, role)
+
+
+@router.patch("/{user_id}", responses={400: {}, 404: {}})
+def update_user(
+    user_id: uuid.UUID, data: UserUpdate, admin: AdminDep, db: DbSession
+) -> UserListItem:
+    """Edit name or role, or deactivate (signs them out everywhere)."""
+    user = users_service.update_user(db, admin, user_id, data)
+    db.commit()
+    return users_service.users_out(db, [user])[0]
 
 
 @router.post(

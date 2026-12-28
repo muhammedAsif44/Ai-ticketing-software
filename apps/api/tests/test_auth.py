@@ -153,7 +153,7 @@ def test_admin_can_list_users(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
     response = client.get("/api/users")
     assert response.status_code == 200
-    assert "admin@t.example" in {u["email"] for u in response.json()}
+    assert "admin@t.example" in {u["email"] for u in response.json()["items"]}
 
 
 def test_customer_a_cannot_read_customer_b_data(
