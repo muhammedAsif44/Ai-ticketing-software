@@ -44,7 +44,7 @@ Database details (tables, migrations, DBeaver): [apps/api/README.md](apps/api/RE
 
 ## Sign in (local sample data)
 
-After `pnpm --filter api db:seed`, every sample user has the password `Ticketing-Dev-2026`:
+After `pnpm --filter api db:seed`, every sample user has the password `password123`:
 
 | Email | Role | Sees |
 |-------|------|------|
@@ -54,9 +54,9 @@ After `pnpm --filter api db:seed`, every sample user has the password `Ticketing
 | john@acme.example | Customer | Acme Corp tickets only |
 | mary@globex.example | Customer | Globex Ltd tickets only |
 
-Login cookies are `Secure`. Chrome, Edge and Firefox accept them on
-`http://localhost`; Safari does not. For Safari, set `COOKIE_SECURE=false` in
-`apps/api/.env` (local only, never in production).
+Locally the app runs on plain `http://`, so `apps/api/.env` sets
+`COOKIE_SECURE=false` (otherwise the browser drops the login cookies). The API
+refuses to start with `COOKIE_SECURE=false` when `ENVIRONMENT=production`.
 
 Password-reset and invite emails arrive in Mailpit: http://localhost:8035
 

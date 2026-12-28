@@ -40,7 +40,7 @@ user and password from the root `.env`.
 
 ### Sample users
 
-Local development only. Password for all of them: `Ticketing-Dev-2026`
+Local development only. Password for all of them: `password123`
 
 | Email | Role |
 |-------|------|
