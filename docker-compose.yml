@@ -67,6 +67,49 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # A local test mailbox for incoming email (SMTP in, IMAP out). Development
+  # only: anyone can sign in. Send mail to support@ticketing.example on
+  # port 3025; the worker reads it over IMAP on port 3143.
+  greenmail:
+    image: greenmail/standalone:2.1.19
+    ports:
+      - "127.0.0.1:${GREENMAIL_SMTP_PORT:-3025}:3025"
+      - "127.0.0.1:${GREENMAIL_IMAP_PORT:-3143}:3143"
+    restart: unless-stopped
+
+  # Celery worker: sends ticket emails (with retries) and reads the mailbox.
+  worker:
+    build: ./apps/api
+    env_file: ./apps/api/.env
+    environment: &worker-env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      S3_ENDPOINT_URL: http://seaweedfs:8333
+      IMAP_HOST: greenmail
+      IMAP_PORT: "3143"
+      IMAP_SSL: "false"
+      IMAP_USERNAME: support@ticketing.example
+      IMAP_PASSWORD: ${IMAP_PASSWORD:-local-dev}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Celery beat: starts the timed jobs (read the mailbox, resend waiting emails).
+  beat:
+    build: ./apps/api
+    command: ["celery", "-A", "app.worker.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    env_file: ./apps/api/.env
+    environment: *worker-env
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   redis-data:

@@ -19,7 +19,7 @@ from app.models import Attachment, Message, ProjectMember, Ticket, User
 from app.models.enums import MessageVisibility, TicketStatus, UserRole
 from app.schemas.message import AttachmentLink, AttachmentOut, MessageOut
 from app.schemas.ticket import PersonRef, StaffOption
-from app.services import file_types, permissions
+from app.services import file_types, notify, permissions
 from app.services import tickets as tickets_service
 from app.services.access import get_visible_ticket
 from app.services.errors import NotFoundError, RuleError, TooLargeError
@@ -33,6 +33,15 @@ def reads_notes(user: User) -> bool:
     return user.role != UserRole.CUSTOMER and permissions.allows(
         user, "internal_notes", "read"
     )
+
+
+def may_post(user: User, visibility: MessageVisibility) -> bool:
+    """Replies need the right to raise tickets; notes are staff only."""
+    if visibility == MessageVisibility.INTERNAL:
+        return user.role != UserRole.CUSTOMER and permissions.allows(
+            user, "internal_notes", "create"
+        )
+    return permissions.allows(user, "tickets", "create")
 
 
 def can_see_project(db: Session, user: User, project_id: uuid.UUID) -> bool:
@@ -192,6 +201,7 @@ def add_message(
         and ticket.status == TicketStatus.WAITING_CUSTOMER
     ):
         tickets_service.change_status(db, author, ticket, TicketStatus.IN_PROGRESS)
+    notify.message_added(db, ticket, message, author, list(message.mentions))
     db.refresh(message, ["attachments"])
     return message
 

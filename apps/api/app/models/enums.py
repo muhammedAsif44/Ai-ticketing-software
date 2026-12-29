@@ -52,3 +52,18 @@ class TicketScope(StrEnum):
 
     TEAM = "TEAM"  # only projects the person is a team member of
     ALL = "ALL"  # every project
+
+
+class EmailStatus(StrEnum):
+    PENDING = "PENDING"  # waiting for the worker
+    SENT = "SENT"
+    FAILED = "FAILED"  # gave up after every retry
+
+
+class InboundStatus(StrEnum):
+    REPLY_ADDED = "REPLY_ADDED"  # added to an existing ticket
+    TICKET_CREATED = "TICKET_CREATED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"  # staff must choose the project
+    IGNORED = "IGNORED"  # auto-reply, loop, unknown sender...
+    REJECTED = "REJECTED"  # looked like a reply, but failed a check
+    DISMISSED = "DISMISSED"  # staff looked at it and threw it away

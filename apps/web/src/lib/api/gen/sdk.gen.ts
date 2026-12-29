@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, ConfirmFixedData, ConfirmFixedErrors, ConfirmFixedResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetDashboardData, GetDashboardResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRaiseProjectsData, ListRaiseProjectsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTicketsData, ListTicketsErrors, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RateTicketData, RateTicketErrors, RateTicketResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, ReopenTicketData, ReopenTicketErrors, ReopenTicketResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
+import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddProjectMemberData, AddProjectMemberErrors, AddProjectMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, ConfirmFixedData, ConfirmFixedErrors, ConfirmFixedResponses, CreateContactData, CreateContactErrors, CreateContactResponses, CreateCustomerData, CreateCustomerErrors, CreateCustomerResponses, CreateProjectData, CreateProjectErrors, CreateProjectResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, DismissReviewEmailData, DismissReviewEmailErrors, DismissReviewEmailResponses, FileReviewEmailData, FileReviewEmailErrors, FileReviewEmailResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetCustomerData, GetCustomerErrors, GetCustomerResponses, GetDashboardData, GetDashboardResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetProjectData, GetProjectErrors, GetProjectResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListContactsData, ListContactsErrors, ListContactsResponses, ListCustomersData, ListCustomersErrors, ListCustomersResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListProjectsData, ListProjectsErrors, ListProjectsResponses, ListRaiseProjectsData, ListRaiseProjectsResponses, ListReviewEmailsData, ListReviewEmailsResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTicketsData, ListTicketsErrors, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsReadData, MarkAllNotificationsReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RateTicketData, RateTicketErrors, RateTicketResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveProjectMemberData, RemoveProjectMemberErrors, RemoveProjectMemberResponses, ReopenTicketData, ReopenTicketErrors, ReopenTicketResponses, UpdateContactData, UpdateContactErrors, UpdateContactResponses, UpdateCustomerData, UpdateCustomerErrors, UpdateCustomerResponses, UpdateProjectData, UpdateProjectErrors, UpdateProjectResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -492,6 +492,49 @@ export const heartbeat = <ThrowOnError extends boolean = true>(options: Options<
         ...options.headers
     }
 });
+
+/**
+ * List Notifications
+ *
+ * Your latest notifications, newest first, and how many are unread.
+ */
+export const listNotifications = <ThrowOnError extends boolean = true>(options?: Options<ListNotificationsData, ThrowOnError>): RequestResult<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError> => (options?.client ?? client).get<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError>({ url: '/api/notifications', ...options });
+
+/**
+ * Mark All Notifications Read
+ */
+export const markAllNotificationsRead = <ThrowOnError extends boolean = true>(options?: Options<MarkAllNotificationsReadData, ThrowOnError>): RequestResult<MarkAllNotificationsReadResponses, unknown, ThrowOnError> => (options?.client ?? client).post<MarkAllNotificationsReadResponses, unknown, ThrowOnError>({ url: '/api/notifications/read-all', ...options });
+
+/**
+ * Mark Notification Read
+ */
+export const markNotificationRead = <ThrowOnError extends boolean = true>(options: Options<MarkNotificationReadData, ThrowOnError>): RequestResult<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError> => (options.client ?? client).post<MarkNotificationReadResponses, MarkNotificationReadErrors, ThrowOnError>({ url: '/api/notifications/{notification_id}/read', ...options });
+
+/**
+ * List Review Emails
+ *
+ * Emails from customer contacts that wait for staff to choose the project.
+ */
+export const listReviewEmails = <ThrowOnError extends boolean = true>(options?: Options<ListReviewEmailsData, ThrowOnError>): RequestResult<ListReviewEmailsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListReviewEmailsResponses, unknown, ThrowOnError>({ url: '/api/inbound-emails', ...options });
+
+/**
+ * File Review Email
+ *
+ * Make a ticket from the email, in the chosen project.
+ */
+export const fileReviewEmail = <ThrowOnError extends boolean = true>(options: Options<FileReviewEmailData, ThrowOnError>): RequestResult<FileReviewEmailResponses, FileReviewEmailErrors, ThrowOnError> => (options.client ?? client).post<FileReviewEmailResponses, FileReviewEmailErrors, ThrowOnError>({
+    url: '/api/inbound-emails/{email_id}/ticket',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Dismiss Review Email
+ */
+export const dismissReviewEmail = <ThrowOnError extends boolean = true>(options: Options<DismissReviewEmailData, ThrowOnError>): RequestResult<DismissReviewEmailResponses, DismissReviewEmailErrors, ThrowOnError> => (options.client ?? client).post<DismissReviewEmailResponses, DismissReviewEmailErrors, ThrowOnError>({ url: '/api/inbound-emails/{email_id}/dismiss', ...options });
 
 /**
  * List Saved Replies

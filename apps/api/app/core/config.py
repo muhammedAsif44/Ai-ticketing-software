@@ -59,6 +59,18 @@ class Settings(BaseSettings):
     mail_from: str = "Ticketing System <no-reply@ticketing.example>"
     # Where links in emails point (the web app).
     web_base_url: str = "http://localhost:5180"
+    # The support mailbox. Ticket emails say "reply to this address".
+    support_email: str = "support@ticketing.example"
+    # Reading the support mailbox (IMAP). No host: the worker does not read mail.
+    imap_host: str | None = None
+    imap_port: int = 993
+    imap_ssl: bool = True
+    imap_username: str | None = None
+    imap_password: str | None = None
+    imap_folder: str = "INBOX"
+    mail_poll_seconds: int = 60
+    # More emails than this from one sender in an hour are ignored (mail loops).
+    inbound_per_sender_hour: int = 20
 
     # --- Files (S3 or any S3-compatible store; SeaweedFS locally) ---
     s3_endpoint_url: str | None = "http://127.0.0.1:8333"

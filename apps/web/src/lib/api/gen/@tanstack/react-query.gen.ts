@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { addMessage, addProjectMember, assignTicket, changeStatus, confirmFixed, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getCustomer, getDashboard, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listProjects, listRaiseProjects, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTickets, listUsers, login, logout, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeProjectMember, reopenTicket, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
-import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { addMessage, addProjectMember, assignTicket, changeStatus, confirmFixed, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, dismissReviewEmail, fileReviewEmail, getAttachmentLink, getCustomer, getDashboard, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listNotifications, listProjects, listRaiseProjects, listReviewEmails, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTickets, listUsers, login, logout, markAllNotificationsRead, markNotificationRead, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeProjectMember, reopenTicket, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
+import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, DismissReviewEmailData, DismissReviewEmailError, DismissReviewEmailResponse, FileReviewEmailData, FileReviewEmailError, FileReviewEmailResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListReviewEmailsData, ListReviewEmailsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1166,6 +1166,116 @@ export const heartbeatMutation = (options?: Partial<Options<HeartbeatData>>): Us
     const mutationOptions: UseMutationOptions<HeartbeatResponse, HeartbeatError, Options<HeartbeatData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await heartbeat({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listNotificationsQueryKey = (options?: Options<ListNotificationsData>) => createQueryKey('listNotifications', options);
+
+/**
+ * List Notifications
+ *
+ * Your latest notifications, newest first, and how many are unread.
+ */
+export const listNotificationsOptions = (options?: Options<ListNotificationsData>) => queryOptions<ListNotificationsResponse, ListNotificationsError, ListNotificationsResponse, ReturnType<typeof listNotificationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listNotifications({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listNotificationsQueryKey(options)
+});
+
+/**
+ * Mark All Notifications Read
+ */
+export const markAllNotificationsReadMutation = (options?: Partial<Options<MarkAllNotificationsReadData>>): UseMutationOptions<MarkAllNotificationsReadResponse, DefaultError, Options<MarkAllNotificationsReadData>> => {
+    const mutationOptions: UseMutationOptions<MarkAllNotificationsReadResponse, DefaultError, Options<MarkAllNotificationsReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markAllNotificationsRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Mark Notification Read
+ */
+export const markNotificationReadMutation = (options?: Partial<Options<MarkNotificationReadData>>): UseMutationOptions<MarkNotificationReadResponse, MarkNotificationReadError, Options<MarkNotificationReadData>> => {
+    const mutationOptions: UseMutationOptions<MarkNotificationReadResponse, MarkNotificationReadError, Options<MarkNotificationReadData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markNotificationRead({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listReviewEmailsQueryKey = (options?: Options<ListReviewEmailsData>) => createQueryKey('listReviewEmails', options);
+
+/**
+ * List Review Emails
+ *
+ * Emails from customer contacts that wait for staff to choose the project.
+ */
+export const listReviewEmailsOptions = (options?: Options<ListReviewEmailsData>) => queryOptions<ListReviewEmailsResponse, DefaultError, ListReviewEmailsResponse, ReturnType<typeof listReviewEmailsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listReviewEmails({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listReviewEmailsQueryKey(options)
+});
+
+/**
+ * File Review Email
+ *
+ * Make a ticket from the email, in the chosen project.
+ */
+export const fileReviewEmailMutation = (options?: Partial<Options<FileReviewEmailData>>): UseMutationOptions<FileReviewEmailResponse, FileReviewEmailError, Options<FileReviewEmailData>> => {
+    const mutationOptions: UseMutationOptions<FileReviewEmailResponse, FileReviewEmailError, Options<FileReviewEmailData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await fileReviewEmail({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Dismiss Review Email
+ */
+export const dismissReviewEmailMutation = (options?: Partial<Options<DismissReviewEmailData>>): UseMutationOptions<DismissReviewEmailResponse, DismissReviewEmailError, Options<DismissReviewEmailData>> => {
+    const mutationOptions: UseMutationOptions<DismissReviewEmailResponse, DismissReviewEmailError, Options<DismissReviewEmailData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await dismissReviewEmail({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

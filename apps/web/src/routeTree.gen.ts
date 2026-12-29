@@ -15,6 +15,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppEmailReviewRouteImport } from './routes/_app/email-review'
 import { Route as AppForbiddenRouteImport } from './routes/_app/forbidden'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
@@ -56,6 +57,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmailReviewRoute = AppEmailReviewRouteImport.update({
+  id: '/email-review',
+  path: '/email-review',
   getParentRoute: () => AppRoute,
 } as any)
 const AppForbiddenRoute = AppForbiddenRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
   '/': typeof AppIndexRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_app/email-review': typeof AppEmailReviewRoute
   '/_app/forbidden': typeof AppForbiddenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/email-review'
     | '/forbidden'
     | '/customers/$customerId'
     | '/projects/$projectId'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/email-review'
     | '/forbidden'
     | '/'
     | '/customers/$customerId'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/_app/email-review'
     | '/_app/forbidden'
     | '/_app/'
     | '/_app/customers/$customerId'
@@ -300,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/email-review': {
+      id: '/_app/email-review'
+      path: '/email-review'
+      fullPath: '/email-review'
+      preLoaderRoute: typeof AppEmailReviewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/forbidden': {
@@ -397,6 +416,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppEmailReviewRoute: typeof AppEmailReviewRoute
   AppForbiddenRoute: typeof AppForbiddenRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
@@ -414,6 +434,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppEmailReviewRoute: AppEmailReviewRoute,
   AppForbiddenRoute: AppForbiddenRoute,
   AppIndexRoute: AppIndexRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,

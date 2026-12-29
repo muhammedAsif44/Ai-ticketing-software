@@ -3,6 +3,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { ChevronRight, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
+import { NotificationBell } from '@/components/notification-bell'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -41,6 +42,7 @@ export function TopBar({ user }: { user: CurrentUser }) {
       <span aria-hidden className="h-5 w-px bg-border" />
       <PageTrail />
       <div className="flex-1" />
+      <NotificationBell />
       <DropdownMenu>
         <DropdownMenuTrigger
           render={

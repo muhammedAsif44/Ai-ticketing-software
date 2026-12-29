@@ -6,6 +6,7 @@ database if needed, and runs every migration on it.
 """
 
 import os
+import uuid
 from collections.abc import Iterator
 from datetime import datetime
 
@@ -141,3 +142,12 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[SentEmail]:
     for target in EMAIL_SENDERS:
         monkeypatch.setattr(target, fake_send)
     return sent
+
+
+@pytest.fixture(autouse=True)
+def queued_emails(monkeypatch: pytest.MonkeyPatch) -> list[uuid.UUID]:
+    """Ticket emails handed to the worker after a commit, caught instead of
+    sent to Celery. Every test gets it, so no test ever fills the real queue."""
+    queued: list[uuid.UUID] = []
+    monkeypatch.setattr("app.services.email_out.dispatch", queued.append)
+    return queued

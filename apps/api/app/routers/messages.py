@@ -7,13 +7,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 
 from app.core.rate_limit import get_redis
 from app.models import User
-from app.models.enums import MessageVisibility, UserRole
+from app.models.enums import MessageVisibility
 from app.routers.deps import CurrentUserDep, DbSession, StaffDep, TicketDep, require
 from app.schemas.message import AttachmentLink, MessageOut, PresenceIn, PresenceOut
 from app.schemas.ticket import StaffOption
 from app.services import messages as messages_service
 from app.services import presence
-from app.services.permissions import allows
 from app.services.storage import Storage, get_storage
 
 router = APIRouter(tags=["conversation"])
@@ -44,13 +43,7 @@ def add_message(
     files: Annotated[list[UploadFile] | None, File()] = None,
 ) -> MessageOut:
     """Post a reply (PUBLIC) or an internal note (INTERNAL, staff only), with files."""
-    internal = visibility == MessageVisibility.INTERNAL
-    allowed = (
-        user.role != UserRole.CUSTOMER and allows(user, "internal_notes", "create")
-        if internal
-        else allows(user, "tickets", "create")
-    )
-    if not allowed:
+    if not messages_service.may_post(user, visibility):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "You do not have permission to do this."
         )

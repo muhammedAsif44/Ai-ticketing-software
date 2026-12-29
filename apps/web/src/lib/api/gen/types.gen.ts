@@ -327,6 +327,50 @@ export type HistoryEntry = {
 };
 
 /**
+ * InboundEmailOut
+ *
+ * An email waiting in the review list.
+ */
+export type InboundEmailOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * From Address
+     */
+    from_address: string;
+    /**
+     * From Name
+     */
+    from_name: string | null;
+    /**
+     * Subject
+     */
+    subject: string;
+    /**
+     * Body
+     */
+    body: string;
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Customer Name
+     */
+    customer_name: string | null;
+    /**
+     * Projects
+     */
+    projects: Array<ProjectOption>;
+    /**
+     * Received At
+     */
+    received_at: string;
+};
+
+/**
  * InviteAccept
  */
 export type InviteAccept = {
@@ -450,6 +494,54 @@ export type ModuleOut = {
      * Actions
      */
     actions: Array<ActionOut>;
+};
+
+/**
+ * NotificationList
+ */
+export type NotificationList = {
+    /**
+     * Items
+     */
+    items: Array<NotificationOut>;
+    /**
+     * Unread
+     */
+    unread: number;
+};
+
+/**
+ * NotificationOut
+ */
+export type NotificationOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Body
+     */
+    body: string | null;
+    /**
+     * Ticket Id
+     */
+    ticket_id: string | null;
+    /**
+     * Read At
+     */
+    read_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -832,6 +924,30 @@ export type ReopenRequest = {
      * Reason
      */
     reason?: string | null;
+};
+
+/**
+ * ReviewResult
+ */
+export type ReviewResult = {
+    /**
+     * Ticket Id
+     */
+    ticket_id: string;
+    /**
+     * Number
+     */
+    number: string;
+};
+
+/**
+ * ReviewTicketIn
+ */
+export type ReviewTicketIn = {
+    /**
+     * Project Id
+     */
+    project_id: string;
 };
 
 /**
@@ -3256,6 +3372,184 @@ export type HeartbeatResponses = {
 };
 
 export type HeartbeatResponse = HeartbeatResponses[keyof HeartbeatResponses];
+
+export type ListNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/notifications';
+};
+
+export type ListNotificationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListNotificationsError = ListNotificationsErrors[keyof ListNotificationsErrors];
+
+export type ListNotificationsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationList;
+};
+
+export type ListNotificationsResponse = ListNotificationsResponses[keyof ListNotificationsResponses];
+
+export type MarkAllNotificationsReadData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/notifications/read-all';
+};
+
+export type MarkAllNotificationsReadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MarkAllNotificationsReadResponse = MarkAllNotificationsReadResponses[keyof MarkAllNotificationsReadResponses];
+
+export type MarkNotificationReadData = {
+    body?: never;
+    path: {
+        /**
+         * Notification Id
+         */
+        notification_id: string;
+    };
+    query?: never;
+    url: '/api/notifications/{notification_id}/read';
+};
+
+export type MarkNotificationReadErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MarkNotificationReadError = MarkNotificationReadErrors[keyof MarkNotificationReadErrors];
+
+export type MarkNotificationReadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MarkNotificationReadResponse = MarkNotificationReadResponses[keyof MarkNotificationReadResponses];
+
+export type ListReviewEmailsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/inbound-emails';
+};
+
+export type ListReviewEmailsResponses = {
+    /**
+     * Response List Review Emails
+     *
+     * Successful Response
+     */
+    200: Array<InboundEmailOut>;
+};
+
+export type ListReviewEmailsResponse = ListReviewEmailsResponses[keyof ListReviewEmailsResponses];
+
+export type FileReviewEmailData = {
+    body: ReviewTicketIn;
+    path: {
+        /**
+         * Email Id
+         */
+        email_id: string;
+    };
+    query?: never;
+    url: '/api/inbound-emails/{email_id}/ticket';
+};
+
+export type FileReviewEmailErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type FileReviewEmailError = FileReviewEmailErrors[keyof FileReviewEmailErrors];
+
+export type FileReviewEmailResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReviewResult;
+};
+
+export type FileReviewEmailResponse = FileReviewEmailResponses[keyof FileReviewEmailResponses];
+
+export type DismissReviewEmailData = {
+    body?: never;
+    path: {
+        /**
+         * Email Id
+         */
+        email_id: string;
+    };
+    query?: never;
+    url: '/api/inbound-emails/{email_id}/dismiss';
+};
+
+export type DismissReviewEmailErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DismissReviewEmailError = DismissReviewEmailErrors[keyof DismissReviewEmailErrors];
+
+export type DismissReviewEmailResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DismissReviewEmailResponse = DismissReviewEmailResponses[keyof DismissReviewEmailResponses];
 
 export type ListSavedRepliesData = {
     body?: never;

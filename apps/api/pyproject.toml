@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.1",
     "boto3>=1.45.8",
+    "celery[redis]>=5.7.0",
     "fastapi[standard]>=0.169.1",
     "psycopg[binary]>=3.3.11",
     "pwdlib[argon2]>=0.4.2",
@@ -22,6 +23,7 @@ package = false
 [dependency-groups]
 dev = [
     "boto3-stubs[s3]>=1.45.8",
+    "celery-types>=0.26.0",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "ruff>=0.17.8",

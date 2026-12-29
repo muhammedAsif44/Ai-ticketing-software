@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   Building2,
   FolderKanban,
+  Inbox,
   LayoutDashboard,
   type LucideIcon,
   MessageSquareText,
@@ -53,6 +54,7 @@ export type AppPath =
   | '/settings/roles'
   | '/settings/ticket-rules'
   | '/settings/saved-replies'
+  | '/email-review'
 
 export type NavLink = {
   to: AppPath
@@ -83,6 +85,8 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
 export const NAV: readonly NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
+  // Staff only: customers never have the right to edit tickets.
+  { to: '/email-review', label: 'Email review', icon: Inbox, need: ['tickets', 'update'] },
   {
     id: 'customers',
     label: 'Customers',

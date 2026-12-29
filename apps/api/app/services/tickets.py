@@ -41,7 +41,7 @@ from app.schemas.ticket import (
     TicketRef,
     TicketUpdate,
 )
-from app.services import activity, permissions, ticket_rules, ticket_status
+from app.services import activity, notify, permissions, ticket_rules, ticket_status
 from app.services.access import get_visible_ticket, visible_projects, visible_tickets
 from app.services.errors import ConflictError, NotFoundError, RuleError
 
@@ -220,7 +220,13 @@ def _tag_rows(db: Session, names: list[str]) -> list[Tag]:
     return list(db.scalars(select(Tag).where(func.lower(Tag.name).in_(names))))
 
 
-def create_ticket(db: Session, user: User, data: TicketCreate) -> Ticket:
+def create_ticket(
+    db: Session,
+    user: User,
+    data: TicketCreate,
+    *,
+    source: TicketSource | None = None,
+) -> Ticket:
     project = db.scalar(visible_projects(user).where(Project.id == data.project_id))
     if project is None:
         raise NotFoundError("Project not found.")
@@ -236,7 +242,7 @@ def create_ticket(db: Session, user: User, data: TicketCreate) -> Ticket:
         description=data.description,
         type=data.type,
         priority=priority,
-        source=TicketSource.PORTAL if is_customer else TicketSource.MANUAL,
+        source=source or (TicketSource.PORTAL if is_customer else TicketSource.MANUAL),
         status=S.NEW,
         project=project,
         created_by=user,
@@ -255,6 +261,7 @@ def create_ticket(db: Session, user: User, data: TicketCreate) -> Ticket:
         "ticket.created",
         {"title": ticket.title, "priority": priority.value, "type": ticket.type.value},
     )
+    notify.ticket_created(db, ticket, user)
     return ticket
 
 
@@ -310,8 +317,10 @@ def assign(
     if owner_id is not None and owner_id in wanted:
         raise RuleError("The owner cannot also be a helper.")
     details: dict[str, Any] = {}
+    new_owner: User | None = None
     if owner_id is not None and owner_id != ticket.owner_id:
         owner = _assignable(db, ticket, owner_id)
+        new_owner = owner
         old = ticket.owner
         details["owner"] = [None if old is None else old.full_name, owner.full_name]
         ticket.owner = owner
@@ -329,6 +338,7 @@ def assign(
         activity.record(db, ticket, user, "ticket.assigned", details)
     if ticket.status == S.NEW and ticket.owner is not None:
         _set_status(db, user, ticket, S.ASSIGNED)
+    notify.ticket_assigned(db, ticket, user, new_owner, added)
     db.flush()
 
 
@@ -352,6 +362,8 @@ def _set_status(db: Session, user: User | None, ticket: Ticket, status: S) -> No
         ticket.due_at = ticket_rules.due_for(db, ticket.priority, now)
         details["reopened"] = True
     activity.record(db, ticket, user, "ticket.status_changed", details)
+    if status == S.RESOLVED:
+        notify.ticket_resolved(db, ticket, user)
 
 
 def change_status(db: Session, user: User | None, ticket: Ticket, status: S) -> None:
@@ -491,6 +503,7 @@ def reopen(db: Session, user: User, ticket: Ticket, reason: str | None) -> None:
                 body=reason,
             )
         )
+    notify.ticket_reopened(db, ticket, user, reason)
     db.flush()
 
 
