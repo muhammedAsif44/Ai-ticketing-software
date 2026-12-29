@@ -143,8 +143,9 @@ function ReviewCard({ email }: { email: InboundEmailOut }) {
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        Read the email, choose the project it belongs to, then press Create ticket. Press Dismiss for spam or emails that
-        need no ticket.
+        {email.projects.length === 0
+          ? 'This company has no active project yet. Add one under Customers, then reload this page to make the ticket. Press Dismiss if no ticket is needed.'
+          : 'Read the email, choose the project it belongs to, then press Create ticket. Press Dismiss for spam or emails that need no ticket.'}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="grid gap-1.5 sm:w-64">
