@@ -14,6 +14,8 @@ import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/p
 import { PaginationBar } from '@/components/pagination-bar'
 import { RowActions } from '@/components/row-actions'
 import { StatusPill } from '@/components/status-pill'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { errorMessage } from '@/lib/api/client'
@@ -25,10 +27,11 @@ import {
   updateUserMutation,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
-import { can } from '@/lib/auth'
+import { can, initials } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 import { type ListSearch, listQuery, listSearchSchema, PAGE_SIZE } from '@/lib/list-search'
+import { cn } from '@/lib/utils'
 import { emailField, fullNameField } from '@/lib/validation'
 
 const usersSearchSchema = listSearchSchema.extend({
@@ -43,6 +46,25 @@ export const Route = createFileRoute('/_app/settings/users')({
 
 const ROLE_FILTER = { all: 'Everyone', ADMIN: 'Admins', AGENT: 'Other staff', CUSTOMER: 'Customers' }
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+
+/** Avatar colour per account kind, so admins and customers stand out in the list. */
+const AVATAR_TONE: Record<UserRole, string> = {
+  ADMIN: 'bg-primary text-primary-foreground',
+  AGENT: 'bg-primary/10 text-primary',
+  CUSTOMER: 'bg-muted text-muted-foreground',
+}
+
+/** The person's role name as a small label; the exact name comes from Roles & permissions. */
+function RoleBadge({ user }: { user: UserListItem }) {
+  return (
+    <Badge
+      variant={user.role === 'CUSTOMER' ? 'outline' : 'secondary'}
+      className={cn(user.role === 'ADMIN' && 'bg-primary/10 text-primary')}
+    >
+      {user.role_label}
+    </Badge>
+  )
+}
 
 function UsersPage() {
   const { user: me } = Route.useRouteContext()
@@ -128,20 +150,28 @@ function UsersPage() {
                 return (
                   <TableRow key={u.id}>
                     <TableCell className="max-w-0 w-full">
-                      <p className="truncate font-medium">
-                        {u.full_name}
-                        {isMe && <span className="font-normal text-muted-foreground"> (you)</span>}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">{u.email}</p>
-                      <p className="truncate text-xs text-muted-foreground sm:hidden">
-                        {u.role_label}
-                        {u.customer_name && ` · ${u.customer_name}`}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-9 shrink-0">
+                          <AvatarFallback className={cn('text-xs font-semibold', AVATAR_TONE[u.role])}>
+                            {initials(u.full_name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">
+                            {u.full_name}
+                            {isMe && <span className="font-normal text-muted-foreground"> (you)</span>}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                          <div className="mt-1 sm:hidden">
+                            <RoleBadge user={u} />
+                          </div>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      {u.role_label}
+                      <RoleBadge user={u} />
                       {u.customer_name && (
-                        <span className="block text-xs text-muted-foreground">{u.customer_name}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{u.customer_name}</span>
                       )}
                     </TableCell>
                     <TableCell className="hidden whitespace-nowrap lg:table-cell">

@@ -21,6 +21,7 @@ import {
   updateSavedReplyMutation,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
+import { can } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 
@@ -119,6 +120,8 @@ function ReplyDialog({ reply, onClose }: { reply: SavedReplyOut | 'new' | null; 
   const update = useMutation(updateSavedReplyMutation())
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { title: '', body: '', is_shared: false } })
   const existing = reply !== null && reply !== 'new' ? reply : null
+  const { user } = Route.useRouteContext()
+  const canShare = can(user, 'settings', 'update')
 
   useEffect(() => {
     if (reply === null) return
@@ -153,16 +156,23 @@ function ReplyDialog({ reply, onClose }: { reply: SavedReplyOut | 'new' | null; 
     >
       <FormField control={form.control} name="title" label="Title" placeholder="For example: Password reset steps" />
       <TextareaField control={form.control} name="body" label="Text" rows={8} />
-      <Controller
-        control={form.control}
-        name="is_shared"
-        render={({ field }) => (
-          <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-            <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked)} />
-            Share with all staff
-          </label>
-        )}
-      />
+      {/* Shared replies speak for the team: the API asks for the right to change settings. */}
+      {canShare ? (
+        <Controller
+          control={form.control}
+          name="is_shared"
+          render={({ field }) => (
+            <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
+              <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked)} />
+              Share with all staff
+            </label>
+          )}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Only you will see this reply. To share one with the whole team, ask someone who may change settings.
+        </p>
+      )}
     </FormDialog>
   )
 }

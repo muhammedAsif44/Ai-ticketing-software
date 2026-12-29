@@ -46,7 +46,10 @@ test('customer raises a ticket, agent replies and resolves, customer confirms', 
   await customer.getByRole('button', { name: 'Create ticket' }).click()
 
   await expect(customer.getByRole('heading', { name: title })).toBeVisible()
-  await expect(customer.getByText('Received', { exact: true })).toBeVisible()
+  // The new ticket's progress bar shows the first step as the current one.
+  await expect(customer.getByRole('list', { name: 'Ticket progress' }).locator('[aria-current="step"]')).toContainText(
+    'Received',
+  )
   await expect(customer.getByRole('button', { name: /Download steps\.txt/ })).toBeVisible()
   const ticketUrl = customer.url()
 

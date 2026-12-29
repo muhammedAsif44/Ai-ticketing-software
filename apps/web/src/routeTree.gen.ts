@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppEmailReviewRouteImport } from './routes/_app/email-review'
 import { Route as AppForbiddenRouteImport } from './routes/_app/forbidden'
+import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
@@ -67,6 +68,11 @@ const AppEmailReviewRoute = AppEmailReviewRouteImport.update({
 const AppForbiddenRoute = AppForbiddenRouteImport.update({
   id: '/forbidden',
   path: '/forbidden',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
+  '/help': typeof AppHelpRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/settings/roles': typeof AppSettingsRolesRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
+  '/help': typeof AppHelpRoute
   '/': typeof AppIndexRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_app/email-review': typeof AppEmailReviewRoute
   '/_app/forbidden': typeof AppForbiddenRoute
+  '/_app/help': typeof AppHelpRoute
   '/_app/': typeof AppIndexRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/email-review'
     | '/forbidden'
+    | '/help'
     | '/customers/$customerId'
     | '/projects/$projectId'
     | '/settings/roles'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/email-review'
     | '/forbidden'
+    | '/help'
     | '/'
     | '/customers/$customerId'
     | '/projects/$projectId'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_app/email-review'
     | '/_app/forbidden'
+    | '/_app/help'
     | '/_app/'
     | '/_app/customers/$customerId'
     | '/_app/projects/$projectId'
@@ -326,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/forbidden'
       fullPath: '/forbidden'
       preLoaderRoute: typeof AppForbiddenRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/customers/': {
@@ -418,6 +437,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppEmailReviewRoute: typeof AppEmailReviewRoute
   AppForbiddenRoute: typeof AppForbiddenRoute
+  AppHelpRoute: typeof AppHelpRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
@@ -436,6 +456,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppEmailReviewRoute: AppEmailReviewRoute,
   AppForbiddenRoute: AppForbiddenRoute,
+  AppHelpRoute: AppHelpRoute,
   AppIndexRoute: AppIndexRoute,
   AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,

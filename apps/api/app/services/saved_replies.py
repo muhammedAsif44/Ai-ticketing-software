@@ -1,4 +1,8 @@
-"""Saved replies: answers staff reuse. Your own, plus the shared ones."""
+"""Saved replies: answers staff reuse. Your own, plus the shared ones.
+
+Shared replies speak for the whole team, so making, changing or deleting one
+needs the right to change settings (see the Settings area in permissions.py).
+"""
 
 import uuid
 
@@ -9,7 +13,10 @@ from app.models import SavedReply, User
 from app.models.enums import UserRole
 from app.schemas.message import SavedReplyIn, SavedReplyOut
 from app.schemas.ticket import PersonRef
+from app.services import permissions
 from app.services.errors import NotFoundError, RuleError
+
+SHARE_RULE = "Only people who may change settings can share or edit a shared reply."
 
 
 def _visible(user: User) -> Select[tuple[SavedReply]]:
@@ -18,7 +25,13 @@ def _visible(user: User) -> Select[tuple[SavedReply]]:
     )
 
 
+def _may_share(user: User) -> bool:
+    return permissions.allows(user, "settings", "update")
+
+
 def _can_edit(user: User, reply: SavedReply) -> bool:
+    if reply.is_shared and not _may_share(user):
+        return False
     return reply.created_by_id == user.id or user.role == UserRole.ADMIN
 
 
@@ -41,6 +54,8 @@ def list_replies(db: Session, user: User, search: str | None) -> list[SavedReply
 
 
 def create_reply(db: Session, user: User, data: SavedReplyIn) -> SavedReply:
+    if data.is_shared and not _may_share(user):
+        raise RuleError(SHARE_RULE)
     reply = SavedReply(
         title=data.title, body=data.body, is_shared=data.is_shared, created_by=user
     )
@@ -53,6 +68,8 @@ def _editable(db: Session, user: User, reply_id: uuid.UUID) -> SavedReply:
     reply = db.scalar(_visible(user).where(SavedReply.id == reply_id))
     if reply is None:
         raise NotFoundError("Saved reply not found.")
+    if reply.is_shared and not _may_share(user):
+        raise RuleError(SHARE_RULE)
     if not _can_edit(user, reply):
         raise RuleError("Only the person who wrote it, or an admin, can change it.")
     return reply
@@ -62,6 +79,8 @@ def update_reply(
     db: Session, user: User, reply_id: uuid.UUID, data: SavedReplyIn
 ) -> SavedReply:
     reply = _editable(db, user, reply_id)
+    if data.is_shared and not _may_share(user):
+        raise RuleError(SHARE_RULE)
     reply.title, reply.body, reply.is_shared = data.title, data.body, data.is_shared
     db.flush()
     return reply

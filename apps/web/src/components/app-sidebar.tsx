@@ -2,6 +2,7 @@ import { Collapsible } from '@base-ui/react/collapsible'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { AccountMenu } from '@/components/account-menu'
 import { APP_NAME, BrandMark } from '@/components/brand'
 import {
   DropdownMenu,
@@ -14,8 +15,10 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -33,15 +36,17 @@ import { isActivePath, isNavGroup, type NavGroup, type NavLink, navFor } from '@
 const ROW = 'h-9 data-active:[&>svg]:text-sidebar-primary'
 
 /**
- * Left menu. Shows only the pages this user's role may open. Sections such as
- * Customers and Settings open and close; the one holding the current page
+ * Left menu, in labelled sections (Workspace, Administration). Shows only the
+ * pages this user's role may open. Groups such as Customers, Users & access
+ * and Settings open and close; the one holding the current page
  * opens by itself. When the menu is shrunk to icons, a section shows its
- * pages in a small pop-out menu instead.
+ * pages in a small pop-out menu instead. The signed-in account sits at the
+ * bottom.
  */
 export function AppSidebar({ user }: { user: CurrentUser }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const closeOnPhone = useCloseOnPhone()
-  const entries = navFor(user)
+  const sections = navFor(user)
 
   return (
     <Sidebar collapsible="icon">
@@ -56,22 +61,31 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <nav aria-label="Main">
-              <SidebarMenu className="gap-0.5">
-                {entries.map((entry) =>
-                  isNavGroup(entry) ? (
-                    <NavSection key={entry.id} group={entry} pathname={pathname} />
-                  ) : (
-                    <NavRow key={entry.to} link={entry} pathname={pathname} />
-                  ),
-                )}
-              </SidebarMenu>
-            </nav>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <nav aria-label="Main" className="flex flex-col">
+          {sections.map((section) => (
+            <SidebarGroup key={section.id} role="group" aria-labelledby={`nav-${section.id}`}>
+              <SidebarGroupLabel id={`nav-${section.id}`} className="text-sidebar-foreground/60">
+                {section.label}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-0.5">
+                  {section.entries.map((entry) =>
+                    isNavGroup(entry) ? (
+                      <NavSection key={entry.id} group={entry} pathname={pathname} />
+                    ) : (
+                      <NavRow key={entry.to} link={entry} pathname={pathname} />
+                    ),
+                  )}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </nav>
       </SidebarContent>
+      {/* Bottom of the menu: who is signed in, theme and Sign out. */}
+      <SidebarFooter className="border-t border-sidebar-border">
+        <AccountMenu user={user} />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

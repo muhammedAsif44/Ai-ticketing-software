@@ -1,7 +1,9 @@
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from app.models import StaffRole
 from tests.auth_helpers import World, csrf, login
 
 URL = "/api/saved-replies"
@@ -14,7 +16,22 @@ def _create(client: TestClient, title: str, shared: bool = False) -> dict[str, A
     return response.json()
 
 
-def test_own_and_shared_replies_are_listed(client: TestClient, world: World) -> None:
+def _may_share(db: Session, world: World) -> None:
+    """Give the agent a role with the right to change settings."""
+    world.agent_a.staff_role = StaffRole(
+        name="Team lead",
+        permissions={
+            "tickets": ["read", "create", "update"],
+            "settings": ["read", "update"],
+        },
+    )
+    db.flush()
+
+
+def test_own_and_shared_replies_are_listed(
+    client: TestClient, world: World, db: Session
+) -> None:
+    _may_share(db, world)
     login(client, "agent@t.example")
     _create(client, "Private one")
     _create(client, "Reset password", shared=True)
@@ -26,7 +43,10 @@ def test_own_and_shared_replies_are_listed(client: TestClient, world: World) -> 
     ]
 
 
-def test_only_author_or_admin_can_change(client: TestClient, world: World) -> None:
+def test_only_author_or_admin_can_change(
+    client: TestClient, world: World, db: Session
+) -> None:
+    _may_share(db, world)
     login(client, "admin@t.example")
     admins = _create(client, "Admin answer", shared=True)
     login(client, "agent@t.example")
@@ -53,3 +73,40 @@ def test_private_reply_is_hidden_from_others(client: TestClient, world: World) -
 def test_customers_cannot_use_saved_replies(client: TestClient, world: World) -> None:
     login(client, "a@company-a.example")
     assert client.get(URL).status_code == 403
+
+
+def _reply(title: str, shared: bool) -> dict[str, Any]:
+    return {"title": title, "body": "text", "is_shared": shared}
+
+
+def test_sharing_needs_the_settings_right(client: TestClient, world: World) -> None:
+    login(client, "agent@t.example")  # built-in Support staff: settings view only
+    response = client.post(URL, headers=csrf(client), json=_reply("Hi", True))
+    assert response.status_code == 400
+    assert "share" in response.json()["detail"]
+    mine = _create(client, "Hi")
+    assert mine["can_edit"] is True
+    url = f"{URL}/{mine['id']}"
+    assert (
+        client.put(url, headers=csrf(client), json=_reply("Hi", True)).status_code
+        == 400
+    )
+    assert (
+        client.put(url, headers=csrf(client), json=_reply("Hey", False)).status_code
+        == 200
+    )
+
+
+def test_shared_reply_is_locked_without_the_right(
+    client: TestClient, world: World, db: Session
+) -> None:
+    _may_share(db, world)
+    login(client, "agent@t.example")
+    shared = _create(client, "Team answer", shared=True)
+    world.agent_a.staff_role = None  # back to Support staff
+    db.flush()
+    assert client.get(URL).json()[0]["can_edit"] is False
+    url = f"{URL}/{shared['id']}"
+    body = _reply("Changed", False)
+    assert client.put(url, headers=csrf(client), json=body).status_code == 400
+    assert client.delete(url, headers=csrf(client)).status_code == 400

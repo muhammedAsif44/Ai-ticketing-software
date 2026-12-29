@@ -1,7 +1,12 @@
 """Development only: play the customer's mail app against the test mailbox.
 
+    uv run python -m app.dev_mail new john@acme.example "Printer broken" "It stopped."
     uv run python -m app.dev_mail reply TKT-1001 "It works now, thanks."
     uv run python -m app.dev_mail auto-reply TKT-1001
+
+`new` sends a brand-new email from that address to the support mailbox, as
+if a customer wrote to support for the first time. A contact whose company
+has one active project gets a ticket; otherwise it waits in Email review.
 
 `reply` answers the latest ticket email we sent on that ticket, the way a
 mail app does (In-Reply-To, quoted text), and delivers it to the local
@@ -14,6 +19,7 @@ import hashlib
 import smtplib
 import sys
 from email.message import EmailMessage
+from email.utils import make_msgid
 
 from sqlalchemy import select
 
@@ -63,9 +69,32 @@ def _reply(sent: OutboundEmail, text: str, auto: bool) -> EmailMessage:
     return message
 
 
+def new_email(sender: str, subject: str, text: str) -> EmailMessage:
+    """A first email from a customer to support: no earlier thread."""
+    message = EmailMessage()
+    message["From"] = sender
+    message["To"] = get_settings().support_email
+    message["Subject"] = subject
+    message["Message-ID"] = make_msgid(domain="customer.example")
+    message.set_content(f"{text}\n")
+    return message
+
+
+def _send(message: EmailMessage) -> None:
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=10) as smtp:
+        # Deliver to the main support mailbox, as real mail servers do with
+        # "support+token@": GreenMail would make a separate mailbox for it.
+        smtp.send_message(message, to_addrs=[get_settings().support_email])
+    print(f"Sent {message['Message-ID']} from {message['From']} to {message['To']}")
+
+
 def main(argv: list[str]) -> None:
     if get_settings().environment == "production":
         sys.exit("Refusing to run in production.")
+    if len(argv) >= 3 and argv[0] == "new":
+        body = argv[3] if len(argv) > 3 else "Please help."
+        _send(new_email(argv[1], argv[2], body))
+        return
     if len(argv) < 2 or argv[0] not in {"reply", "auto-reply"}:
         sys.exit(__doc__)
     auto = argv[0] == "auto-reply"
@@ -73,12 +102,7 @@ def main(argv: list[str]) -> None:
         "I am out of the office." if auto else (argv[2] if len(argv) > 2 else "Thanks!")
     )
     sent = _latest_sent(argv[1])
-    message = _reply(sent, text, auto)
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=10) as smtp:
-        # Deliver to the main support mailbox, as real mail servers do with
-        # "support+token@": GreenMail would make a separate mailbox for it.
-        smtp.send_message(message, to_addrs=[get_settings().support_email])
-    print(f"Sent {message['Message-ID']} from {sent.to_address} to {message['To']}")
+    _send(_reply(sent, text, auto))
 
 
 if __name__ == "__main__":

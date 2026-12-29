@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Plus, X } from 'lucide-react'
-import { useCallback } from 'react'
+import { Plus, SlidersHorizontal, X } from 'lucide-react'
+import { useCallback, useState } from 'react'
 import { FilterSelect, SearchInput } from '@/components/list-toolbar'
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/page'
 import { PaginationBar } from '@/components/pagination-bar'
@@ -9,6 +9,7 @@ import { TicketList } from '@/components/ticket-list'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api/client'
 import {
+  getDashboardOptions,
   listRaiseProjectsOptions,
   listStaffOptions,
   listTicketsOptions,
@@ -48,6 +49,7 @@ function TicketsPage() {
   const tickets = useQuery({ ...listTicketsOptions({ query: ticketQuery(search) }), placeholderData: keepPreviousData })
   const projects = useQuery(listRaiseProjectsOptions())
   const people = useQuery({ ...listStaffOptions(), enabled: staff })
+  const counts = useQuery(getDashboardOptions())
   const canRaise = can(user, 'tickets', 'create')
 
   const setSearch = useCallback(
@@ -58,11 +60,24 @@ function TicketsPage() {
   const onText = useCallback((text: string) => setSearch({ search: text || undefined }), [setSearch])
   const onTag = useCallback((text: string) => setSearch({ tag: text || undefined }), [setSearch])
   const pick = (value: string) => (value === ANY ? undefined : value)
+  // Phones: filters fold away behind a button so the list starts higher up.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const activeFilters = [search.status, search.priority, search.type, search.project_id, search.owner_id, search.tag].filter(Boolean).length
 
   const views: [TicketView, string][] = staff
     ? [['all', 'All'], ['open', 'Open'], ['mine', 'My tickets'], ['unassigned', 'Unassigned'], ['overdue', 'Overdue']]
     : [['all', 'All'], ['open', 'Open'], ['mine', 'Raised by me'], ['overdue', 'Overdue']]
   const current = search.view ?? 'all'
+  const count: Partial<Record<TicketView, number>> = counts.data
+    ? { open: counts.data.open, mine: counts.data.mine, unassigned: counts.data.unassigned, overdue: counts.data.overdue }
+    : {}
+  const viewHint: Record<TicketView, string> = {
+    all: 'Every ticket you can see, open or closed.',
+    open: 'Tickets that are not resolved or closed yet.',
+    mine: staff ? 'Open tickets you own or help on.' : 'Open tickets you raised.',
+    unassigned: 'Open tickets with no owner yet. Pick one up.',
+    overdue: 'Open tickets past their due time. Handle these first.',
+  }
   const projectItems = withAny(
     'Any project',
     Object.fromEntries((projects.data ?? []).map((p) => [p.id, staff ? `${p.customer_name} / ${p.name}` : p.name])),
@@ -89,26 +104,61 @@ function TicketsPage() {
           )
         }
       />
-      <nav aria-label="Ticket views" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
-        {views.map(([view, label]) => (
-          <Link
-            key={view}
-            from={Route.fullPath}
-            to="/tickets"
-            search={(prev) => ({ ...prev, page: undefined, view: view === 'all' ? undefined : view })}
-            aria-current={current === view ? 'page' : undefined}
-            className={cn(
-              'inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              current === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-            )}
+      <div className="flex flex-col gap-1.5">
+        <nav aria-label="Ticket views" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+          {views.map(([view, label]) => (
+            <Link
+              key={view}
+              from={Route.fullPath}
+              to="/tickets"
+              search={(prev) => ({ ...prev, page: undefined, view: view === 'all' ? undefined : view })}
+              aria-current={current === view ? 'page' : undefined}
+              className={cn(
+                'inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                current === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              {label}
+              {count[view] !== undefined && (
+                <span
+                  className={cn(
+                    'ml-1.5 rounded-full px-1.5 text-xs tabular-nums',
+                    current === view ? 'bg-primary-foreground/20' : 'bg-muted text-foreground',
+                    view === 'overdue' && count[view] > 0 && current !== view && 'bg-destructive/10 text-destructive',
+                  )}
+                >
+                  {count[view]}
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+        <p className="text-sm text-muted-foreground">{viewHint[current]}</p>
+      </div>
+      {/* Desktop: search and filters share one row that wraps. Phones: search plus a Filters button. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex gap-2 sm:contents">
+          <SearchInput value={search.search ?? ''} onChange={onText} label="Search by number or words" />
+          <Button
+            variant="outline"
+            className="h-auto shrink-0 self-stretch sm:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls="ticket-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
           >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <div className="flex flex-col gap-2">
-        <SearchInput value={search.search ?? ''} onChange={onText} label="Search by number or words" />
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <SlidersHorizontal aria-hidden />
+            Filters
+            {activeFilters > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground tabular-nums">
+                {activeFilters}
+              </span>
+            )}
+          </Button>
+        </div>
+        <div
+          id="ticket-filters"
+          className={cn('grid grid-cols-2 gap-2 sm:contents', !filtersOpen && 'max-sm:hidden')}
+        >
           <FilterSelect label="Status" items={staff ? STATUS_ITEMS : CUSTOMER_STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
           <FilterSelect label="Priority" items={PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
           <FilterSelect label="Type" items={TYPE_ITEMS} value={search.type ?? ANY} onChange={(v) => setSearch({ type: pick(v) as TicketSearch['type'] })} />
@@ -116,7 +166,7 @@ function TicketsPage() {
           {staff && (
             <FilterSelect label="Owner" items={ownerItems} value={search.owner_id ?? ANY} onChange={(v) => setSearch({ owner_id: pick(v) })} />
           )}
-          <FilterSelect label="Sort" items={SORT_LABEL} value={search.sort ?? '-updated'} onChange={(v) => setSearch({ sort: v as TicketSearch['sort'] })} />
+          <FilterSelect label="Sort" className="sm:w-44" items={SORT_LABEL} value={search.sort ?? '-updated'} onChange={(v) => setSearch({ sort: v as TicketSearch['sort'] })} />
           {staff && (
             <div className="col-span-2 sm:w-40">
               <SearchInput value={search.tag ?? ''} onChange={onTag} label="Tag" />

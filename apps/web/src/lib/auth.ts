@@ -3,7 +3,9 @@ import {
   Building2,
   FolderKanban,
   Inbox,
+  KeyRound,
   LayoutDashboard,
+  LifeBuoy,
   type LucideIcon,
   MessageSquareText,
   Settings,
@@ -55,6 +57,7 @@ export type AppPath =
   | '/settings/ticket-rules'
   | '/settings/saved-replies'
   | '/email-review'
+  | '/help'
 
 export type NavLink = {
   to: AppPath
@@ -74,38 +77,65 @@ export type NavGroup = {
 
 export type NavEntry = NavLink | NavGroup
 
+/** A labelled block of the menu, e.g. Workspace or Administration. */
+export type NavSection = {
+  id: string
+  label: string
+  entries: readonly NavEntry[]
+}
+
 export function isNavGroup(entry: NavEntry): entry is NavGroup {
   return 'children' in entry
 }
 
 /**
- * The left menu. A page's own guard uses the same rights (see canSee).
- * New pages go inside the section they belong to, e.g. Roles under Settings.
+ * The left menu, in labelled sections. A page's own guard uses the same
+ * rights (see canSee). New pages go inside the section they belong to.
  */
-export const NAV: readonly NavEntry[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
-  // Staff only: customers never have the right to edit tickets.
-  { to: '/email-review', label: 'Email review', icon: Inbox, need: ['tickets', 'update'] },
+export const NAV: readonly NavSection[] = [
   {
-    id: 'customers',
-    label: 'Customers',
-    icon: Building2,
-    children: [
-      { to: '/customers', label: 'All customers', icon: Building2, need: ['customers', 'read'] },
-      { to: '/projects', label: 'Projects', icon: FolderKanban, need: ['projects', 'read'] },
+    id: 'workspace',
+    label: 'Workspace',
+    entries: [
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
+      // Staff only: customers never have the right to edit tickets.
+      { to: '/email-review', label: 'Email review', icon: Inbox, need: ['tickets', 'update'] },
+      {
+        id: 'customers',
+        label: 'Customers',
+        icon: Building2,
+        children: [
+          { to: '/customers', label: 'All customers', icon: Building2, need: ['customers', 'read'] },
+          { to: '/projects', label: 'Projects', icon: FolderKanban, need: ['projects', 'read'] },
+        ],
+      },
+      { to: '/help', label: 'Help & guide', icon: LifeBuoy },
     ],
   },
   {
-    id: 'settings',
-    label: 'Settings',
-    icon: Settings,
-    children: [
-      { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
-      { to: '/settings/roles', label: 'Roles', icon: ShieldCheck, need: ['roles', 'read'] },
-      { to: '/settings/ticket-rules', label: 'Ticket rules', icon: Timer, need: ['settings', 'read'] },
-      // Staff only: customers never have the right to edit tickets.
-      { to: '/settings/saved-replies', label: 'Saved replies', icon: MessageSquareText, need: ['tickets', 'update'] },
+    id: 'admin',
+    label: 'Administration',
+    entries: [
+      {
+        id: 'access',
+        label: 'Users & access',
+        icon: ShieldCheck,
+        children: [
+          { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
+          { to: '/settings/roles', label: 'Roles & permissions', icon: KeyRound, need: ['roles', 'read'] },
+        ],
+      },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: Settings,
+        children: [
+          { to: '/settings/ticket-rules', label: 'Ticket rules', icon: Timer, need: ['settings', 'read'] },
+          // Staff only: customers never have the right to edit tickets.
+          { to: '/settings/saved-replies', label: 'Saved replies', icon: MessageSquareText, need: ['tickets', 'update'] },
+        ],
+      },
     ],
   },
 ]
@@ -114,16 +144,20 @@ function allowed(user: CurrentUser, link: NavLink): boolean {
   return link.need === undefined || can(user, ...link.need)
 }
 
-const NAV_LINKS: readonly NavLink[] = NAV.flatMap((entry) =>
-  isNavGroup(entry) ? entry.children : [entry],
+/** Every page in the menu, in menu order. */
+export const NAV_LINKS: readonly NavLink[] = NAV.flatMap((section) =>
+  section.entries.flatMap((entry) => (isNavGroup(entry) ? entry.children : [entry])),
 )
 
-/** The menu as this user sees it: only pages they may open, and sections that still have one. */
-export function navFor(user: CurrentUser): NavEntry[] {
-  return NAV.flatMap((entry): NavEntry[] => {
-    if (!isNavGroup(entry)) return allowed(user, entry) ? [entry] : []
-    const children = entry.children.filter((child) => allowed(user, child))
-    return children.length > 0 ? [{ ...entry, children }] : []
+/** The menu as this user sees it: only pages they may open, and sections and groups that still have one. */
+export function navFor(user: CurrentUser): NavSection[] {
+  return NAV.flatMap((section): NavSection[] => {
+    const entries = section.entries.flatMap((entry): NavEntry[] => {
+      if (!isNavGroup(entry)) return allowed(user, entry) ? [entry] : []
+      const children = entry.children.filter((child) => allowed(user, child))
+      return children.length > 0 ? [{ ...entry, children }] : []
+    })
+    return entries.length > 0 ? [{ ...section, entries }] : []
   })
 }
 
@@ -137,9 +171,9 @@ export function isActivePath(pathname: string, to: AppPath): boolean {
   return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
 }
 
-/** Where the current page sits in the menu, for the top bar: section (if any) and page. */
+/** Where the current page sits in the menu, for the top bar: group (if any) and page. */
 export function navTrail(pathname: string): { section?: string; page: string } | null {
-  for (const entry of NAV) {
+  for (const entry of NAV.flatMap((section) => section.entries)) {
     if (isNavGroup(entry)) {
       const child = entry.children.find((c) => isActivePath(pathname, c.to))
       if (child) return { section: entry.label, page: child.label }

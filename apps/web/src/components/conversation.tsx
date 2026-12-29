@@ -105,7 +105,7 @@ function MessageItem({ message }: { message: MessageOut }) {
           {formatDateTime(message.created_at)}
         </time>
       </div>
-      <p className="mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
+      <p className="mt-2 max-w-[75ch] text-sm leading-relaxed break-words whitespace-pre-wrap">{message.body}</p>
       {message.mentions.length > 0 && (
         <p className="mt-2 text-xs text-muted-foreground">
           Mentioned: {message.mentions.map((p) => p.full_name).join(', ')}

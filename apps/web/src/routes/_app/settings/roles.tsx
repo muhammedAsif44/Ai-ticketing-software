@@ -1,29 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
-import { Lock, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Check, ChevronRight, Copy, Lock, Pencil, Plus, ShieldCheck, Trash2, Users } from 'lucide-react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useController, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { FormDialog } from '@/components/form-dialog'
 import { FormField, SelectField } from '@/components/form-field'
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components/page'
-import { RowActions } from '@/components/row-actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { FieldError } from '@/components/ui/field'
+import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
-import type { ModuleOut, RoleOut, TicketScope } from '@/lib/api/gen'
+import type { CurrentUser, ModuleOut, RoleOut, TicketScope } from '@/lib/api/gen'
 import {
   createRoleMutation,
   deleteRoleMutation,
@@ -34,45 +26,65 @@ import { invalidate } from '@/lib/api/queries'
 import { type Action, can } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
+import { cn } from '@/lib/utils'
+
+const searchSchema = z.object({
+  // The selected role: its id, or admin / support / customer for built-in ones.
+  role: z.string().optional().catch(undefined),
+})
 
 export const Route = createFileRoute('/_app/settings/roles')({
+  validateSearch: searchSchema,
   beforeLoad: guardPage('/settings/roles'),
   component: RolesPage,
 })
 
 const ACTIONS = ['read', 'create', 'update', 'delete'] as const
+/** Column names, as in attendance and access-control software. */
+const ACTION_LABEL: Record<Action, string> = { read: 'View', create: 'Add', update: 'Edit', delete: 'Delete' }
 const SCOPES: Record<TicketScope, string> = {
   TEAM: 'Only projects they are on',
   ALL: 'Every project',
 }
 type Rights = Record<string, Action[]>
 
+const roleKey = (role: RoleOut) => role.id ?? role.kind
+
 function scopeText(role: RoleOut): string {
   return role.ticket_scope ? SCOPES[role.ticket_scope] : 'Their own company'
 }
 
 function peopleText(count: number): string {
-  if (count === 0) return 'Nobody has it yet'
+  if (count === 0) return 'Nobody yet'
   return count === 1 ? '1 person' : `${count} people`
 }
 
-/** Area names this role has any right in, e.g. "Tickets, Customers". */
-function areasText(role: RoleOut, modules: ModuleOut[]): string {
-  const areas = modules.filter((m) => (role.permissions[m.key]?.length ?? 0) > 0).map((m) => m.label)
-  return areas.length > 0 ? areas.join(', ') : 'No rights'
-}
-
-type Editing = { mode: 'create'; from?: RoleOut } | { mode: 'edit'; role: RoleOut }
+/** Mode of the right-hand panel. */
+type Mode = { kind: 'view' } | { kind: 'create'; from?: RoleOut } | { kind: 'edit'; role: RoleOut }
 
 function RolesPage() {
   const { user: me } = Route.useRouteContext()
+  const search = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
   const queryClient = useQueryClient()
   const roles = useQuery(listRolesOptions())
   const remove = useMutation(deleteRoleMutation())
-  const [editing, setEditing] = useState<Editing | null>(null)
-  const [viewing, setViewing] = useState<RoleOut | null>(null)
+  const [mode, setMode] = useState<Mode>({ kind: 'view' })
   const [deleting, setDeleting] = useState<RoleOut | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const canCreate = can(me, 'roles', 'create')
+
+  const list = roles.data?.roles ?? []
+  const selected = list.find((r) => roleKey(r) === search.role) ?? list[0]
+
+  /** Show a role (or the form) and, on phones, scroll down to it. */
+  function open(next: Mode, key?: string) {
+    setMode(next)
+    if (key !== undefined) void navigate({ search: { role: key }, replace: true })
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+  }
 
   async function deleteRole(role: RoleOut) {
     if (!role.id) return
@@ -80,6 +92,7 @@ function RolesPage() {
       await remove.mutateAsync({ path: { role_id: role.id } })
       await invalidate(queryClient, 'listRoles', 'listRoleOptions')
       toast.success(`${role.name} deleted.`)
+      void navigate({ search: {}, replace: true })
     } catch (error) {
       toast.error(errorMessage(error))
       throw error
@@ -89,11 +102,11 @@ function RolesPage() {
   return (
     <>
       <PageHeader
-        title="Roles"
-        description="What each kind of account may do. Built-in roles cannot change; make a copy to start a new one."
+        title="Roles & permissions"
+        description="Pick a role to see what it may do. Built-in roles are fixed; copy one to make your own staff role."
         actions={
           canCreate && (
-            <Button onClick={() => setEditing({ mode: 'create' })}>
+            <Button onClick={() => open({ kind: 'create' })}>
               <Plus aria-hidden />
               New role
             </Button>
@@ -101,70 +114,48 @@ function RolesPage() {
         }
       />
       {roles.isPending ? (
-        <ListSkeleton />
+        <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <ListSkeleton rows={4} />
+          <Skeleton className="h-96 w-full rounded-xl" />
+        </div>
       ) : roles.isError ? (
         <ErrorState message={errorMessage(roles.error)} onRetry={() => void roles.refetch()} />
-      ) : roles.data.roles.length === 0 ? (
+      ) : list.length === 0 || !selected ? (
         <EmptyState title="No roles" />
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Roles">
-          {roles.data.roles.map((role) => {
-            const builtIn = role.kind !== 'custom'
-            // Role names are unique, so this is the signed-in person's own role.
-            const mine = role.kind === 'custom' && role.name === me.role_label
-            const actions = builtIn
-              ? [{ label: 'View rights', onSelect: () => setViewing(role) }]
-              : [
-                  ...(can(me, 'roles', 'update') && !mine
-                    ? [{ label: 'Edit', onSelect: () => setEditing({ mode: 'edit', role }) }]
-                    : [{ label: 'View rights', onSelect: () => setViewing(role) }]),
-                ]
-            if (canCreate) {
-              actions.push({ label: 'Make a copy', onSelect: () => setEditing({ mode: 'create', from: role }) })
-            }
-            const deleteAction =
-              !builtIn && !mine && can(me, 'roles', 'delete')
-                ? [{ label: 'Delete', destructive: true, onSelect: () => setDeleting(role) }]
-                : []
-            return (
-              <li key={role.id ?? role.kind} className="flex items-start gap-3 p-4">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium">{role.name}</p>
-                    {builtIn && (
-                      <Badge variant="secondary">
-                        <Lock aria-hidden />
-                        Built-in
-                      </Badge>
-                    )}
-                    {mine && <Badge variant="outline">Your role</Badge>}
-                  </div>
-                  {role.description && <p className="text-sm text-muted-foreground">{role.description}</p>}
-                  <p className="text-xs text-muted-foreground">
-                    Tickets: {scopeText(role)} · {peopleText(role.people)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Rights in: {areasText(role, roles.data.modules)}</p>
-                </div>
-                <RowActions label={role.name} actions={[...actions, ...deleteAction]} />
-              </li>
-            )
-          })}
-        </ul>
-      )}
-
-      {roles.data && editing && (
-        <RoleDialog
-          editing={editing}
-          modules={roles.data.modules}
-          onOpenChange={(open) => !open && setEditing(null)}
-        />
-      )}
-      {roles.data && viewing && (
-        <ViewRoleDialog role={viewing} modules={roles.data.modules} onOpenChange={(open) => !open && setViewing(null)} />
+        <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <RoleList
+            roles={list}
+            selectedKey={mode.kind === 'create' ? null : roleKey(selected)}
+            me={me}
+            onSelect={(role) => open({ kind: 'view' }, roleKey(role))}
+          />
+          <div ref={panel} className="min-w-0 scroll-mt-20">
+            {mode.kind === 'view' ? (
+              <RoleDetail
+                key={roleKey(selected)}
+                role={selected}
+                modules={roles.data.modules}
+                me={me}
+                onEdit={() => open({ kind: 'edit', role: selected })}
+                onCopy={() => open({ kind: 'create', from: selected })}
+                onDelete={() => setDeleting(selected)}
+              />
+            ) : (
+              <RoleEditor
+                key={mode.kind === 'edit' ? `edit-${roleKey(mode.role)}` : `new-${mode.from ? roleKey(mode.from) : ''}`}
+                mode={mode}
+                modules={roles.data.modules}
+                onCancel={() => setMode({ kind: 'view' })}
+                onSaved={(role) => open({ kind: 'view' }, roleKey(role))}
+              />
+            )}
+          </div>
+        </div>
       )}
       <ConfirmDialog
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
         title={`Delete ${deleting?.name ?? ''}?`}
         description="The role is removed for good. A role that people still have cannot be deleted."
         confirmLabel="Delete role"
@@ -175,8 +166,208 @@ function RolesPage() {
   )
 }
 
-/** One box per area, with a checkbox per right. Seeing comes with any other right. */
-function RightsGrid({
+/** Role names are unique, so a custom role with my role's name is my own role. */
+function isMine(role: RoleOut, me: CurrentUser) {
+  return role.kind === 'custom' && role.name === me.role_label
+}
+
+function RoleList({
+  roles,
+  selectedKey,
+  me,
+  onSelect,
+}: {
+  roles: RoleOut[]
+  selectedKey: string | null
+  me: CurrentUser
+  onSelect: (role: RoleOut) => void
+}) {
+  const builtIn = roles.filter((r) => r.kind !== 'custom')
+  const custom = roles.filter((r) => r.kind === 'custom')
+  return (
+    <nav aria-label="Roles" className="overflow-hidden rounded-xl border bg-card lg:sticky lg:top-20">
+      {[
+        ['Built-in', builtIn],
+        ['Your staff roles', custom],
+      ].map(([title, items]) =>
+        (items as RoleOut[]).length === 0 ? null : (
+          <div key={title as string} className="border-b last:border-b-0">
+            <p className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">{title as string}</p>
+            <ul className="p-1.5 pt-0">
+              {(items as RoleOut[]).map((role) => {
+                const active = roleKey(role) === selectedKey
+                return (
+                  <li key={roleKey(role)}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(role)}
+                      aria-current={active ? 'true' : undefined}
+                      className={cn(
+                        'flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                        active ? 'bg-primary/10 text-foreground' : 'hover:bg-muted',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'flex size-8 shrink-0 items-center justify-center rounded-lg',
+                          active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        {role.kind === 'custom' ? <ShieldCheck className="size-4" aria-hidden /> : <Lock className="size-4" aria-hidden />}
+                      </span>
+                      <span className="grid min-w-0 flex-1">
+                        <span className="truncate font-medium">
+                          {role.name}
+                          {isMine(role, me) && <span className="font-normal text-muted-foreground"> (yours)</span>}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">{peopleText(role.people)}</span>
+                      </span>
+                      <ChevronRight
+                        className={cn('size-4 shrink-0', active ? 'text-primary' : 'text-muted-foreground/60')}
+                        aria-hidden
+                      />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ),
+      )}
+    </nav>
+  )
+}
+
+function RoleDetail({
+  role,
+  modules,
+  me,
+  onEdit,
+  onCopy,
+  onDelete,
+}: {
+  role: RoleOut
+  modules: ModuleOut[]
+  me: CurrentUser
+  onEdit: () => void
+  onCopy: () => void
+  onDelete: () => void
+}) {
+  const builtIn = role.kind !== 'custom'
+  const mine = isMine(role, me)
+  const canEdit = !builtIn && !mine && can(me, 'roles', 'update')
+  const canDelete = !builtIn && !mine && can(me, 'roles', 'delete')
+  const note = builtIn
+    ? 'Built-in roles cannot change. Make a copy to start a new staff role from it.'
+    : mine
+      ? 'This is your own role. Another admin has to change it.'
+      : null
+
+  return (
+    <section aria-labelledby="role-title" className="overflow-hidden rounded-xl border bg-card">
+      <header className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-start sm:p-6">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="role-title" className="text-lg font-semibold tracking-tight">
+              {role.name}
+            </h2>
+            {builtIn ? (
+              <Badge variant="secondary">
+                <Lock aria-hidden />
+                Built-in
+              </Badge>
+            ) : (
+              <Badge variant="outline">Custom</Badge>
+            )}
+          </div>
+          {role.description && <p className="max-w-[65ch] text-sm text-muted-foreground">{role.description}</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {can(me, 'roles', 'create') && role.kind !== 'customer' && (
+            <Button variant="outline" onClick={onCopy}>
+              <Copy aria-hidden />
+              Make a copy
+            </Button>
+          )}
+          {canEdit && (
+            <Button onClick={onEdit}>
+              <Pencil aria-hidden />
+              Edit
+            </Button>
+          )}
+          {canDelete && (
+            <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={onDelete}>
+              <Trash2 aria-hidden />
+              Delete
+            </Button>
+          )}
+        </div>
+      </header>
+      <dl className="grid grid-cols-2 gap-4 border-b p-4 sm:grid-cols-3 sm:p-6">
+        <Fact label="Tickets they see">{scopeText(role)}</Fact>
+        <Fact label="People with this role">
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-4 text-muted-foreground" aria-hidden />
+            {peopleText(role.people)}
+          </span>
+        </Fact>
+        <Fact label="Rights turned on">
+          {countRights(role.permissions)} of {countAll(modules)}
+        </Fact>
+      </dl>
+      <div className="space-y-3 p-4 sm:p-6">
+        <h3 className="text-sm font-medium">Permissions</h3>
+        <PermissionMatrix modules={modules} value={role.permissions} readOnly />
+        <ul aria-label="What the marks mean" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+          <li className="flex items-center gap-1.5">
+            <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Check className="size-3" aria-hidden />
+            </span>
+            Allowed
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="flex size-4 items-center justify-center">
+              <span className="size-1.5 rounded-full bg-muted-foreground/40" aria-hidden />
+            </span>
+            Not allowed
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="w-4 text-center" aria-hidden>
+              -
+            </span>
+            Not used in that area
+          </li>
+        </ul>
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+        {role.people > 0 && can(me, 'users', 'read') && (
+          <Link to="/settings/users" className="inline-block text-sm font-medium text-primary hover:underline">
+            Change who has which role on the Users page
+          </Link>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-medium">{children}</dd>
+    </div>
+  )
+}
+
+const countRights = (rights: Rights) => Object.values(rights).reduce((n, actions) => n + actions.length, 0)
+const countAll = (modules: ModuleOut[]) => modules.reduce((n, m) => n + m.actions.length, 0)
+
+/**
+ * The rights table: one row per area, one column per action, like the
+ * permission screens of access-control software. "All" ticks a whole row;
+ * the box under a column name ticks that action everywhere. Seeing an area
+ * (View) comes with any other right in it.
+ */
+function PermissionMatrix({
   modules,
   value,
   onChange,
@@ -187,8 +378,11 @@ function RightsGrid({
   onChange?: (next: Rights) => void
   readOnly?: boolean
 }) {
-  function toggle(module: string, action: Action, on: boolean) {
-    const current = new Set(value[module] ?? [])
+  const supports = (m: ModuleOut, action: Action) => m.actions.some((a) => a.action === action)
+  const has = (rights: Rights, m: ModuleOut, action: Action) => rights[m.key]?.includes(action) ?? false
+
+  function apply(rights: Rights, m: ModuleOut, action: Action, on: boolean): Rights {
+    const current = new Set(rights[m.key] ?? [])
     if (on) {
       current.add(action)
       current.add('read')
@@ -197,33 +391,118 @@ function RightsGrid({
     } else {
       current.delete(action)
     }
-    const next = { ...value, [module]: ACTIONS.filter((a) => current.has(a)) }
-    if (next[module].length === 0) delete next[module]
-    onChange?.(next)
+    const next = { ...rights, [m.key]: ACTIONS.filter((a) => current.has(a)) }
+    if (next[m.key].length === 0) delete next[m.key]
+    return next
   }
 
+  const toggle = (m: ModuleOut, action: Action, on: boolean) => onChange?.(apply(value, m, action, on))
+  const toggleRow = (m: ModuleOut, on: boolean) => {
+    const next = { ...value }
+    if (on) next[m.key] = m.actions.map((a) => a.action)
+    else delete next[m.key]
+    onChange?.(next)
+  }
+  const toggleColumn = (action: Action, on: boolean) =>
+    onChange?.(modules.filter((m) => supports(m, action)).reduce((rights, m) => apply(rights, m, action, on), value))
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {modules.map((module) => (
-        <fieldset key={module.key} className="rounded-lg border p-3">
-          <legend className="px-1 text-sm font-medium">{module.label}</legend>
-          <div className="grid gap-1">
-            {module.actions.map(({ action, hint }) => (
-              <label
-                key={action}
-                className="flex min-h-9 cursor-pointer items-center gap-3 rounded-md px-1 text-sm has-disabled:cursor-default"
-              >
-                <Checkbox
-                  checked={value[module.key]?.includes(action) ?? false}
-                  onCheckedChange={(checked) => toggle(module.key, action, checked)}
-                  disabled={readOnly}
-                />
-                <span>{hint}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+    <div className="overflow-x-auto rounded-lg border">
+      <table className="w-full min-w-[19rem] border-collapse text-sm">
+        <caption className="sr-only">Rights of this role, per area</caption>
+        <thead className="bg-muted/60">
+          <tr>
+            <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">
+              Area
+            </th>
+            {ACTIONS.map((action) => {
+              const able = modules.filter((m) => supports(m, action))
+              const on = able.filter((m) => has(value, m, action)).length
+              return (
+                <th key={action} scope="col" className="w-11 px-0.5 py-2.5 text-center text-xs font-medium sm:w-20 sm:px-1 sm:text-sm">
+                  <span className="flex flex-col items-center gap-2">
+                    {ACTION_LABEL[action]}
+                    {!readOnly && (
+                      <Checkbox
+                        aria-label={`${ACTION_LABEL[action]} in every area`}
+                        checked={on > 0 && on === able.length}
+                        indeterminate={on > 0 && on < able.length}
+                        onCheckedChange={(checked) => toggleColumn(action, checked)}
+                      />
+                    )}
+                  </span>
+                </th>
+              )
+            })}
+            {!readOnly && (
+              <th scope="col" className="w-11 border-l px-0.5 py-2.5 text-center text-xs font-medium sm:w-20 sm:px-1 sm:text-sm">
+                All
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {modules.map((m) => {
+            const on = m.actions.filter((a) => has(value, m, a.action)).length
+            return (
+              <tr key={m.key} className="border-t transition-colors hover:bg-muted/30">
+                <th scope="row" className="px-3 py-3 text-left font-medium sm:px-4">
+                  {m.label}
+                  <span className="block text-xs font-normal text-muted-foreground tabular-nums">
+                    {on === 0 ? 'No access' : `${on} of ${m.actions.length}`}
+                  </span>
+                </th>
+                {ACTIONS.map((action) => {
+                  const right = m.actions.find((a) => a.action === action)
+                  const checked = has(value, m, action)
+                  return (
+                    <td key={action} className="px-0.5 py-3 text-center sm:px-1" title={right?.hint}>
+                      {!right ? (
+                        <span className="text-muted-foreground/50">
+                          <span aria-hidden>-</span>
+                          <span className="sr-only">Not used in this area</span>
+                        </span>
+                      ) : readOnly ? (
+                        checked ? (
+                          <span className="mx-auto flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <Check className="size-3.5" aria-hidden />
+                            <span className="sr-only">{right.hint}: allowed</span>
+                          </span>
+                        ) : (
+                          <span className="mx-auto flex size-6 items-center justify-center">
+                            <span className="size-1.5 rounded-full bg-muted-foreground/30" aria-hidden />
+                            <span className="sr-only">{right.hint}: not allowed</span>
+                          </span>
+                        )
+                      ) : (
+                        <span className="flex justify-center">
+                          <Checkbox
+                            aria-label={right.hint}
+                            checked={checked}
+                            onCheckedChange={(next) => toggle(m, action, next)}
+                          />
+                        </span>
+                      )}
+                    </td>
+                  )
+                })}
+                {!readOnly && (
+                  <td className="border-l px-0.5 py-3 text-center sm:px-1">
+                    <span className="flex justify-center">
+                      <Checkbox
+                        aria-label={`Every right in ${m.label}`}
+                        checked={on > 0 && on === m.actions.length}
+                        indeterminate={on > 0 && on < m.actions.length}
+                        onCheckedChange={(next) => toggleRow(m, next)}
+                      />
+                    </span>
+                  </td>
+                )}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -240,9 +519,9 @@ const roleSchema = z.object({
 })
 type RoleValues = z.infer<typeof roleSchema>
 
-function startValues(editing: Editing): RoleValues {
-  if (editing.mode === 'edit') {
-    const { role } = editing
+function startValues(mode: Exclude<Mode, { kind: 'view' }>): RoleValues {
+  if (mode.kind === 'edit') {
+    const { role } = mode
     return {
       name: role.name,
       description: role.description,
@@ -250,7 +529,7 @@ function startValues(editing: Editing): RoleValues {
       permissions: role.permissions,
     }
   }
-  const from = editing.from
+  const from = mode.from
   return {
     name: from ? `Copy of ${from.name}` : '',
     description: from?.description ?? '',
@@ -259,86 +538,84 @@ function startValues(editing: Editing): RoleValues {
   }
 }
 
-function RoleDialog({
-  editing,
+/** New role, copy or edit, in the right-hand panel. */
+function RoleEditor({
+  mode,
   modules,
-  onOpenChange,
+  onCancel,
+  onSaved,
 }: {
-  editing: Editing
+  mode: Exclude<Mode, { kind: 'view' }>
   modules: ModuleOut[]
-  onOpenChange: (open: boolean) => void
+  onCancel: () => void
+  onSaved: (role: RoleOut) => void
 }) {
   const queryClient = useQueryClient()
-  const form = useForm<RoleValues>({ resolver: zodResolver(roleSchema), defaultValues: startValues(editing) })
+  const form = useForm<RoleValues>({ resolver: zodResolver(roleSchema), defaultValues: startValues(mode) })
   const rights = useController({ control: form.control, name: 'permissions' })
   const create = useMutation(createRoleMutation())
   const update = useMutation(updateRoleMutation())
-  const isEdit = editing.mode === 'edit'
+  const isEdit = mode.kind === 'edit'
+  const pending = create.isPending || update.isPending
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      if (editing.mode === 'edit' && editing.role.id) {
-        await update.mutateAsync({ path: { role_id: editing.role.id }, body: values })
-      } else {
-        await create.mutateAsync({ body: values })
-      }
+      const saved =
+        mode.kind === 'edit' && mode.role.id
+          ? await update.mutateAsync({ path: { role_id: mode.role.id }, body: values })
+          : await create.mutateAsync({ body: values })
       await invalidate(queryClient, 'listRoles', 'listRoleOptions', 'listUsers')
       toast.success(isEdit ? 'Role saved.' : `${values.name} created.`)
-      onOpenChange(false)
+      onSaved(saved)
     } catch (error) {
       showFormError(form, error, 'name')
     }
   })
 
   return (
-    <FormDialog
-      open
-      wide
-      onOpenChange={onOpenChange}
-      title={isEdit ? `Edit ${editing.role.name}` : 'New role'}
-      description="For staff accounts. Nobody can give rights they do not have themselves."
-      submitLabel={isEdit ? 'Save' : 'Create role'}
-      pending={create.isPending || update.isPending}
-      onSubmit={() => void submit()}
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}
+      aria-labelledby="role-form-title"
+      className="overflow-hidden rounded-xl border bg-card"
     >
-      <FormField control={form.control} name="name" label="Name" autoComplete="off" />
-      <FormField control={form.control} name="description" label="Description (optional)" autoComplete="off" />
-      <SelectField
-        control={form.control}
-        name="ticket_scope"
-        label="Which tickets they see"
-        items={SCOPES}
-        description="Customers and projects follow the same rule."
-      />
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Rights</p>
-        <RightsGrid modules={modules} value={rights.field.value} onChange={rights.field.onChange} />
+      <header className="border-b p-4 sm:p-6">
+        <h2 id="role-form-title" className="text-lg font-semibold tracking-tight">
+          {isEdit ? `Edit ${mode.role.name}` : mode.from ? `Copy of ${mode.from.name}` : 'New role'}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          For staff accounts. Nobody can give rights they do not have themselves.
+        </p>
+      </header>
+      <div className="grid gap-4 border-b p-4 sm:grid-cols-2 sm:p-6">
+        <FormField control={form.control} name="name" label="Role name" autoComplete="off" />
+        <SelectField
+          control={form.control}
+          name="ticket_scope"
+          label="Tickets they see"
+          items={SCOPES}
+          description="Customers and projects follow the same rule."
+        />
+        <div className="sm:col-span-2">
+          <FormField control={form.control} name="description" label="Description (optional)" autoComplete="off" />
+        </div>
+      </div>
+      <div className="space-y-3 p-4 sm:p-6">
+        <h3 className="text-sm font-medium">Permissions</h3>
+        <PermissionMatrix modules={modules} value={rights.field.value} onChange={rights.field.onChange} />
         {rights.fieldState.error && <FieldError errors={[rights.fieldState.error]} />}
       </div>
-    </FormDialog>
-  )
-}
-
-function ViewRoleDialog({
-  role,
-  modules,
-  onOpenChange,
-}: {
-  role: RoleOut
-  modules: ModuleOut[]
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{role.name}</DialogTitle>
-          <DialogDescription>
-            {role.description} Tickets: {scopeText(role).toLowerCase()}.
-          </DialogDescription>
-        </DialogHeader>
-        <RightsGrid modules={modules} value={role.permissions} readOnly />
-      </DialogContent>
-    </Dialog>
+      <footer className="flex flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row sm:justify-end sm:px-6">
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Saving...' : isEdit ? 'Save changes' : 'Create role'}
+        </Button>
+      </footer>
+    </form>
   )
 }

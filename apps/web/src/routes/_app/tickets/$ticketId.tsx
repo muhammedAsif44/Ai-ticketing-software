@@ -9,6 +9,7 @@ import { Conversation } from '@/components/conversation'
 import { CustomerActions, RatingStars } from '@/components/customer-actions'
 import { ErrorState } from '@/components/page'
 import { AssignDialog, EditTicketDialog, MergeDialog } from '@/components/ticket-dialogs'
+import { NextStep, TicketProgress } from '@/components/ticket-progress'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
@@ -82,7 +83,7 @@ function TicketView({ ticket }: { ticket: TicketDetail }) {
             <h2 id="description-heading" className="text-sm font-medium text-muted-foreground">
               Description
             </h2>
-            <p className="mt-2 text-sm leading-relaxed break-words whitespace-pre-wrap">{ticket.description}</p>
+            <p className="mt-2 max-w-[75ch] text-sm leading-relaxed break-words whitespace-pre-wrap">{ticket.description}</p>
           </section>
           <Conversation ticket={ticket} user={user} />
           {isStaff(user) && <HistorySection ticketId={ticket.id} />}
@@ -148,6 +149,12 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
           . Its messages are there now.
         </p>
       )}
+      {!ticket.merged_into && (
+        <div className="rounded-xl border bg-card px-3 py-4 sm:px-5">
+          <TicketProgress status={ticket.status} customer={!isStaff(user)} />
+        </div>
+      )}
+      {editable && <NextStep status={ticket.status} />}
       {ticket.allowed_statuses.length > 0 && <StatusActions ticket={ticket} />}
       {!isStaff(user) && <CustomerActions ticket={ticket} />}
       {editable && <EditTicketDialog ticket={ticket} open={editing} onOpenChange={setEditing} />}
@@ -321,7 +328,7 @@ function Item({ label, action, children }: { label: string; action?: ReactNode; 
   return (
     <div className="grid gap-1">
       <div className="flex min-h-7 items-center justify-between gap-2">
-        <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
+        <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
         {action}
       </div>
       <dd className="min-w-0 break-words">{children}</dd>

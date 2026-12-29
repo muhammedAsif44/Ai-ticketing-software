@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ListStatus } from '@/lib/list-search'
+import { cn } from '@/lib/utils'
 
 /** Row above a list: search box plus any filters. Wraps on phones. */
 export function ListToolbar({ children }: { children: ReactNode }) {
@@ -82,15 +83,17 @@ export function FilterSelect({
   items,
   value,
   onChange,
+  className,
 }: {
   label: string
   items: Record<string, string>
   value: string
   onChange: (value: string) => void
+  className?: string
 }) {
   return (
     <Select items={items} value={value} onValueChange={(v) => v !== null && onChange(String(v))}>
-      <SelectTrigger aria-label={label} className="w-full sm:w-40">
+      <SelectTrigger aria-label={label} className={cn('w-full sm:w-40', className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

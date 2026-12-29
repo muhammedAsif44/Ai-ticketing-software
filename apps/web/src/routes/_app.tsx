@@ -58,8 +58,9 @@ function AppLayout() {
       </a>
       <AppSidebar user={user} />
       <SidebarInset className="bg-canvas">
-        <TopBar user={user} />
-        <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+        <TopBar />
+        {/* Full width: pages use the whole screen next to the menu. */}
+        <main id="main" className="flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </SidebarInset>
