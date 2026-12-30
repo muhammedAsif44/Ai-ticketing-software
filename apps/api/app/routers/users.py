@@ -28,7 +28,7 @@ def list_users(
     db: DbSession,
     role: UserRole | None = None,
 ) -> Page[UserListItem]:
-    return users_service.list_users(db, params, role)
+    return users_service.list_users(db, user, params, role)
 
 
 @router.get("/role-options")

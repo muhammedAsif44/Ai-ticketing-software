@@ -3,7 +3,7 @@
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Contact, Customer, StaffRole, User
@@ -13,7 +13,7 @@ from app.schemas.common import ListParams, Page
 from app.schemas.user import UserListItem, UserUpdate
 from app.services import auth as auth_service
 from app.services import permissions
-from app.services.access import customer_id_of
+from app.services.access import customer_id_of, visible_customers
 from app.services.auth import end_all_sessions
 from app.services.errors import NotFoundError, RuleError
 from app.services.paging import matches, paginate, with_status
@@ -53,10 +53,33 @@ def users_out(db: Session, users: Sequence[User]) -> list[UserListItem]:
     ]
 
 
+def _visible_contact_ids(viewer: User) -> Select[tuple[uuid.UUID]]:
+    """User ids of the contacts at companies this person may see."""
+    companies = visible_customers(viewer).with_only_columns(Customer.id)
+    return select(Contact.user_id).where(Contact.customer_id.in_(companies))
+
+
+def _ensure_visible(db: Session, actor: User, person: User) -> None:
+    """A contact of a company the actor may not see is "not found"."""
+    if person.role != UserRole.CUSTOMER or permissions.sees_every_project(actor):
+        return
+    query = _visible_contact_ids(actor).where(Contact.user_id == person.id)
+    if db.scalar(query) is None:
+        raise NotFoundError("User not found.")
+
+
 def list_users(
-    db: Session, params: ListParams, role: UserRole | None = None
+    db: Session, viewer: User, params: ListParams, role: UserRole | None = None
 ) -> Page[UserListItem]:
     query = with_status(select(User), User.is_active, params.status)
+    if not permissions.sees_every_project(viewer):
+        # Staff are listed for everyone; contacts only for visible companies.
+        query = query.where(
+            or_(
+                User.role != UserRole.CUSTOMER,
+                User.id.in_(_visible_contact_ids(viewer)),
+            )
+        )
     if role is not None:
         query = query.where(User.role == role)
     if params.search:
@@ -125,6 +148,10 @@ def invite(db: Session, actor: User, data: InviteRequest) -> tuple[User, str]:
     """A new account without a password, and the token for its invite link."""
     staff_role = _staff_role(db, data.staff_role_id)
     _ensure_can_give(actor, data.role, staff_role)
+    if data.customer_id is not None:
+        query = visible_customers(actor).where(Customer.id == data.customer_id)
+        if db.scalar(query) is None:
+            raise auth_service.CustomerNotFoundError("Customer not found.")
     user, token = auth_service.invite_user(db, data)
     user.staff_role = staff_role
     db.flush()
@@ -135,6 +162,7 @@ def update_user(db: Session, actor: User, user_id: uuid.UUID, data: UserUpdate) 
     user = db.get(User, user_id)
     if user is None:
         raise NotFoundError("User not found.")
+    _ensure_visible(db, actor, user)
     is_self = user.id == actor.id
     if data.role == UserRole.ADMIN and actor.role != UserRole.ADMIN:
         raise RuleError("Only an admin can make someone an admin.")

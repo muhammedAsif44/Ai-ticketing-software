@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     mail_poll_seconds: int = 60
     # More emails than this from one sender in an hour are ignored (mail loops).
     inbound_per_sender_hour: int = 20
+    # The name your mail provider writes at the start of its
+    # Authentication-Results header, e.g. mx.google.com. When set, an email is
+    # accepted only if that server reports dmarc=pass. Required in production
+    # when mail is read.
+    mail_auth_server: str | None = None
 
     # --- Files (S3 or any S3-compatible store; SeaweedFS locally) ---
     s3_endpoint_url: str | None = "http://127.0.0.1:8333"
@@ -88,6 +93,12 @@ class Settings(BaseSettings):
     def production_is_safe(self) -> Self:
         if self.environment == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production (HTTPS only).")
+        if (
+            self.environment == "production"
+            and self.imap_host
+            and not self.mail_auth_server
+        ):
+            raise ValueError("MAIL_AUTH_SERVER is required in production to read mail.")
         if self.cookie_samesite == "none" and not self.cookie_secure:
             raise ValueError("COOKIE_SAMESITE=none needs COOKIE_SECURE=true.")
         return self
