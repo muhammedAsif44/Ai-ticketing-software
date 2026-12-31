@@ -265,19 +265,21 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
           <PriorityBadge priority={ticket.priority} />
         </Item>
         <Item label="Type">{TYPE_LABEL[ticket.type]}</Item>
-        <Item label="Tags">
-          {ticket.tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
-              {ticket.tags.map((tag) => (
-                <li key={tag} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted-foreground">No tags</span>
-          )}
-        </Item>
+        {isStaff(user) && (
+          <Item label="Tags">
+            {ticket.tags.length > 0 ? (
+              <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+                {ticket.tags.map((tag) => (
+                  <li key={tag} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span className="text-muted-foreground">No tags</span>
+            )}
+          </Item>
+        )}
         <Item label="Due">
           {ticket.due_at ? (
             <span className="flex flex-wrap items-center gap-2">

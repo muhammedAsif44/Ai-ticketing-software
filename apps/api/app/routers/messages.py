@@ -9,6 +9,7 @@ from app.core.rate_limit import get_redis
 from app.models import User
 from app.models.enums import MessageVisibility
 from app.routers.deps import CurrentUserDep, DbSession, StaffDep, TicketDep, require
+from app.routers.limits import limit_replies
 from app.schemas.message import AttachmentLink, MessageOut, PresenceIn, PresenceOut
 from app.schemas.ticket import StaffOption
 from app.services import messages as messages_service
@@ -30,7 +31,8 @@ def list_messages(ticket: TicketDep, user: CanRead, db: DbSession) -> list[Messa
 @router.post(
     "/api/tickets/{ticket_id}/messages",
     status_code=status.HTTP_201_CREATED,
-    responses={400: {}, 403: {}, 404: {}, 413: {}},
+    responses={400: {}, 403: {}, 404: {}, 413: {}, 429: {}},
+    dependencies=[Depends(limit_replies)],
 )
 def add_message(
     ticket: TicketDep,

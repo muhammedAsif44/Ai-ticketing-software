@@ -7,6 +7,7 @@ from app.core.email import send_email
 from app.models import User
 from app.models.enums import UserRole
 from app.routers.deps import DbSession, require
+from app.routers.limits import limit_invites
 from app.schemas.auth import CurrentUser, InviteRequest
 from app.schemas.common import ListParams, Page
 from app.schemas.user import RoleOption, UserListItem, UserUpdate
@@ -48,7 +49,10 @@ def update_user(
 
 
 @router.post(
-    "/invite", status_code=status.HTTP_201_CREATED, responses={409: {}, 404: {}}
+    "/invite",
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {}, 404: {}, 429: {}},
+    dependencies=[Depends(limit_invites)],
 )
 def invite(
     data: InviteRequest, actor: CanCreate, db: DbSession, background: BackgroundTasks

@@ -1,8 +1,17 @@
 """The IMAP poller: handles unread mail and marks it read only when done."""
 
+from collections.abc import Callable
 from typing import Any
 
 from app.services import mailbox
+
+
+def _never(raw: bytes) -> None:
+    raise AssertionError("no email here is too large")
+
+
+def _poll(box: "FakeMailbox", handle: Callable[[bytes], None], folder: str) -> int:
+    return mailbox.poll(box, handle, folder, max_bytes=1000, too_large=_never)
 
 
 class FakeMailbox:
@@ -23,6 +32,9 @@ class FakeMailbox:
             return "OK", [" ".join(self.unread).encode()]
         if command == "FETCH":
             uid = args[0]
+            if args[1] == "(RFC822.SIZE)":
+                size = len(self.unread[uid])
+                return "OK", [f"{uid} (UID {uid} RFC822.SIZE {size})".encode()]
             return "OK", [
                 (f"{uid} (UID {uid} BODY[] {{9}}".encode(), self.unread[uid]),
                 b")",
@@ -37,7 +49,7 @@ class FakeMailbox:
 def test_poll_handles_unread_mail_and_marks_it_read() -> None:
     box = FakeMailbox({"7": b"first", "8": b"second"})
     seen: list[bytes] = []
-    assert mailbox.poll(box, seen.append, "Support") == 2
+    assert _poll(box, seen.append, "Support") == 2
     assert seen == [b"first", b"second"]
     assert box.selected == "Support"
     assert box.unread == {}
@@ -50,9 +62,19 @@ def test_a_failing_email_stays_unread_for_the_next_run() -> None:
         if raw == b"bad":
             raise ValueError("broken")
 
-    assert mailbox.poll(box, handle, "INBOX") == 1
+    assert _poll(box, handle, "INBOX") == 1
     assert box.unread == {"7": b"bad"}
 
 
 def test_nothing_new() -> None:
-    assert mailbox.poll(FakeMailbox({}), lambda raw: None, "INBOX") == 0
+    assert _poll(FakeMailbox({}), _never, "INBOX") == 0
+
+
+def test_a_too_large_email_is_not_downloaded_in_full() -> None:
+    box = FakeMailbox({"7": b"x" * 2000})
+    skipped: list[bytes] = []
+    handled = mailbox.poll(
+        box, _never, "INBOX", max_bytes=1000, too_large=skipped.append
+    )
+    assert handled == 1 and len(skipped) == 1
+    assert box.unread == {}

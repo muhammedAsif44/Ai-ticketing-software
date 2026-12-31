@@ -139,9 +139,11 @@ def build_message(email: OutboundEmail) -> EmailMessage:
     ticket = email.ticket
     message = EmailMessage()
     message["From"] = settings.mail_from
-    message["To"] = formataddr((email.user.full_name, email.to_address))
+    # Headers are one line. Older rows may hold names or titles with breaks.
+    name = " ".join(email.user.full_name.split())
+    message["To"] = formataddr((name, email.to_address))
     message["Reply-To"] = f"{local}+{token}@{domain}"
-    message["Subject"] = email.subject
+    message["Subject"] = " ".join(email.subject.split())
     message["Message-ID"] = f"<{email.message_id}>"
     # The same made-up parent for every email of a ticket: mail apps show
     # them as one conversation.
@@ -183,7 +185,14 @@ def deliver(
         email.last_error = "Internal email to a customer: blocked."
         db.commit()
         return False
-    message = build_message(email)
+    try:
+        message = build_message(email)
+    except ValueError as error:  # trying again would fail the same way
+        logger.error("Cannot build email %s: %s", email.id, error)
+        email.status = EmailStatus.FAILED
+        email.last_error = f"Could not build the email: {error}"[:2000]
+        db.commit()
+        return False
     try:
         send(message)
     except Exception:

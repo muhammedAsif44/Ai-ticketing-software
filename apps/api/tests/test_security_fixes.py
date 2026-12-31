@@ -205,6 +205,10 @@ def test_production_reading_mail_needs_the_provider_name() -> None:
         "cookie_secure": True,
         "cookie_samesite": "lax",
         "imap_host": "imap.example",
+        # Not the local example values from apps/api/.env.
+        "imap_password": None,
+        "s3_access_key": None,
+        "s3_secret_key": None,
     }
     with pytest.raises(ValidationError, match="MAIL_AUTH_SERVER"):
         Settings.model_validate({**values, "mail_auth_server": None})

@@ -22,7 +22,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    environment: Literal["development", "test", "production"] = "development"
+    # Unset means production: a forgotten setting must not loosen anything.
+    # Local development sets ENVIRONMENT=development in apps/api/.env.
+    environment: Literal["development", "test", "production"] = "production"
 
     database_url: str
     # Separate database for pytest, so tests never wipe development data.
@@ -49,6 +51,16 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_window_seconds: int = 15 * 60
 
+    # --- Limits ---
+    # Per signed-in person.
+    tickets_per_hour: int = 20
+    replies_per_10_minutes: int = 60
+    invites_per_hour: int = 20
+    # Per computer (IP address).
+    resets_per_ip_per_hour: int = 10
+    # Largest request body: 5 files of 10 MB, plus some room.
+    request_max_bytes: int = 55 * 1024 * 1024
+
     # --- Email ---
     smtp_host: str = "127.0.0.1"
     smtp_port: int = 1035
@@ -71,6 +83,8 @@ class Settings(BaseSettings):
     mail_poll_seconds: int = 60
     # More emails than this from one sender in an hour are ignored (mail loops).
     inbound_per_sender_hour: int = 20
+    # Bigger emails are recorded and skipped, without downloading them.
+    inbound_max_bytes: int = 25 * 1024 * 1024
     # The name your mail provider writes at the start of its
     # Authentication-Results header, e.g. mx.google.com. When set, an email is
     # accepted only if that server reports dmarc=pass. Required in production
@@ -93,6 +107,11 @@ class Settings(BaseSettings):
     def production_is_safe(self) -> Self:
         if self.environment == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production (HTTPS only).")
+        if self.environment == "production" and self.has_example_secret():
+            raise ValueError(
+                "An example password or secret from .env.example is still set. "
+                "(For local development set ENVIRONMENT=development.)"
+            )
         if (
             self.environment == "production"
             and self.imap_host
@@ -102,6 +121,15 @@ class Settings(BaseSettings):
         if self.cookie_samesite == "none" and not self.cookie_secure:
             raise ValueError("COOKIE_SAMESITE=none needs COOKIE_SECURE=true.")
         return self
+
+    def has_example_secret(self) -> bool:
+        secrets = (self.jwt_secret, self.database_url)
+        return (
+            any("change-me" in value for value in secrets)
+            or self.s3_access_key == "local-dev"
+            or self.s3_secret_key == "local-dev-secret"
+            or self.imap_password == "local-dev"
+        )
 
 
 @lru_cache

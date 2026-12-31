@@ -244,7 +244,7 @@ def _add_reply(
 
 
 def ticket_title(subject: str) -> str:
-    title = _REPLY_PREFIX.sub("", subject).strip()
+    title = " ".join(_REPLY_PREFIX.sub("", subject).split())
     return (title or "(no subject)")[:200]
 
 
@@ -298,8 +298,13 @@ def _new_email(db: Session, row: InboundEmail) -> None:
     )
 
 
-def process(db: Session, storage: Storage, raw: bytes) -> InboundEmail | None:
-    """Handle one raw email. None when the same email was handled before."""
+def process(
+    db: Session, storage: Storage, raw: bytes, *, too_large: bool = False
+) -> InboundEmail | None:
+    """Handle one raw email. None when the same email was handled before.
+
+    too_large: raw holds only the headers; the email is recorded and skipped.
+    """
     msg = BytesParser(policy=policy.default).parsebytes(raw)
     found = _ids(_header(msg, "Message-ID"))
     message_id = found[0][:255] if found else None
@@ -336,7 +341,9 @@ def process(db: Session, storage: Storage, raw: bytes) -> InboundEmail | None:
         return None
 
     automatic = _automatic(msg, address, subject)
-    if not address:
+    if too_large:
+        row.reason = "The email is too large."
+    elif not address:
         row.reason = "No sender address."
     elif _ours(address):
         row.reason = "Sent by this system (mail loop)."
