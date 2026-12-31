@@ -4,6 +4,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, EmailStr, StringConstraints, model_validator
 
 from app.models.enums import TicketScope, UserRole
+from app.schemas.customer import Name
 from app.services.permissions import Action, Module
 
 # Long enough to be safe, short enough that hashing cannot be abused.
@@ -48,9 +49,7 @@ class InviteAccept(BaseModel):
 
 class InviteRequest(BaseModel):
     email: EmailStr
-    full_name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-    ]
+    full_name: Name
     role: UserRole
     # Required for customers, not allowed for staff.
     customer_id: uuid.UUID | None = None

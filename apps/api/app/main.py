@@ -4,7 +4,9 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 
+from app.core.config import Settings, get_settings
 from app.core.errors import service_error_handler, validation_error_handler
+from app.core.security_headers import security_headers
 from app.routers import (
     auth,
     contacts,
@@ -31,21 +33,36 @@ def operation_id(route: APIRoute) -> str:
     return route.name
 
 
-app = FastAPI(title="Ticketing System API", generate_unique_id_function=operation_id)
-app.add_exception_handler(RequestValidationError, validation_error_handler)
-app.add_exception_handler(ServiceError, service_error_handler)
-app.include_router(health.router)
-app.include_router(auth.router)
-app.include_router(users.router)
-app.include_router(roles.router)
-app.include_router(customers.router)
-app.include_router(contacts.router)
-app.include_router(projects.router)
-app.include_router(tickets.router)
-app.include_router(tags.router)
-app.include_router(dashboard.router)
-app.include_router(messages.router)
-app.include_router(notifications.router)
-app.include_router(inbound_emails.router)
-app.include_router(saved_replies.router)
-app.include_router(settings.router)
+def create_app(config: Settings) -> FastAPI:
+    production = config.environment == "production"
+    api = FastAPI(
+        title="Ticketing System API",
+        generate_unique_id_function=operation_id,
+        # No public list of every endpoint in production.
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
+        max_body_size=config.request_max_bytes,
+    )
+    api.middleware("http")(security_headers(production))
+    api.add_exception_handler(RequestValidationError, validation_error_handler)
+    api.add_exception_handler(ServiceError, service_error_handler)
+    api.include_router(health.router)
+    api.include_router(auth.router)
+    api.include_router(users.router)
+    api.include_router(roles.router)
+    api.include_router(customers.router)
+    api.include_router(contacts.router)
+    api.include_router(projects.router)
+    api.include_router(tickets.router)
+    api.include_router(tags.router)
+    api.include_router(dashboard.router)
+    api.include_router(messages.router)
+    api.include_router(notifications.router)
+    api.include_router(inbound_emails.router)
+    api.include_router(saved_replies.router)
+    api.include_router(settings.router)
+    return api
+
+
+app = create_app(get_settings())

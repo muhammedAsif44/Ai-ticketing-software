@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query
 from app.models import User
 from app.models.enums import TicketPriority, TicketStatus, TicketType, UserRole
 from app.routers.deps import DbSession, StaffDep, TicketDep, require, require_role
+from app.routers.limits import limit_tickets
 from app.schemas.common import Page
 from app.schemas.ticket import (
     AssignRequest,
@@ -74,7 +75,12 @@ def list_tickets(
     return list_page(db, user, filters, page, page_size)
 
 
-@router.post("", status_code=201, responses={400: {}, 404: {}})
+@router.post(
+    "",
+    status_code=201,
+    responses={400: {}, 404: {}, 429: {}},
+    dependencies=[Depends(limit_tickets)],
+)
 def create_ticket(data: TicketCreate, user: CanCreate, db: DbSession) -> TicketDetail:
     ticket = tickets_service.create_ticket(db, user, data)
     db.commit()

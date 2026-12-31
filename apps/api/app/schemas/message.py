@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 
 from app.models.enums import MessageVisibility
+from app.schemas.customer import Name
 from app.schemas.ticket import PersonRef
 
 Body = Annotated[
@@ -39,9 +40,7 @@ class AttachmentLink(BaseModel):
 
 
 class SavedReplyIn(BaseModel):
-    title: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-    ]
+    title: Name
     body: Body
     # False: only you see it. True: all staff see it.
     is_shared: bool = False

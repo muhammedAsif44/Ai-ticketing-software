@@ -25,7 +25,11 @@ The review below describes commit `056d9e6`. Since then, on this branch:
 - **H3 fixed in code.** Set `MAIL_AUTH_SERVER` to the mail provider's name in
   production, and confirm the provider removes `Authentication-Results` headers
   that senders add under its name.
-- **H4 and the medium and smaller items are open.**
+- **M1 to M7 fixed** on branch `step-10-medium-fixes`, with tests in
+  `apps/api/tests/test_security_hardening.py`. Still to do in part 4: security
+  headers for the web pages (Caddy), passing the real client address to the API
+  (the per-computer limits need it), and `ENVIRONMENT=production` in the images.
+- **H4 and the smaller items are open.**
 
 ## Fix before release
 

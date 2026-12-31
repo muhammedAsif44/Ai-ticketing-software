@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from app.core.email import send_email
 from app.models import User
 from app.routers.deps import DbSession, require
+from app.routers.limits import limit_invites
 from app.schemas.common import ListParams, Page
 from app.schemas.customer import (
     ContactCreate,
@@ -68,7 +69,8 @@ def list_contacts(
 @router.post(
     "/{customer_id}/contacts",
     status_code=status.HTTP_201_CREATED,
-    responses={400: {}, 404: {}, 409: {}},
+    responses={400: {}, 404: {}, 409: {}, 429: {}},
+    dependencies=[Depends(limit_invites)],
 )
 def create_contact(
     customer_id: uuid.UUID,

@@ -4,10 +4,13 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 
 from app.models.enums import TicketScope
+from app.schemas.text import OneLine
 from app.services.permissions import Action, Module
 
 RoleName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=60),
+    OneLine,
 ]
 RoleDescription = Annotated[
     str, StringConstraints(strip_whitespace=True, max_length=300)

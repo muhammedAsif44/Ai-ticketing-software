@@ -45,6 +45,23 @@ class RateLimiter:
             logger.exception("Rate limiter unavailable; allowing request")
             return 0
 
+    def take(self, key: str, limit: int, window_seconds: int) -> int:
+        """Count one use. 0 if within the limit, otherwise seconds to wait.
+
+        Counting and checking are one step, so requests sent at the same
+        moment cannot all slip through.
+        """
+        try:
+            pipe = self.client.pipeline()  # pyright: ignore[reportUnknownMemberType]
+            pipe.incr(self._key(key))
+            pipe.expire(self._key(key), window_seconds, nx=True)
+            pipe.ttl(self._key(key))
+            count, _, ttl = cast(list[int], pipe.execute())
+        except redis.RedisError:
+            logger.exception("Rate limiter unavailable; allowing request")
+            return 0
+        return 0 if count <= limit else max(ttl, 1)
+
     def hit(self, key: str, window_seconds: int) -> None:
         try:
             pipe = self.client.pipeline()  # pyright: ignore[reportUnknownMemberType]

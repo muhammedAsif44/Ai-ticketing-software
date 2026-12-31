@@ -95,7 +95,7 @@ def filtered(user: User, f: TicketFilters) -> Select[tuple[Ticket]]:
         query = query.where(Ticket.project_id == f.project_id)
     if f.owner_id:
         query = query.where(Ticket.owner_id == f.owner_id)
-    if f.tag.strip():
+    if f.tag.strip() and user.role != UserRole.CUSTOMER:
         tag = f.tag.strip().lower()
         query = query.where(Ticket.tags.any(func.lower(Tag.name) == tag))
     if f.search.strip():

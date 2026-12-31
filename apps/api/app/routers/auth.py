@@ -163,7 +163,12 @@ def password_reset_request(
 ) -> dict[str, str]:
     # Always the same answer, so nobody can test which emails have accounts.
     answer = {"detail": "If the email is registered, a reset link is on its way."}
-    key = f"{data.email.lower()}|{_client_ip(request)}"
+    ip = _client_ip(request)
+    # One computer cannot send reset emails to many different people.
+    per_ip = get_settings().resets_per_ip_per_hour
+    if limiter.take(f"ip|{ip}", per_ip, 60 * 60):
+        return answer
+    key = f"{data.email.lower()}|{ip}"
     if limiter.seconds_blocked(key, RESET_LIMIT):
         return answer
     limiter.hit(key, 60 * 60)

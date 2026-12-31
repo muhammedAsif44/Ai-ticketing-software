@@ -4,13 +4,17 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, EmailStr, StringConstraints
 
+from app.schemas.text import OneLine
+
 
 def _empty_to_none(value: str | None) -> str | None:
     return value or None
 
 
 Name = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
+    OneLine,
 ]
 # Optional text: "" and spaces are stored as empty (NULL).
 Phone = Annotated[

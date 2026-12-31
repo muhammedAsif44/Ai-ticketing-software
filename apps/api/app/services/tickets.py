@@ -96,7 +96,10 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
         helpers=[
             _person(u) for u in sorted(ticket.assignees, key=lambda u: u.full_name)
         ],
-        tags=sorted(tag.name for tag in ticket.tags),
+        # Tags are the staff's own labels.
+        tags=[]
+        if user.role == UserRole.CUSTOMER
+        else sorted(tag.name for tag in ticket.tags),
         created_by=_person(ticket.created_by),
         created_at=ticket.created_at,
         updated_at=ticket.updated_at,

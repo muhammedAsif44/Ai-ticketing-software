@@ -4,6 +4,7 @@ import logging
 import smtplib
 import uuid
 from datetime import timedelta
+from functools import partial
 
 from celery import Task
 
@@ -51,9 +52,9 @@ def resend_waiting_emails() -> int:
     return len(ids)
 
 
-def _handle(raw: bytes) -> None:
+def _handle(raw: bytes, *, too_large: bool = False) -> None:
     with SessionLocal() as db:
-        email_in.process(db, get_storage(), raw)
+        email_in.process(db, get_storage(), raw, too_large=too_large)
         db.commit()
 
 
@@ -65,6 +66,12 @@ def read_mailbox() -> int:
         return 0
     imap = mailbox.connect()
     try:
-        return mailbox.poll(imap, _handle, settings.imap_folder)
+        return mailbox.poll(
+            imap,
+            _handle,
+            settings.imap_folder,
+            max_bytes=settings.inbound_max_bytes,
+            too_large=partial(_handle, too_large=True),
+        )
     finally:
         imap.logout()
