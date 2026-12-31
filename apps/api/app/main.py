@@ -6,6 +6,8 @@ from fastapi.routing import APIRoute
 
 from app.core.config import Settings, get_settings
 from app.core.errors import service_error_handler, validation_error_handler
+from app.core.logs import configure_logging, log_requests
+from app.core.monitoring import init_sentry
 from app.core.security_headers import security_headers
 from app.routers import (
     auth,
@@ -45,6 +47,7 @@ def create_app(config: Settings) -> FastAPI:
         max_body_size=config.request_max_bytes,
     )
     api.middleware("http")(security_headers(production))
+    api.middleware("http")(log_requests)  # added last: runs first
     api.add_exception_handler(RequestValidationError, validation_error_handler)
     api.add_exception_handler(ServiceError, service_error_handler)
     api.include_router(health.router)
@@ -65,4 +68,6 @@ def create_app(config: Settings) -> FastAPI:
     return api
 
 
+configure_logging(get_settings())
+init_sentry(get_settings())  # before the app, so Sentry can hook into it
 app = create_app(get_settings())

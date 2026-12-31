@@ -6,9 +6,13 @@ the worker needs the solo pool:
     uv run celery -A app.worker.celery_app beat --loglevel=INFO
 """
 
-from celery import Celery
+from typing import Any
+
+from celery import Celery, signals
 
 from app.core.config import get_settings
+from app.core.logs import configure_logging
+from app.core.monitoring import init_sentry
 
 settings = get_settings()
 
@@ -39,3 +43,18 @@ celery_app.conf.update(
         },
     },
 )
+
+
+# Celery calls these when a worker or beat starts. Connecting setup_logging
+# also stops Celery from installing its own log format.
+def _setup_logging(**_: Any) -> None:
+    configure_logging(settings)
+
+
+def _start_monitoring(**_: Any) -> None:
+    init_sentry(settings)
+
+
+signals.setup_logging.connect(_setup_logging, weak=False)
+signals.celeryd_init.connect(_start_monitoring, weak=False)
+signals.beat_init.connect(_start_monitoring, weak=False)

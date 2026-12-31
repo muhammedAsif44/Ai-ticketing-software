@@ -5,6 +5,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { ApiError } from './lib/api/client'
+import { initMonitoring } from './lib/monitoring'
 import { routeTree } from './routeTree.gen'
 
 const queryClient = new QueryClient({
@@ -46,7 +47,9 @@ declare module '@tanstack/react-router' {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
+const rootOptions = await initMonitoring()
+
+createRoot(document.getElementById('root')!, rootOptions).render(
   <StrictMode>
     {/* next-themes also draws a <script> meant for server rendering. In this browser-only
         app React never runs it and logs an error; marking it as data silences that.

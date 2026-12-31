@@ -31,4 +31,5 @@ def send_email(to: str, subject: str, body: str) -> None:
         send_message(message)
     except (OSError, smtplib.SMTPException):
         # Runs after the response was sent (background task): log, do not crash.
-        logger.exception("Could not send email %r to %s", subject, to)
+        # No address: logs must not collect personal data.
+        logger.exception("Could not send email %r", subject)

@@ -130,6 +130,7 @@ def current_auth(request: Request, db: DbSession) -> AuthContext:
     if not session_is_active(db, claims.session_id):
         raise NOT_SIGNED_IN
     check_csrf(request, claims)
+    request.state.user_id = str(user.id)  # for the request log
     return AuthContext(user=user, claims=claims)
 
 

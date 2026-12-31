@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     test_database_url: str | None = None
     redis_url: str = "redis://127.0.0.1:6389/0"
 
+    # --- Logs and error alerts ---
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    # Empty: json in production, text elsewhere.
+    log_format: Literal["json", "text"] | None = None
+    # From your Sentry project. Empty: no alerts are sent.
+    sentry_dsn: str | None = None
+    # The version running, e.g. a git commit. Shown on Sentry alerts.
+    release: str | None = None
+
     # --- Auth ---
     # Signs every token. Long and random; different in every environment.
     jwt_secret: str = Field(min_length=32)
@@ -93,6 +102,9 @@ class Settings(BaseSettings):
 
     # --- Files (S3 or any S3-compatible store; SeaweedFS locally) ---
     s3_endpoint_url: str | None = "http://127.0.0.1:8333"
+    # The address browsers use for download links, when it differs from the
+    # one above (production: the app's own https address). Empty: the same.
+    s3_public_url: str | None = None
     s3_region: str = "us-east-1"
     s3_bucket: str = "attachments"
     # Empty: boto3 finds credentials itself (environment, instance role).
