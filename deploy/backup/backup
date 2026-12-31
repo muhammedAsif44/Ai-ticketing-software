@@ -1,0 +1,34 @@
+#!/bin/sh
+# One backup, now: the database, then the attached files.
+#   /backups/db/ticketing-<UTC time>.dump   one per run, old ones removed
+#   /backups/files/                         a copy of every attached file
+set -eu
+umask 077 # backups hold customer data
+mkdir -p /backups/db /backups/files
+
+name="ticketing-$(date -u +%Y%m%dT%H%M%SZ).dump"
+# Written under another name first, so a half-made file is never mistaken for
+# a backup.
+# A failed run leaves nothing half-made behind.
+trap 'rm -f "/backups/db/$name.partial"' EXIT
+pg_dump --format=custom --file="/backups/db/$name.partial"
+pg_restore --list "/backups/db/$name.partial" >/dev/null # it can be read back
+mv "/backups/db/$name.partial" "/backups/db/$name"
+
+# The database first, then files: a file is stored before its database row, so
+# every file the dump mentions is already there. "copy" never deletes.
+rclone copy "store:$S3_BUCKET" /backups/files --quiet
+
+# A second copy somewhere else, if set up. A server can be lost with its disk.
+if [ -n "${BACKUP_OFFSITE_BUCKET:-}" ]; then
+  rclone copy /backups/db "offsite:$BACKUP_OFFSITE_BUCKET/db" --exclude '*.partial' --quiet
+  rclone copy /backups/files "offsite:$BACKUP_OFFSITE_BUCKET/files" --quiet
+  rclone delete "offsite:$BACKUP_OFFSITE_BUCKET/db" --min-age "${BACKUP_KEEP_DAYS}d" --quiet
+else
+  echo "WARNING: no off-server copy is set up (BACKUP_OFFSITE_BUCKET)."
+fi
+
+# Only after a good backup, so the newest one is never removed.
+find /backups/db -name 'ticketing-*' -mtime "+$BACKUP_KEEP_DAYS" -delete
+date -u +%Y-%m-%d >/backups/last-success
+echo "Backup finished: $name"

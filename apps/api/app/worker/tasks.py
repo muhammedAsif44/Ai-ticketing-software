@@ -37,7 +37,8 @@ def send_ticket_email(self: Task[[str], None], email_id: str) -> None:
             final = retries >= email_out.MAX_ATTEMPTS - 1
             email_out.record_failure(db, key, repr(error), final=final)
             if final:
-                logger.error("Gave up on email %s: %r", email_id, error)
+                # The error text can hold the address; it is kept in the database.
+                logger.error("Gave up on email %s: %s", email_id, type(error).__name__)
                 return
             raise self.retry(exc=error, countdown=min(600, 30 * 2**retries)) from error
 

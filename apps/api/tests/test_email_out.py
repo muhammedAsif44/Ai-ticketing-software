@@ -53,7 +53,9 @@ def test_reply_token_is_signed(db: Session, world: World) -> None:
     assert len(token) == 42
     assert email_out.read_reply_token(token) == email.id
     assert email_out.read_reply_token(token.upper()) == email.id
-    forged = token[:-1] + ("a" if token[-1] != "a" else "b")
+    # Change the first letter: the last one has spare bits that decode to
+    # the same bytes, so changing it was not always a forgery.
+    forged = ("a" if token[0] != "a" else "b") + token[1:]
     assert email_out.read_reply_token(forged) is None
     assert email_out.read_reply_token("not-a-token") is None
 

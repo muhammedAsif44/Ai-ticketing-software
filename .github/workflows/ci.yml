@@ -1,0 +1,80 @@
+# Checks every pull request and every push to main. Nothing is deployed.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push cancels the older run of the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Ruff, Pyright, pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          # A throwaway database that exists only during this run.
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: ticketing
+        ports:
+          - 5442:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ticketing"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8.12.2-alpine
+        ports:
+          - 6389:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+psycopg://ci:ci-only@127.0.0.1:5442/ticketing
+      TEST_DATABASE_URL: postgresql+psycopg://ci:ci-only@127.0.0.1:5442/ticketing_test
+      REDIS_URL: redis://127.0.0.1:6389/0
+      JWT_SECRET: ci-only-value-that-signs-nothing-real-0123456789
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      # The migrations build the database, and the models match them.
+      - run: uv run alembic upgrade head
+      - run: uv run alembic check
+      - run: uv run pytest
+
+  web:
+    name: Web (lint, type check, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the pnpm version from package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web build

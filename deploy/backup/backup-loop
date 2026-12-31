@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs a backup once a day at BACKUP_HOUR_UTC, and at once if there has never
+# been one. After a failure it tries again in an hour.
+while true; do
+  last=$(cat /backups/last-success 2>/dev/null || echo never)
+  today=$(date -u +%Y-%m-%d)
+  wait=300
+  if [ "$last" = never ] ||
+    { [ "$last" != "$today" ] && [ "$(date -u +%H)" -ge "$BACKUP_HOUR_UTC" ]; }; then
+    if ! backup; then
+      echo "ERROR: backup failed. Trying again in an hour."
+      wait=3600
+    fi
+  fi
+  sleep "$wait"
+done

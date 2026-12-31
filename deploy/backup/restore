@@ -1,0 +1,41 @@
+#!/bin/sh
+# Replace the database with a backup and put the attached files back.
+#   restore                      lists the backups
+#   restore <file name> --yes    restores that one
+# Stop api, worker and beat first (docs/restore.md).
+set -eu
+umask 077
+
+if [ $# -eq 0 ]; then
+  ls -1 /backups/db
+  exit 0
+fi
+file="/backups/db/$(basename "$1")"
+[ -f "$file" ] || { echo "No such backup: $1"; exit 1; }
+[ "${2:-}" = "--yes" ] || {
+  echo "This REPLACES the current database with $1. Add --yes to do it."
+  exit 1
+}
+pg_restore --list "$file" >/dev/null || { echo "This backup cannot be read."; exit 1; }
+
+others=$(psql -d postgres -tAc \
+  "SELECT count(*) FROM pg_stat_activity WHERE datname = '$PGDATABASE'")
+[ "$others" = 0 ] || {
+  echo "The database is in use. Stop api, worker and beat first."
+  exit 1
+}
+
+# Restore into a new database, and swap only if all of it worked. The old one
+# is kept under another name until you delete it.
+new="${PGDATABASE}_restoring"
+old="${PGDATABASE}_before_$(date -u +%Y%m%d%H%M%S)"
+dropdb --if-exists "$new"
+createdb "$new"
+pg_restore --dbname="$new" --exit-on-error --single-transaction "$file"
+exists=$(psql -d postgres -tAc "SELECT count(*) FROM pg_database WHERE datname = '$PGDATABASE'")
+[ "$exists" = 0 ] || psql -d postgres -v ON_ERROR_STOP=1 -qc "ALTER DATABASE \"$PGDATABASE\" RENAME TO \"$old\""
+psql -d postgres -v ON_ERROR_STOP=1 -qc "ALTER DATABASE \"$new\" RENAME TO \"$PGDATABASE\""
+
+rclone copy /backups/files "store:$S3_BUCKET" --quiet
+echo "Restored $1 and the attached files."
+[ "$exists" = 0 ] || echo "The previous database is kept as $old."
