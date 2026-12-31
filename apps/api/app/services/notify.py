@@ -16,7 +16,7 @@ from app.models.conversation import Message, Notification
 from app.models.enums import MessageVisibility, UserRole
 from app.models.ticket import Ticket
 from app.models.user import User
-from app.services import email_out
+from app.services import email_out, permissions
 
 PUBLIC = MessageVisibility.PUBLIC
 INTERNAL = MessageVisibility.INTERNAL
@@ -69,7 +69,7 @@ def _tell(
     visibility: MessageVisibility = PUBLIC,
 ) -> None:
     """One in-app notification, plus an email when `email` (subject, body) is given."""
-    if visibility == INTERNAL and not _is_staff(user):
+    if visibility == INTERNAL and not permissions.reads_notes(user):
         return
     db.add(
         Notification(

@@ -3,7 +3,7 @@
 The checks run in this order; the first that matches decides:
 1. Seen before (same Message-ID): skipped, so nothing is added twice.
 2. Automatic mail (auto-replies, bounces, lists) or mail we sent: ignored.
-3. Failed sender checks (DMARC) or too many emails from one sender: refused.
+3. Failed or missing sender checks (DMARC) or too many emails from one sender: refused.
 4. A reply to one of our emails, found by its signed token or Message-ID:
    the sender must be the person we wrote to. Then it joins that ticket.
 5. A new email from a known customer contact: a new ticket when the company
@@ -58,6 +58,8 @@ _REPLY_PREFIX = re.compile(r"^\s*((re|fwd?|aw|wg|sv)\s*:\s*)+", re.IGNORECASE)
 _AUTO_SUBJECT = re.compile(
     r"^(auto(matic)?[ -]?reply|out of (the )?office|autoreply)\b", re.IGNORECASE
 )
+# Quoted text and comments in a header: they may hold words the sender chose.
+_HEADER_NOISE = re.compile(r""""(?:\\.|[^"\\])*"|\([^()]*\)""")
 _NO_REPLY = {"mailer-daemon", "postmaster", "noreply", "no-reply", "donotreply"}
 
 
@@ -116,6 +118,28 @@ def _automatic(msg: EmailMessage, address: str, subject: str) -> str | None:
     if _AUTO_SUBJECT.match(subject):
         return "Automatic reply."
     return None
+
+
+def _verified(msg: EmailMessage) -> bool:
+    """True when our mail provider says the From address is genuine.
+
+    Without MAIL_AUTH_SERVER (local test mail) nothing is checked. Only the
+    first header carrying the provider's name counts: the provider adds its
+    header above anything the sender wrote.
+    """
+    server = (get_settings().mail_auth_server or "").lower()
+    if not server:
+        return True
+    if len(msg.get_all("From", [])) != 1:
+        return False
+    for value in msg.get_all("Authentication-Results", []):
+        name, *results = _HEADER_NOISE.sub(" ", str(value)).lower().split(";")
+        if name.split()[:1] != [server]:
+            continue
+        dmarc = [words[0] for r in results if (words := r.split())]
+        found = [word for word in dmarc if word.startswith("dmarc=")]
+        return bool(found) and all(word == "dmarc=pass" for word in found)
+    return False
 
 
 def _ours(address: str) -> bool:
@@ -318,7 +342,9 @@ def process(db: Session, storage: Storage, raw: bytes) -> InboundEmail | None:
         row.reason = "Sent by this system (mail loop)."
     elif automatic:
         row.reason = automatic
-    elif "dmarc=fail" in _header(msg, "Authentication-Results").lower():
+    elif "dmarc=fail" in _header(msg, "Authentication-Results").lower() or not (
+        _verified(msg)
+    ):
         row.status, row.reason = S.REJECTED, "The sender could not be verified."
     elif (recent or 0) >= settings.inbound_per_sender_hour:
         row.reason = "Too many emails from this sender in the last hour."

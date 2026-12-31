@@ -224,6 +224,11 @@ def allows(user: User, module: Module, action: Action) -> bool:
     return action in effective(user).get(module, frozenset())
 
 
+def reads_notes(user: User) -> bool:
+    """Staff with the right to see internal notes. Never a customer."""
+    return user.role != UserRole.CUSTOMER and allows(user, "internal_notes", "read")
+
+
 def sees_every_project(user: User) -> bool:
     return scope_of(user.role, user.staff_role) == TicketScope.ALL
 

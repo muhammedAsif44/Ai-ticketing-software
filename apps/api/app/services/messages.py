@@ -29,12 +29,6 @@ PUBLIC = MessageVisibility.PUBLIC
 MAX_MENTIONS = 20
 
 
-def reads_notes(user: User) -> bool:
-    return user.role != UserRole.CUSTOMER and permissions.allows(
-        user, "internal_notes", "read"
-    )
-
-
 def may_post(user: User, visibility: MessageVisibility) -> bool:
     """Replies need the right to raise tickets; notes are staff only."""
     if visibility == MessageVisibility.INTERNAL:
@@ -88,7 +82,7 @@ def list_messages(db: Session, viewer: User, ticket: Ticket) -> list[MessageOut]
         .where(Message.ticket_id == ticket.id)
         .order_by(Message.created_at, Message.id)
     )
-    if not reads_notes(viewer):
+    if not permissions.reads_notes(viewer):
         query = query.where(Message.visibility == PUBLIC)
     return [message_out(viewer, m) for m in db.scalars(query).unique()]
 
@@ -127,7 +121,12 @@ def _check_file(raw_name: str, stream: BinaryIO, max_bytes: int) -> CheckedFile:
     return CheckedFile(name=name, content_type=kind, data=data)
 
 
-def _mentioned(db: Session, ticket: Ticket, ids: list[uuid.UUID]) -> list[User]:
+def _mentioned(
+    db: Session,
+    ticket: Ticket,
+    ids: list[uuid.UUID],
+    visibility: MessageVisibility,
+) -> list[User]:
     wanted = list(dict.fromkeys(ids))
     if len(wanted) > MAX_MENTIONS:
         raise RuleError(f"Mention at most {MAX_MENTIONS} people.")
@@ -139,6 +138,11 @@ def _mentioned(db: Session, ticket: Ticket, ids: list[uuid.UUID]) -> list[User]:
         user = found.get(user_id)
         if user is None or not can_see_project(db, user, ticket.project_id):
             raise RuleError("You can only mention staff who work on this project.")
+        if visibility != PUBLIC and not permissions.reads_notes(user):
+            raise RuleError(
+                f"{user.full_name} cannot see internal notes. "
+                "Remove the mention or ask an admin to change their role."
+            )
         people.append(user)
     return people
 
@@ -175,7 +179,9 @@ def add_message(
     message = Message(
         ticket_id=ticket.id, author=author, visibility=visibility, body=text
     )
-    message.mentions = [] if customer else _mentioned(db, ticket, mention_ids)
+    message.mentions = (
+        [] if customer else _mentioned(db, ticket, mention_ids, visibility)
+    )
     db.add(message)
     db.flush()
     for file in checked:
@@ -226,7 +232,7 @@ def attachment_link(
     )
     # A file without its message is treated like a note: staff only.
     public = message is not None and message.visibility == PUBLIC
-    if not public and not reads_notes(viewer):
+    if not public and not permissions.reads_notes(viewer):
         raise missing
     seconds = get_settings().attachment_link_seconds
     url = storage.download_url(
