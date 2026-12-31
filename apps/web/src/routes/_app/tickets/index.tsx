@@ -10,12 +10,13 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { errorMessage } from '@/lib/api/client'
 import {
   getDashboardOptions,
-  listRaiseProjectsOptions,
+  getOrganisationOptionsOptions,
   listStaffOptions,
   listTicketsOptions,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { can } from '@/lib/auth'
 import { guardPage } from '@/lib/guards'
+import { NONE, optionItems } from '@/lib/organisation'
 import {
   hasFilters,
   SORT_LABEL,
@@ -47,7 +48,7 @@ function TicketsPage() {
   const navigate = useNavigate({ from: Route.fullPath })
   const staff = user.role !== 'CUSTOMER'
   const tickets = useQuery({ ...listTicketsOptions({ query: ticketQuery(search) }), placeholderData: keepPreviousData })
-  const projects = useQuery(listRaiseProjectsOptions())
+  const organisation = useQuery({ ...getOrganisationOptionsOptions(), enabled: staff })
   const people = useQuery({ ...listStaffOptions(), enabled: staff })
   const counts = useQuery(getDashboardOptions())
   const canRaise = can(user, 'tickets', 'create')
@@ -62,7 +63,7 @@ function TicketsPage() {
   const pick = (value: string) => (value === ANY ? undefined : value)
   // Phones: filters fold away behind a button so the list starts higher up.
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const activeFilters = [search.status, search.priority, search.type, search.project_id, search.owner_id, search.tag].filter(Boolean).length
+  const activeFilters = [search.status, search.priority, search.type, search.team_id, search.department_id, search.owner_id, search.tag].filter(Boolean).length
 
   const views: [TicketView, string][] = staff
     ? [['all', 'All'], ['open', 'Open'], ['mine', 'My tickets'], ['unassigned', 'Unassigned'], ['overdue', 'Overdue']]
@@ -78,10 +79,9 @@ function TicketsPage() {
     unassigned: 'Open tickets with no owner yet. Pick one up.',
     overdue: 'Open tickets past their due time. Handle these first.',
   }
-  const projectItems = withAny(
-    'Any project',
-    Object.fromEntries((projects.data ?? []).map((p) => [p.id, staff ? `${p.customer_name} / ${p.name}` : p.name])),
-  )
+  const teamItems = optionItems(organisation.data?.teams, 'Any team')
+  const departmentItems = optionItems(organisation.data?.departments, 'Any department')
+  const pickId = (value: string) => (value === NONE ? undefined : value)
   const ownerItems = withAny('Any owner', Object.fromEntries((people.data ?? []).map((p) => [p.id, p.full_name])))
 
   return (
@@ -90,10 +90,10 @@ function TicketsPage() {
         title={staff ? 'Tickets' : 'My tickets'}
         description={
           !staff
-            ? 'Tickets from your company.'
+            ? 'Tickets you raised.'
             : user.ticket_scope === 'ALL'
               ? 'All tickets.'
-              : 'Tickets in projects you work on.'
+              : "Your teams' tickets."
         }
         actions={
           canRaise && (
@@ -162,7 +162,12 @@ function TicketsPage() {
           <FilterSelect label="Status" items={staff ? STATUS_ITEMS : CUSTOMER_STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
           <FilterSelect label="Priority" items={PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
           <FilterSelect label="Type" items={TYPE_ITEMS} value={search.type ?? ANY} onChange={(v) => setSearch({ type: pick(v) as TicketSearch['type'] })} />
-          <FilterSelect label="Project" items={projectItems} value={search.project_id ?? ANY} onChange={(v) => setSearch({ project_id: pick(v) })} />
+          {staff && (
+            <>
+              <FilterSelect label="Team" items={teamItems} value={search.team_id ?? NONE} onChange={(v) => setSearch({ team_id: pickId(v) })} />
+              <FilterSelect label="Department" items={departmentItems} value={search.department_id ?? NONE} onChange={(v) => setSearch({ department_id: pickId(v) })} />
+            </>
+          )}
           {staff && (
             <FilterSelect label="Owner" items={ownerItems} value={search.owner_id ?? ANY} onChange={(v) => setSearch({ owner_id: pick(v) })} />
           )}
@@ -204,7 +209,7 @@ function TicketsPage() {
           <p className="text-sm text-muted-foreground tabular-nums" role="status">
             {tickets.data.total.toLocaleString()} {tickets.data.total === 1 ? 'ticket' : 'tickets'}
           </p>
-          <TicketList tickets={tickets.data.items} label="Tickets" showCustomer={staff} forCustomer={!staff} />
+          <TicketList tickets={tickets.data.items} label="Tickets" showRequester={staff} forRequester={!staff} />
           <PaginationBar
             page={tickets.data.page}
             pageSize={TICKET_PAGE_SIZE}

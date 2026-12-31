@@ -34,19 +34,18 @@ def test_agent_without_custom_role_gets_support_staff_rights(world: World) -> No
     assert permissions.to_json(permissions.effective(world.agent_a)) == {
         "tickets": ["read", "create", "update", "delete"],
         "internal_notes": ["read", "create"],
-        "customers": ["read"],
-        "projects": ["read"],
+        "organisation": ["read"],
         "settings": ["read"],
     }
 
 
 def test_custom_role_gives_its_rights_plus_read(db: Session, world: World) -> None:
     world.agent_a.staff_role = _role(
-        db, {"tickets": ["update"], "customers": ["create"]}
+        db, {"tickets": ["update"], "organisation": ["create"]}
     )
     assert permissions.to_json(permissions.effective(world.agent_a)) == {
         "tickets": ["read", "update"],
-        "customers": ["read", "create"],
+        "organisation": ["read", "create"],
     }
     assert not permissions.allows(world.agent_a, "internal_notes", "read")
     assert not permissions.allows(world.agent_a, "tickets", "delete")
@@ -59,8 +58,8 @@ def test_customer_may_only_see_and_raise_tickets(world: World) -> None:
 
 
 def test_actions_a_module_does_not_use_are_refused() -> None:
-    with pytest.raises(RuleError, match="Customers"):
-        permissions.normalize({"customers": ["delete"]})
+    with pytest.raises(RuleError, match="Organisation"):
+        permissions.normalize({"organisation": ["delete"]})
 
 
 def test_unknown_modules_are_refused() -> None:
@@ -82,25 +81,25 @@ def test_cannot_give_rights_you_do_not_have(db: Session, world: World) -> None:
 
 def test_cannot_give_a_wider_ticket_scope(db: Session, world: World) -> None:
     world.agent_a.staff_role = _role(db, {"roles": ["create"], "tickets": ["read"]})
-    with pytest.raises(RuleError, match="every project"):
+    with pytest.raises(RuleError, match="all tickets"):
         permissions.ensure_within(
             world.agent_a, {"tickets": frozenset({"read"})}, TicketScope.ALL
         )
 
 
-def test_only_admins_and_all_scope_roles_see_every_project(
+def test_only_admins_and_all_scope_roles_see_every_ticket(
     db: Session, world: World
 ) -> None:
-    assert permissions.sees_every_project(world.admin)
-    assert not permissions.sees_every_project(world.agent_a)
-    assert not permissions.sees_every_project(world.customer_a)
+    assert permissions.sees_every_ticket(world.admin)
+    assert not permissions.sees_every_ticket(world.agent_a)
+    assert not permissions.sees_every_ticket(world.customer_a)
     world.agent_a.staff_role = _role(db, {"tickets": ["read"]}, TicketScope.ALL)
-    assert permissions.sees_every_project(world.agent_a)
+    assert permissions.sees_every_ticket(world.agent_a)
 
 
 def test_role_labels(db: Session, world: World) -> None:
     assert permissions.role_label(world.admin) == "Admin"
-    assert permissions.role_label(world.agent_a) == "Support staff"
-    assert permissions.role_label(world.customer_a) == "Customer"
+    assert permissions.role_label(world.agent_a) == "Support engineer"
+    assert permissions.role_label(world.customer_a) == "Requester"
     world.agent_a.staff_role = _role(db, {"tickets": ["read"]}, name="Team lead")
     assert permissions.role_label(world.agent_a) == "Team lead"

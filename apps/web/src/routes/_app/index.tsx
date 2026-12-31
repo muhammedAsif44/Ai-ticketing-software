@@ -75,7 +75,7 @@ function DashboardPage() {
       <PageHeader
         title={`Welcome, ${user.full_name.split(' ')[0]}`}
         description={
-          staff ? 'Here is where your tickets stand today.' : "Here is where your company's tickets stand today."
+          staff ? 'Here is where your tickets stand today.' : 'Here is where your tickets stand today.'
         }
       />
       {counts.isError ? (
@@ -123,7 +123,7 @@ function DashboardPage() {
         ) : latest.data.items.length === 0 ? (
           <EmptyState title="No tickets yet" description="New tickets will show up here." />
         ) : (
-          <TicketList tickets={latest.data.items} label="Latest tickets" showCustomer={staff} forCustomer={!staff} />
+          <TicketList tickets={latest.data.items} label="Latest tickets" showRequester={staff} forRequester={!staff} />
         )}
       </section>
     </>

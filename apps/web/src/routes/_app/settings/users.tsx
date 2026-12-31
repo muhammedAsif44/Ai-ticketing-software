@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useCallback, useState } from 'react'
+import { type Control, type FieldPath, type FieldValues, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -21,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { errorMessage } from '@/lib/api/client'
 import type { CurrentUser, UserListItem, UserRole } from '@/lib/api/gen'
 import {
+  getOrganisationOptionsOptions,
   inviteMutation,
   listRoleOptionsOptions,
   listUsersOptions,
@@ -31,6 +32,7 @@ import { can, initials } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 import { type ListSearch, listQuery, listSearchSchema, PAGE_SIZE } from '@/lib/list-search'
+import { idOrNull, NONE, optionItems, ORGANISATION_QUERIES } from '@/lib/organisation'
 import { cn } from '@/lib/utils'
 import { emailField, fullNameField } from '@/lib/validation'
 
@@ -44,10 +46,12 @@ export const Route = createFileRoute('/_app/settings/users')({
   component: UsersPage,
 })
 
-const ROLE_FILTER = { all: 'Everyone', ADMIN: 'Admins', AGENT: 'Other staff', CUSTOMER: 'Customers' }
+type Placement = { department_id: string; location_id: string }
+
+const ROLE_FILTER = { all: 'Everyone', ADMIN: 'Admins', AGENT: 'Other staff', CUSTOMER: 'Requesters' }
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
-/** Avatar colour per account kind, so admins and customers stand out in the list. */
+/** Avatar colour per account kind, so admins and requesters stand out in the list. */
 const AVATAR_TONE: Record<UserRole, string> = {
   ADMIN: 'bg-primary text-primary-foreground',
   AGENT: 'bg-primary/10 text-primary',
@@ -88,7 +92,7 @@ function UsersPage() {
   async function setActive(user: UserListItem, isActive: boolean) {
     try {
       await update.mutateAsync({ path: { user_id: user.id }, body: { is_active: isActive } })
-      await invalidate(queryClient, 'listUsers', 'listContacts', 'getProject')
+      await invalidate(queryClient, 'listUsers', ...ORGANISATION_QUERIES)
       toast.success(isActive ? `${user.full_name} can sign in again.` : `${user.full_name} deactivated.`)
     } catch (error) {
       toast.error(errorMessage(error))
@@ -100,12 +104,12 @@ function UsersPage() {
     <>
       <PageHeader
         title="Users"
-        description="Everyone who can sign in. Customer contacts are added from their company's page."
+        description="Everyone who can sign in."
         actions={
           can(me, 'users', 'create') && (
             <Button onClick={() => setInviting(true)}>
               <UserPlus aria-hidden />
-              Invite staff
+              Invite user
             </Button>
           )
         }
@@ -170,8 +174,10 @@ function UsersPage() {
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <RoleBadge user={u} />
-                      {u.customer_name && (
-                        <span className="mt-1 block text-xs text-muted-foreground">{u.customer_name}</span>
+                      {(u.department_name || u.location_name) && (
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {[u.department_name, u.location_name].filter(Boolean).join(' · ')}
+                        </span>
                       )}
                     </TableCell>
                     <TableCell className="hidden whitespace-nowrap lg:table-cell">
@@ -237,8 +243,8 @@ function UsersPage() {
 }
 
 /**
- * A staff role as one select value: "ADMIN", "AGENT" (Support staff) or
- * "role:<id>" for a custom role.
+ * A role as one select value: "ADMIN", "AGENT" (Support engineer),
+ * "CUSTOMER" (Requester) or "role:<id>" for a custom role.
  */
 function accessKey(role: UserRole, staffRoleId: string | null | undefined): string {
   return role === 'AGENT' && staffRoleId ? `role:${staffRoleId}` : role
@@ -268,6 +274,8 @@ const inviteSchema = z.object({
   email: emailField,
   full_name: fullNameField,
   access: z.string().min(1, 'Choose a role.'),
+  department_id: z.string(),
+  location_id: z.string(),
 })
 type InviteValues = z.infer<typeof inviteSchema>
 
@@ -281,16 +289,23 @@ function InviteDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const queryClient = useQueryClient()
-  const empty: InviteValues = { email: '', full_name: '', access: 'AGENT' }
+  const empty: InviteValues = { email: '', full_name: '', access: 'CUSTOMER', department_id: NONE, location_id: NONE }
   const form = useForm<InviteValues>({ resolver: zodResolver(inviteSchema), defaultValues: empty })
   const invite = useMutation(inviteMutation())
   const choices = useRoleChoices(me)
   const access = useWatch({ control: form.control, name: 'access' })
 
-  const submit = form.handleSubmit(async ({ access: key, ...values }) => {
+  const submit = form.handleSubmit(async ({ access: key, department_id, location_id, ...values }) => {
     try {
-      await invite.mutateAsync({ body: { ...values, ...fromAccessKey(key) } })
-      await invalidate(queryClient, 'listUsers', 'listRoles')
+      await invite.mutateAsync({
+        body: {
+          ...values,
+          ...fromAccessKey(key),
+          department_id: idOrNull(department_id),
+          location_id: idOrNull(location_id),
+        },
+      })
+      await invalidate(queryClient, 'listUsers', 'listRoles', ...ORGANISATION_QUERIES)
       toast.success(`Invite sent to ${values.email}.`)
       form.reset(empty)
       onOpenChange(false)
@@ -306,7 +321,7 @@ function InviteDialog({
         onOpenChange(next)
         if (!next) form.reset(empty)
       }}
-      title="Invite staff"
+      title="Invite user"
       description="They get an email with a link to set their password."
       submitLabel="Send invite"
       pending={invite.isPending}
@@ -322,11 +337,54 @@ function InviteDialog({
         disabled={choices.isPending}
         description={choices.descriptions[access]}
       />
+      <PlacementFields control={form.control} />
     </FormDialog>
   )
 }
 
-const editSchema = z.object({ full_name: fullNameField, access: z.string() })
+/** Department and location drop-downs, the same when inviting and editing. */
+function PlacementFields<T extends FieldValues & Placement>({
+  control,
+  current,
+}: {
+  control: Control<T>
+  current?: UserListItem
+}) {
+  const organisation = useQuery(getOrganisationOptionsOptions())
+  const saved = (id: string | null | undefined, name: string | null | undefined) =>
+    id && name ? { id, name } : null
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <SelectField
+        control={control}
+        name={'department_id' as FieldPath<T>}
+        label="Department"
+        items={optionItems(
+          organisation.data?.departments,
+          'Not set',
+          saved(current?.department_id, current?.department_name),
+        )}
+      />
+      <SelectField
+        control={control}
+        name={'location_id' as FieldPath<T>}
+        label="Location"
+        items={optionItems(
+          organisation.data?.locations,
+          'Not set',
+          saved(current?.location_id, current?.location_name),
+        )}
+      />
+    </div>
+  )
+}
+
+const editSchema = z.object({
+  full_name: fullNameField,
+  access: z.string(),
+  department_id: z.string(),
+  location_id: z.string(),
+})
 type EditValues = z.infer<typeof editSchema>
 
 function EditUserDialog({
@@ -342,31 +400,38 @@ function EditUserDialog({
 }) {
   const queryClient = useQueryClient()
   const startAccess = accessKey(user.role, user.staff_role_id)
+  const saved: EditValues = {
+    full_name: user.full_name,
+    access: startAccess,
+    department_id: user.department_id ?? NONE,
+    location_id: user.location_id ?? NONE,
+  }
   const form = useForm<EditValues>({
     resolver: zodResolver(editSchema),
-    defaultValues: { full_name: user.full_name, access: startAccess },
+    defaultValues: saved,
   })
   const update = useMutation(updateUserMutation())
   const choices = useRoleChoices(me)
-  // Customers keep their role; nobody changes their own; only admins change admins.
-  const canChangeRole = !isMe && user.role !== 'CUSTOMER' && (user.role !== 'ADMIN' || me.role === 'ADMIN')
+  // Nobody changes their own role; only admins change admins.
+  const canChangeRole = !isMe && (user.role !== 'ADMIN' || me.role === 'ADMIN')
   const access = useWatch({ control: form.control, name: 'access' })
-
-  useEffect(
-    () => form.reset({ full_name: user.full_name, access: accessKey(user.role, user.staff_role_id) }),
-    [user, form],
-  )
 
   const submit = form.handleSubmit(async (values) => {
     const roleChanged = canChangeRole && values.access !== startAccess
     try {
       await update.mutateAsync({
         path: { user_id: user.id },
-        body: roleChanged
-          ? { full_name: values.full_name, ...fromAccessKey(values.access) }
-          : { full_name: values.full_name },
+        body: {
+          full_name: values.full_name,
+          ...(roleChanged ? fromAccessKey(values.access) : {}),
+          // Only what changed: a deactivated department may stay, but not be picked again.
+          ...(values.department_id !== saved.department_id
+            ? { department_id: idOrNull(values.department_id) }
+            : {}),
+          ...(values.location_id !== saved.location_id ? { location_id: idOrNull(values.location_id) } : {}),
+        },
       })
-      await invalidate(queryClient, 'listUsers', 'listContacts', 'getProject', 'listRoles')
+      await invalidate(queryClient, 'listUsers', 'listRoles', ...ORGANISATION_QUERIES)
       toast.success('User saved.')
       onOpenChange(false)
     } catch (error) {
@@ -400,6 +465,7 @@ function EditUserDialog({
           {isMe ? ' (you cannot change your own role)' : ''}
         </p>
       )}
+      <PlacementFields control={form.control} current={user} />
     </FormDialog>
   )
 }

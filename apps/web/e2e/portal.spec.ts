@@ -3,9 +3,10 @@ import { type Browser, devices, expect, type Page, test } from '@playwright/test
 // Seed accounts (apps/api/app/seed.py). Dev data only, never real people.
 const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:5180'
 const PASSWORD = process.env.E2E_PASSWORD ?? 'password123'
-const CUSTOMER = 'john@acme.example'
+const REQUESTER = 'john@acme.example'
+const ADMIN = 'admin@ticketing.example'
 const AGENT = 'rahul@ticketing.example'
-const PROJECT = 'Acme Web Portal'
+const TEAM = 'IT Helpdesk'
 
 /** A fresh, signed-in phone: its own cookies, so two people can act at once. */
 async function phone(browser: Browser, email: string): Promise<Page> {
@@ -24,36 +25,43 @@ async function noSidewaysScroll(page: Page): Promise<void> {
   expect(fits, 'page is wider than the phone screen').toBe(true)
 }
 
-test('customer raises a ticket, agent replies and resolves, customer confirms', async ({ browser }) => {
+test('requester raises a ticket, engineer replies and resolves, requester confirms', async ({ browser }) => {
   const title = `Pay button does nothing ${Date.now()}`
 
-  // 1. The customer raises a ticket with a file.
-  const customer = await phone(browser, CUSTOMER)
-  await customer.goto('/tickets/new')
-  await customer.getByLabel('Project').click()
-  await customer.getByRole('option', { name: PROJECT }).click()
-  await customer.getByLabel('Title').fill(title)
-  await customer.getByLabel('Description').fill('I tap Pay on the checkout page and nothing happens.')
-  await customer.getByLabel('Type').click()
-  await customer.getByRole('option', { name: 'Bug' }).click()
-  await customer.getByLabel('Attach files').setInputFiles({
+  // 1. The requester raises a ticket with a file.
+  const requester = await phone(browser, REQUESTER)
+  await requester.goto('/tickets/new')
+  await requester.getByLabel('Title').fill(title)
+  await requester.getByLabel('Description').fill('I tap Pay on the checkout page and nothing happens.')
+  await requester.getByLabel('Type').click()
+  await requester.getByRole('option', { name: 'Bug' }).click()
+  await requester.getByLabel('Attach files').setInputFiles({
     name: 'steps.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('1. Open checkout\n2. Tap Pay\n3. Nothing happens\n'),
   })
-  await expect(customer.getByRole('list', { name: 'Files to send' })).toContainText('steps.txt')
-  await noSidewaysScroll(customer)
-  await customer.getByRole('button', { name: 'Create ticket' }).click()
+  await expect(requester.getByRole('list', { name: 'Files to send' })).toContainText('steps.txt')
+  await noSidewaysScroll(requester)
+  await requester.getByRole('button', { name: 'Create ticket' }).click()
 
-  await expect(customer.getByRole('heading', { name: title })).toBeVisible()
+  await expect(requester.getByRole('heading', { name: title })).toBeVisible()
   // The new ticket's progress bar shows the first step as the current one.
-  await expect(customer.getByRole('list', { name: 'Ticket progress' }).locator('[aria-current="step"]')).toContainText(
+  await expect(requester.getByRole('list', { name: 'Ticket progress' }).locator('[aria-current="step"]')).toContainText(
     'Received',
   )
-  await expect(customer.getByRole('button', { name: /Download steps\.txt/ })).toBeVisible()
-  const ticketUrl = customer.url()
+  await expect(requester.getByRole('button', { name: /Download steps\.txt/ })).toBeVisible()
+  const ticketUrl = requester.url()
 
-  // 2. The agent replies, takes the ticket and resolves it.
+  // 2. A new ticket has no team yet: the admin sends it to one.
+  const admin = await phone(browser, ADMIN)
+  await admin.goto(ticketUrl)
+  await admin.getByRole('button', { name: 'Change' }).click()
+  await admin.getByRole('dialog').getByLabel('Team').click()
+  await admin.getByRole('option', { name: TEAM }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await expect(admin.getByRole('dialog')).toBeHidden()
+
+  // 3. The engineer replies, takes the ticket and resolves it.
   const agent = await phone(browser, AGENT)
   await agent.goto(ticketUrl)
   await expect(agent.getByRole('heading', { name: title })).toBeVisible()
@@ -65,20 +73,20 @@ test('customer raises a ticket, agent replies and resolves, customer confirms', 
   await agent.getByRole('button', { name: 'Resolve', exact: true }).click()
   await expect(agent.getByText('Resolved', { exact: true }).first()).toBeVisible()
 
-  // 3. The customer sees the reply, confirms the fix and rates the help.
-  await customer.reload()
-  await expect(customer.getByText('We found the bug and the fix is live now.')).toBeVisible()
-  await expect(customer.getByText('Fixed: please confirm', { exact: true })).toBeVisible()
-  await noSidewaysScroll(customer)
-  await customer.getByRole('button', { name: "Yes, it's fixed" }).click()
-  await expect(customer.getByText('Closed', { exact: true }).first()).toBeVisible()
+  // 4. The requester sees the reply, confirms the fix and rates the help.
+  await requester.reload()
+  await expect(requester.getByText('We found the bug and the fix is live now.')).toBeVisible()
+  await expect(requester.getByText('Fixed: please confirm', { exact: true })).toBeVisible()
+  await noSidewaysScroll(requester)
+  await requester.getByRole('button', { name: "Yes, it's fixed" }).click()
+  await expect(requester.getByText('Closed', { exact: true }).first()).toBeVisible()
 
-  await customer.getByRole('button', { name: '5 stars' }).click()
-  await customer.getByLabel('Comment (optional)').fill('Quick fix, thank you.')
-  await customer.getByRole('button', { name: 'Send rating' }).click()
-  await expect(customer.getByText('You rated this 5 out of 5')).toBeVisible()
+  await requester.getByRole('button', { name: '5 stars' }).click()
+  await requester.getByLabel('Comment (optional)').fill('Quick fix, thank you.')
+  await requester.getByRole('button', { name: 'Send rating' }).click()
+  await expect(requester.getByText('You rated this 5 out of 5')).toBeVisible()
 
-  // 4. Staff see the rating too.
+  // 5. Staff see the rating too.
   await agent.reload()
   await expect(agent.getByRole('img', { name: '5 out of 5 stars' })).toBeVisible()
 })

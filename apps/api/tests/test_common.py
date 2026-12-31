@@ -56,11 +56,16 @@ def test_rule_errors_drop_the_value_error_prefix(
     response = client.post(
         "/api/users/invite",
         headers=csrf(client),
-        json={"email": "c@t.example", "full_name": "C", "role": "CUSTOMER"},
+        json={
+            "email": "c@t.example",
+            "full_name": "C",
+            "role": "ADMIN",
+            "staff_role_id": str(world.admin.id),
+        },
     )
     assert response.status_code == 422
     assert response.json()["detail"][0]["msg"] == (
-        "customer_id is required for a customer user"
+        "staff_role_id is only allowed with role AGENT"
     )
 
 

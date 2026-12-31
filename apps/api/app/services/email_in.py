@@ -6,8 +6,7 @@ The checks run in this order; the first that matches decides:
 3. Failed or missing sender checks (DMARC) or too many emails from one sender: refused.
 4. A reply to one of our emails, found by its signed token or Message-ID:
    the sender must be the person we wrote to. Then it joins that ticket.
-5. A new email from a known customer contact: a new ticket when the company
-   has one active project, otherwise it waits in the review list.
+5. A new email from a known, active user: a new ticket for that person.
 6. Anything else is ignored. Every email is recorded with what was done.
 """
 
@@ -27,7 +26,6 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.config import get_settings
-from app.models.customer import Contact
 from app.models.email import InboundEmail, OutboundEmail
 from app.models.enums import (
     InboundStatus,
@@ -36,13 +34,13 @@ from app.models.enums import (
     TicketType,
     UserRole,
 )
-from app.models.project import Project
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.schemas.ticket import TicketCreate
 from app.services import messages as messages_service
+from app.services import permissions
 from app.services import tickets as tickets_service
-from app.services.access import get_visible_ticket, visible_projects
+from app.services.access import get_visible_ticket
 from app.services.email_out import read_reply_token
 from app.services.email_text import html_to_text, reply_part, tidy
 from app.services.errors import NotFoundError, RuleError
@@ -248,32 +246,19 @@ def ticket_title(subject: str) -> str:
     return (title or "(no subject)")[:200]
 
 
-def company_projects(db: Session, contact: User) -> list[Project]:
-    """Active projects of the contact's company that take tickets."""
-    return list(
-        db.scalars(
-            visible_projects(contact).where(Project.is_active).order_by(Project.name)
-        )
-    )
-
-
-def open_ticket(
-    db: Session, contact: User, project: Project, row: InboundEmail
-) -> Ticket:
+def _open_ticket(db: Session, requester: User, row: InboundEmail) -> None:
     description = reply_part(row.body) or row.body or row.subject or "(no text)"
     ticket = tickets_service.create_ticket(
         db,
-        contact,
+        requester,
         TicketCreate(
-            project_id=project.id,
             title=ticket_title(row.subject),
             description=description[:MAX_TEXT],
             type=TicketType.SUPPORT_QUESTION,
         ),
         source=TicketSource.EMAIL,
     )
-    row.status, row.reason, row.ticket_id = S.TICKET_CREATED, None, ticket.id
-    return ticket
+    row.status, row.ticket_id = S.TICKET_CREATED, ticket.id
 
 
 def _new_email(db: Session, row: InboundEmail) -> None:
@@ -282,20 +267,10 @@ def _new_email(db: Session, row: InboundEmail) -> None:
         row.status, row.reason = S.IGNORED, "Unknown sender."
         return
     row.sender_id = user.id
-    is_contact = db.scalar(select(Contact.id).where(Contact.user_id == user.id))
-    if user.role != UserRole.CUSTOMER or is_contact is None:
-        row.status, row.reason = S.IGNORED, "Only customer contacts can raise tickets."
+    if not permissions.allows(user, "tickets", "create"):
+        row.status, row.reason = S.IGNORED, "The sender may not raise tickets."
         return
-    projects = company_projects(db, user)
-    if len(projects) == 1:
-        open_ticket(db, user, projects[0], row)
-        return
-    row.status = S.NEEDS_REVIEW
-    row.reason = (
-        "Choose the project for this email."
-        if projects
-        else "The company has no active project."
-    )
+    _open_ticket(db, user, row)
 
 
 def process(

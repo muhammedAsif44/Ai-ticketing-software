@@ -1,7 +1,7 @@
 """Dependencies used by every protected route.
 
     user: CurrentUserDep                           any signed-in user
-    user: Annotated[User, Depends(require("customers", "update"))]
+    user: Annotated[User, Depends(require("organisation", "update"))]
                                                    403 without that right
     ticket: TicketDep                              404 unless the user may see it
 
@@ -24,7 +24,7 @@ from app.core.db import get_db
 from app.core.security import InvalidTokenError, TokenClaims, decode_token
 from app.models import Ticket, User
 from app.models.enums import UserRole
-from app.services.access import can_sign_in, get_visible_ticket
+from app.services.access import get_visible_ticket
 from app.services.auth import SessionTokens, session_is_active
 from app.services.permissions import Action, Module, allows
 
@@ -124,7 +124,7 @@ def current_auth(request: Request, db: DbSession) -> AuthContext:
     except InvalidTokenError:
         raise NOT_SIGNED_IN from None
     user = db.get(User, claims.user_id)
-    if user is None or not can_sign_in(db, user):
+    if user is None or not user.is_active:
         raise NOT_SIGNED_IN
     # Logged out, or session ended after a password reset: refuse at once.
     if not session_is_active(db, claims.session_id):
@@ -175,7 +175,7 @@ def require_ticket_access(
     """The ticket from the URL, if this user may see it.
 
     404 (not 403) when they may not, so nobody can find out which ticket
-    ids exist in other companies.
+    ids exist.
     """
     if not allows(user, "tickets", "read"):
         raise HTTPException(

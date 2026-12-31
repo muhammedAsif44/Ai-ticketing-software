@@ -57,10 +57,6 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _current_user_out(db: DbSession, user: User) -> CurrentUser:
-    return users_service.current_user_out(db, user)
-
-
 @router.post("/login", responses={401: {}, 429: {}})
 def login(
     data: LoginRequest,
@@ -95,7 +91,7 @@ def login(
     tokens = auth_service.start_session(db, user)
     db.commit()
     set_session_cookies(response, tokens)
-    return _current_user_out(db, user)
+    return users_service.current_user_out(user)
 
 
 # response_model is set by hand because the function may also return a
@@ -127,7 +123,7 @@ def refresh(
     set_session_cookies(response, tokens)
     user = db.get(User, claims.user_id)
     assert user is not None  # rotate_session checked it
-    return _current_user_out(db, user)
+    return users_service.current_user_out(user)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, responses={403: {}})
@@ -150,7 +146,7 @@ def logout(request: Request, response: Response, db: DbSession) -> None:
 
 @router.get("/me")
 def me(user: CurrentUserDep, db: DbSession) -> CurrentUser:
-    return _current_user_out(db, user)
+    return users_service.current_user_out(user)
 
 
 @router.post("/password-reset/request", status_code=status.HTTP_202_ACCEPTED)

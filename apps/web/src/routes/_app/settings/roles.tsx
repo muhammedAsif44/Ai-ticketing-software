@@ -43,15 +43,15 @@ const ACTIONS = ['read', 'create', 'update', 'delete'] as const
 /** Column names, as in attendance and access-control software. */
 const ACTION_LABEL: Record<Action, string> = { read: 'View', create: 'Add', update: 'Edit', delete: 'Delete' }
 const SCOPES: Record<TicketScope, string> = {
-  TEAM: 'Only projects they are on',
-  ALL: 'Every project',
+  TEAM: "Their teams' tickets",
+  ALL: 'All tickets',
 }
 type Rights = Record<string, Action[]>
 
 const roleKey = (role: RoleOut) => role.id ?? role.kind
 
 function scopeText(role: RoleOut): string {
-  return role.ticket_scope ? SCOPES[role.ticket_scope] : 'Their own company'
+  return role.ticket_scope ? SCOPES[role.ticket_scope] : 'Their own tickets'
 }
 
 function peopleText(count: number): string {
@@ -597,7 +597,7 @@ function RoleEditor({
           name="ticket_scope"
           label="Tickets they see"
           items={SCOPES}
-          description="Customers and projects follow the same rule."
+          description="Tickets they own or help on are always included."
         />
         <div className="sm:col-span-2">
           <FormField control={form.control} name="description" label="Description (optional)" autoComplete="off" />

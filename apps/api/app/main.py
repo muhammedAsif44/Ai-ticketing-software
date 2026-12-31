@@ -11,14 +11,11 @@ from app.core.monitoring import init_sentry
 from app.core.security_headers import security_headers
 from app.routers import (
     auth,
-    contacts,
-    customers,
     dashboard,
+    directory,
     health,
-    inbound_emails,
     messages,
     notifications,
-    projects,
     roles,
     saved_replies,
     settings,
@@ -54,15 +51,15 @@ def create_app(config: Settings) -> FastAPI:
     api.include_router(auth.router)
     api.include_router(users.router)
     api.include_router(roles.router)
-    api.include_router(customers.router)
-    api.include_router(contacts.router)
-    api.include_router(projects.router)
+    api.include_router(directory.departments)
+    api.include_router(directory.locations)
+    api.include_router(directory.teams)
+    api.include_router(directory.options)
     api.include_router(tickets.router)
     api.include_router(tags.router)
     api.include_router(dashboard.router)
     api.include_router(messages.router)
     api.include_router(notifications.router)
-    api.include_router(inbound_emails.router)
     api.include_router(saved_replies.router)
     api.include_router(settings.router)
     return api

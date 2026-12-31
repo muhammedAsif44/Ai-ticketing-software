@@ -3,8 +3,8 @@
     uv run python -m app.load_sample          # 10,000 tickets
     uv run python -m app.load_sample 2000     # another count
 
-Refuses to run in production. Tickets go to existing active projects and are
-raised by the customer's first contact (or the first admin).
+Refuses to run in production. Tickets go to existing active teams and are
+raised by existing requesters (or the first admin).
 """
 
 import random
@@ -16,7 +16,7 @@ from sqlalchemy import insert, select
 from app.core import clock
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.models import Contact, Project, Ticket, User
+from app.models import Team, Ticket, User
 from app.models.enums import (
     TicketPriority,
     TicketSource,
@@ -62,20 +62,17 @@ def main(count: int) -> None:
     rng = random.Random(42)
     now = clock.utcnow()
     with SessionLocal() as db:
-        projects = list(db.scalars(select(Project).where(Project.is_active)))
+        teams = list(db.scalars(select(Team).where(Team.is_active)))
         admin = db.scalar(select(User).where(User.role == UserRole.ADMIN))
-        if not projects or admin is None:
+        if not teams or admin is None:
             raise SystemExit("Seed the database first: uv run python -m app.seed")
-        raisers = {}
-        for project in projects:
-            contact = db.scalar(
-                select(Contact).where(Contact.customer_id == project.customer_id)
-            )
-            raisers[project.id] = contact.user_id if contact else admin.id
+        requesters = list(
+            db.scalars(select(User).where(User.role == UserRole.CUSTOMER))
+        ) or [admin]
         staff = list(db.scalars(select(User.id).where(User.role != UserRole.CUSTOMER)))
         rows: list[dict[str, object]] = []
         for i in range(count):
-            project = rng.choice(projects)
+            requester = rng.choice(requesters)
             created = now - timedelta(minutes=rng.randint(0, 60 * 24 * 120))
             status = rng.choice(list(TicketStatus))
             priority = rng.choice(list(TicketPriority))
@@ -89,8 +86,10 @@ def main(count: int) -> None:
                     "priority": priority,
                     "status": status,
                     "source": TicketSource.PORTAL,
-                    "project_id": project.id,
-                    "created_by_id": raisers[project.id],
+                    "team_id": rng.choice(teams).id,
+                    "department_id": requester.department_id,
+                    "location_id": requester.location_id,
+                    "created_by_id": requester.id,
                     "owner_id": rng.choice(staff) if owned else None,
                     "created_at": created,
                     "updated_at": created + timedelta(minutes=rng.randint(0, 600)),

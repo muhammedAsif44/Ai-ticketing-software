@@ -21,9 +21,13 @@ export type ActionOut = {
 /**
  * AssignRequest
  *
- * The owner (one person) and helpers. Helpers replace the old list.
+ * The team, owner (one person) and helpers. Helpers replace the old list.
  */
 export type AssignRequest = {
+    /**
+     * Team Id
+     */
+    team_id?: string | null;
     /**
      * Owner Id
      */
@@ -92,98 +96,6 @@ export type BodyAddMessage = {
 };
 
 /**
- * ContactCreate
- */
-export type ContactCreate = {
-    /**
-     * Email
-     */
-    email: string;
-    /**
-     * Full Name
-     */
-    full_name: string;
-    /**
-     * Phone
-     */
-    phone?: string | null;
-    /**
-     * Job Title
-     */
-    job_title?: string | null;
-};
-
-/**
- * ContactOut
- */
-export type ContactOut = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Customer Id
-     */
-    customer_id: string;
-    /**
-     * User Id
-     */
-    user_id: string;
-    /**
-     * Email
-     */
-    email: string;
-    /**
-     * Full Name
-     */
-    full_name: string;
-    /**
-     * Phone
-     */
-    phone: string | null;
-    /**
-     * Job Title
-     */
-    job_title: string | null;
-    /**
-     * Is Active
-     */
-    is_active: boolean;
-    /**
-     * Has Password
-     */
-    has_password: boolean;
-    /**
-     * Last Login At
-     */
-    last_login_at: string | null;
-};
-
-/**
- * ContactUpdate
- *
- * Only the fields that are sent are changed. Send null to clear phone.
- */
-export type ContactUpdate = {
-    /**
-     * Full Name
-     */
-    full_name?: string | null;
-    /**
-     * Phone
-     */
-    phone?: string | null;
-    /**
-     * Job Title
-     */
-    job_title?: string | null;
-    /**
-     * Is Active
-     */
-    is_active?: boolean | null;
-};
-
-/**
  * CurrentUser
  */
 export type CurrentUser = {
@@ -201,9 +113,13 @@ export type CurrentUser = {
     full_name: string;
     role: UserRole;
     /**
-     * Customer Id
+     * Department Id
      */
-    customer_id?: string | null;
+    department_id: string | null;
+    /**
+     * Location Id
+     */
+    location_id: string | null;
     /**
      * Role Label
      */
@@ -218,9 +134,9 @@ export type CurrentUser = {
 };
 
 /**
- * CustomerCreate
+ * EntryCreate
  */
-export type CustomerCreate = {
+export type EntryCreate = {
     /**
      * Name
      */
@@ -228,9 +144,9 @@ export type CustomerCreate = {
 };
 
 /**
- * CustomerOut
+ * EntryOut
  */
-export type CustomerOut = {
+export type EntryOut = {
     /**
      * Id
      */
@@ -244,13 +160,9 @@ export type CustomerOut = {
      */
     is_active: boolean;
     /**
-     * Contact Count
+     * People
      */
-    contact_count: number;
-    /**
-     * Project Count
-     */
-    project_count: number;
+    people: number;
     /**
      * Created At
      */
@@ -258,11 +170,11 @@ export type CustomerOut = {
 };
 
 /**
- * CustomerUpdate
+ * EntryUpdate
  *
  * Only the fields that are sent are changed.
  */
-export type CustomerUpdate = {
+export type EntryUpdate = {
     /**
      * Name
      */
@@ -327,50 +239,6 @@ export type HistoryEntry = {
 };
 
 /**
- * InboundEmailOut
- *
- * An email waiting in the review list.
- */
-export type InboundEmailOut = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * From Address
-     */
-    from_address: string;
-    /**
-     * From Name
-     */
-    from_name: string | null;
-    /**
-     * Subject
-     */
-    subject: string;
-    /**
-     * Body
-     */
-    body: string;
-    /**
-     * Reason
-     */
-    reason: string | null;
-    /**
-     * Customer Name
-     */
-    customer_name: string | null;
-    /**
-     * Projects
-     */
-    projects: Array<ProjectOption>;
-    /**
-     * Received At
-     */
-    received_at: string;
-};
-
-/**
  * InviteAccept
  */
 export type InviteAccept = {
@@ -398,9 +266,13 @@ export type InviteRequest = {
     full_name: string;
     role: UserRole;
     /**
-     * Customer Id
+     * Department Id
      */
-    customer_id?: string | null;
+    department_id?: string | null;
+    /**
+     * Location Id
+     */
+    location_id?: string | null;
     /**
      * Staff Role Id
      */
@@ -485,7 +357,7 @@ export type ModuleOut = {
     /**
      * Key
      */
-    key: 'tickets' | 'internal_notes' | 'customers' | 'projects' | 'users' | 'roles' | 'settings';
+    key: 'tickets' | 'internal_notes' | 'organisation' | 'users' | 'roles' | 'settings';
     /**
      * Label
      */
@@ -494,6 +366,22 @@ export type ModuleOut = {
      * Actions
      */
     actions: Array<ActionOut>;
+};
+
+/**
+ * NamedRef
+ *
+ * A team, department or location.
+ */
+export type NamedRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -545,13 +433,47 @@ export type NotificationOut = {
 };
 
 /**
- * Page[ContactOut]
+ * Option
  */
-export type PageContactOut = {
+export type Option = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * OrganisationOptions
+ *
+ * Active entries, for the pickers in forms and filters.
+ */
+export type OrganisationOptions = {
+    /**
+     * Departments
+     */
+    departments: Array<Option>;
+    /**
+     * Locations
+     */
+    locations: Array<Option>;
+    /**
+     * Teams
+     */
+    teams: Array<Option>;
+};
+
+/**
+ * Page[EntryOut]
+ */
+export type PageEntryOut = {
     /**
      * Items
      */
-    items: Array<ContactOut>;
+    items: Array<EntryOut>;
     /**
      * Total
      */
@@ -567,35 +489,13 @@ export type PageContactOut = {
 };
 
 /**
- * Page[CustomerOut]
+ * Page[TeamOut]
  */
-export type PageCustomerOut = {
+export type PageTeamOut = {
     /**
      * Items
      */
-    items: Array<CustomerOut>;
-    /**
-     * Total
-     */
-    total: number;
-    /**
-     * Page
-     */
-    page: number;
-    /**
-     * Page Size
-     */
-    page_size: number;
-};
-
-/**
- * Page[ProjectOut]
- */
-export type PageProjectOut = {
-    /**
-     * Items
-     */
-    items: Array<ProjectOut>;
+    items: Array<TeamOut>;
     /**
      * Total
      */
@@ -725,166 +625,6 @@ export type PriorityTarget = {
 };
 
 /**
- * ProjectCreate
- */
-export type ProjectCreate = {
-    /**
-     * Customer Id
-     */
-    customer_id: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Description
-     */
-    description?: string | null;
-};
-
-/**
- * ProjectDetail
- */
-export type ProjectDetail = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Customer Id
-     */
-    customer_id: string;
-    /**
-     * Customer Name
-     */
-    customer_name: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Description
-     */
-    description: string | null;
-    /**
-     * Is Active
-     */
-    is_active: boolean;
-    /**
-     * Member Count
-     */
-    member_count: number;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Members
-     */
-    members: Array<TeamMember>;
-};
-
-/**
- * ProjectOption
- *
- * A project someone may raise a ticket in.
- */
-export type ProjectOption = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Customer Name
-     */
-    customer_name: string;
-};
-
-/**
- * ProjectOut
- */
-export type ProjectOut = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Customer Id
-     */
-    customer_id: string;
-    /**
-     * Customer Name
-     */
-    customer_name: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Description
-     */
-    description: string | null;
-    /**
-     * Is Active
-     */
-    is_active: boolean;
-    /**
-     * Member Count
-     */
-    member_count: number;
-    /**
-     * Created At
-     */
-    created_at: string;
-};
-
-/**
- * ProjectRef
- */
-export type ProjectRef = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Customer Id
-     */
-    customer_id: string;
-    /**
-     * Customer Name
-     */
-    customer_name: string;
-};
-
-/**
- * ProjectUpdate
- *
- * Only the fields that are sent are changed. Send null to clear description.
- */
-export type ProjectUpdate = {
-    /**
-     * Name
-     */
-    name?: string | null;
-    /**
-     * Description
-     */
-    description?: string | null;
-    /**
-     * Is Active
-     */
-    is_active?: boolean | null;
-};
-
-/**
  * RatingIn
  */
 export type RatingIn = {
@@ -924,30 +664,6 @@ export type ReopenRequest = {
      * Reason
      */
     reason?: string | null;
-};
-
-/**
- * ReviewResult
- */
-export type ReviewResult = {
-    /**
-     * Ticket Id
-     */
-    ticket_id: string;
-    /**
-     * Number
-     */
-    number: string;
-};
-
-/**
- * ReviewTicketIn
- */
-export type ReviewTicketIn = {
-    /**
-     * Project Id
-     */
-    project_id: string;
 };
 
 /**
@@ -1135,9 +851,57 @@ export type StatusChange = {
 };
 
 /**
- * TeamMember
+ * TeamCreate
  */
-export type TeamMember = {
+export type TeamCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string;
+};
+
+/**
+ * TeamDetail
+ */
+export type TeamDetail = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * People
+     */
+    people: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Members
+     */
+    members: Array<TeamMemberOut>;
+};
+
+/**
+ * TeamMemberOut
+ */
+export type TeamMemberOut = {
     /**
      * Id
      */
@@ -1150,7 +914,6 @@ export type TeamMember = {
      * Email
      */
     email: string;
-    role: UserRole;
     /**
      * Role Label
      */
@@ -1159,6 +922,54 @@ export type TeamMember = {
      * Is Active
      */
     is_active: boolean;
+};
+
+/**
+ * TeamOut
+ */
+export type TeamOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * People
+     */
+    people: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Description
+     */
+    description: string;
+};
+
+/**
+ * TeamUpdate
+ */
+export type TeamUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+    /**
+     * Description
+     */
+    description?: string | null;
 };
 
 /**
@@ -1194,10 +1005,6 @@ export type TicketCounts = {
  */
 export type TicketCreate = {
     /**
-     * Project Id
-     */
-    project_id: string;
-    /**
      * Title
      */
     title: string;
@@ -1206,6 +1013,18 @@ export type TicketCreate = {
      */
     description: string;
     type: TicketType;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Location Id
+     */
+    location_id?: string | null;
+    /**
+     * Requester Id
+     */
+    requester_id?: string | null;
     priority?: TicketPriority | null;
     /**
      * Tags
@@ -1237,7 +1056,9 @@ export type TicketDetail = {
     priority: TicketPriority;
     status: TicketStatus;
     source: TicketSource;
-    project: ProjectRef;
+    team: NamedRef | null;
+    department: NamedRef | null;
+    location: NamedRef | null;
     owner: PersonRef | null;
     /**
      * Helpers
@@ -1306,17 +1127,17 @@ export type TicketListItem = {
     priority: TicketPriority;
     type: TicketType;
     /**
-     * Project Id
+     * Team Name
      */
-    project_id: string;
+    team_name: string | null;
     /**
-     * Project Name
+     * Department Name
      */
-    project_name: string;
+    department_name: string | null;
     /**
-     * Customer Name
+     * Requester Name
      */
-    customer_name: string;
+    requester_name: string;
     owner: PersonRef | null;
     /**
      * Due At
@@ -1430,6 +1251,14 @@ export type TicketUpdate = {
      * Tags
      */
     tags?: Array<string> | null;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Location Id
+     */
+    location_id?: string | null;
 };
 
 /**
@@ -1470,9 +1299,21 @@ export type UserListItem = {
      */
     last_login_at: string | null;
     /**
-     * Customer Name
+     * Department Id
      */
-    customer_name: string | null;
+    department_id: string | null;
+    /**
+     * Department Name
+     */
+    department_name: string | null;
+    /**
+     * Location Id
+     */
+    location_id: string | null;
+    /**
+     * Location Name
+     */
+    location_name: string | null;
 };
 
 /**
@@ -1486,7 +1327,8 @@ export type UserRole = 'ADMIN' | 'AGENT' | 'CUSTOMER';
  * Only the fields that are sent are changed.
  *
  * To change someone's role send `role`, and with AGENT also
- * `staff_role_id` (empty means Support staff).
+ * `staff_role_id` (empty means Support engineer). Send null to clear a
+ * department or location.
  */
 export type UserUpdate = {
     /**
@@ -1502,6 +1344,14 @@ export type UserUpdate = {
      * Is Active
      */
     is_active?: boolean | null;
+    /**
+     * Department Id
+     */
+    department_id?: string | null;
+    /**
+     * Location Id
+     */
+    location_id?: string | null;
 };
 
 /**
@@ -1854,6 +1704,10 @@ export type InviteData = {
 
 export type InviteErrors = {
     /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
      * Not Found
      */
     404: unknown;
@@ -1865,6 +1719,10 @@ export type InviteErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too Many Requests
+     */
+    429: unknown;
 };
 
 export type InviteError = InviteErrors[keyof InviteErrors];
@@ -2007,7 +1865,7 @@ export type UpdateRoleResponses = {
 
 export type UpdateRoleResponse = UpdateRoleResponses[keyof UpdateRoleResponses];
 
-export type ListCustomersData = {
+export type ListDepartmentsData = {
     body?: never;
     path?: never;
     query?: {
@@ -2028,35 +1886,35 @@ export type ListCustomersData = {
          */
         status?: 'active' | 'inactive' | 'all';
     };
-    url: '/api/customers';
+    url: '/api/departments';
 };
 
-export type ListCustomersErrors = {
+export type ListDepartmentsErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ListCustomersError = ListCustomersErrors[keyof ListCustomersErrors];
+export type ListDepartmentsError = ListDepartmentsErrors[keyof ListDepartmentsErrors];
 
-export type ListCustomersResponses = {
+export type ListDepartmentsResponses = {
     /**
      * Successful Response
      */
-    200: PageCustomerOut;
+    200: PageEntryOut;
 };
 
-export type ListCustomersResponse = ListCustomersResponses[keyof ListCustomersResponses];
+export type ListDepartmentsResponse = ListDepartmentsResponses[keyof ListDepartmentsResponses];
 
-export type CreateCustomerData = {
-    body: CustomerCreate;
+export type CreateDepartmentData = {
+    body: EntryCreate;
     path?: never;
     query?: never;
-    url: '/api/customers';
+    url: '/api/departments';
 };
 
-export type CreateCustomerErrors = {
+export type CreateDepartmentErrors = {
     /**
      * Conflict
      */
@@ -2067,64 +1925,30 @@ export type CreateCustomerErrors = {
     422: HttpValidationError;
 };
 
-export type CreateCustomerError = CreateCustomerErrors[keyof CreateCustomerErrors];
+export type CreateDepartmentError = CreateDepartmentErrors[keyof CreateDepartmentErrors];
 
-export type CreateCustomerResponses = {
+export type CreateDepartmentResponses = {
     /**
      * Successful Response
      */
-    201: CustomerOut;
+    201: EntryOut;
 };
 
-export type CreateCustomerResponse = CreateCustomerResponses[keyof CreateCustomerResponses];
+export type CreateDepartmentResponse = CreateDepartmentResponses[keyof CreateDepartmentResponses];
 
-export type GetCustomerData = {
-    body?: never;
+export type UpdateDepartmentData = {
+    body: EntryUpdate;
     path: {
         /**
-         * Customer Id
+         * Entry Id
          */
-        customer_id: string;
+        entry_id: string;
     };
     query?: never;
-    url: '/api/customers/{customer_id}';
+    url: '/api/departments/{entry_id}';
 };
 
-export type GetCustomerErrors = {
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetCustomerError = GetCustomerErrors[keyof GetCustomerErrors];
-
-export type GetCustomerResponses = {
-    /**
-     * Successful Response
-     */
-    200: CustomerOut;
-};
-
-export type GetCustomerResponse = GetCustomerResponses[keyof GetCustomerResponses];
-
-export type UpdateCustomerData = {
-    body: CustomerUpdate;
-    path: {
-        /**
-         * Customer Id
-         */
-        customer_id: string;
-    };
-    query?: never;
-    url: '/api/customers/{customer_id}';
-};
-
-export type UpdateCustomerErrors = {
+export type UpdateDepartmentErrors = {
     /**
      * Not Found
      */
@@ -2139,145 +1963,18 @@ export type UpdateCustomerErrors = {
     422: HttpValidationError;
 };
 
-export type UpdateCustomerError = UpdateCustomerErrors[keyof UpdateCustomerErrors];
+export type UpdateDepartmentError = UpdateDepartmentErrors[keyof UpdateDepartmentErrors];
 
-export type UpdateCustomerResponses = {
+export type UpdateDepartmentResponses = {
     /**
      * Successful Response
      */
-    200: CustomerOut;
+    200: EntryOut;
 };
 
-export type UpdateCustomerResponse = UpdateCustomerResponses[keyof UpdateCustomerResponses];
+export type UpdateDepartmentResponse = UpdateDepartmentResponses[keyof UpdateDepartmentResponses];
 
-export type ListContactsData = {
-    body?: never;
-    path: {
-        /**
-         * Customer Id
-         */
-        customer_id: string;
-    };
-    query?: {
-        /**
-         * Page
-         */
-        page?: number;
-        /**
-         * Page Size
-         */
-        page_size?: number;
-        /**
-         * Search
-         */
-        search?: string;
-        /**
-         * Status
-         */
-        status?: 'active' | 'inactive' | 'all';
-    };
-    url: '/api/customers/{customer_id}/contacts';
-};
-
-export type ListContactsErrors = {
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ListContactsError = ListContactsErrors[keyof ListContactsErrors];
-
-export type ListContactsResponses = {
-    /**
-     * Successful Response
-     */
-    200: PageContactOut;
-};
-
-export type ListContactsResponse = ListContactsResponses[keyof ListContactsResponses];
-
-export type CreateContactData = {
-    body: ContactCreate;
-    path: {
-        /**
-         * Customer Id
-         */
-        customer_id: string;
-    };
-    query?: never;
-    url: '/api/customers/{customer_id}/contacts';
-};
-
-export type CreateContactErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Conflict
-     */
-    409: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type CreateContactError = CreateContactErrors[keyof CreateContactErrors];
-
-export type CreateContactResponses = {
-    /**
-     * Successful Response
-     */
-    201: ContactOut;
-};
-
-export type CreateContactResponse = CreateContactResponses[keyof CreateContactResponses];
-
-export type UpdateContactData = {
-    body: ContactUpdate;
-    path: {
-        /**
-         * Contact Id
-         */
-        contact_id: string;
-    };
-    query?: never;
-    url: '/api/contacts/{contact_id}';
-};
-
-export type UpdateContactErrors = {
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type UpdateContactError = UpdateContactErrors[keyof UpdateContactErrors];
-
-export type UpdateContactResponses = {
-    /**
-     * Successful Response
-     */
-    200: ContactOut;
-};
-
-export type UpdateContactResponse = UpdateContactResponses[keyof UpdateContactResponses];
-
-export type ListProjectsData = {
+export type ListLocationsData = {
     body?: never;
     path?: never;
     query?: {
@@ -2297,44 +1994,70 @@ export type ListProjectsData = {
          * Status
          */
         status?: 'active' | 'inactive' | 'all';
-        /**
-         * Customer Id
-         */
-        customer_id?: string | null;
     };
-    url: '/api/projects';
+    url: '/api/locations';
 };
 
-export type ListProjectsErrors = {
+export type ListLocationsErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ListProjectsError = ListProjectsErrors[keyof ListProjectsErrors];
+export type ListLocationsError = ListLocationsErrors[keyof ListLocationsErrors];
 
-export type ListProjectsResponses = {
+export type ListLocationsResponses = {
     /**
      * Successful Response
      */
-    200: PageProjectOut;
+    200: PageEntryOut;
 };
 
-export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses];
+export type ListLocationsResponse = ListLocationsResponses[keyof ListLocationsResponses];
 
-export type CreateProjectData = {
-    body: ProjectCreate;
+export type CreateLocationData = {
+    body: EntryCreate;
     path?: never;
     query?: never;
-    url: '/api/projects';
+    url: '/api/locations';
 };
 
-export type CreateProjectErrors = {
+export type CreateLocationErrors = {
     /**
-     * Bad Request
+     * Conflict
      */
-    400: unknown;
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateLocationError = CreateLocationErrors[keyof CreateLocationErrors];
+
+export type CreateLocationResponses = {
+    /**
+     * Successful Response
+     */
+    201: EntryOut;
+};
+
+export type CreateLocationResponse = CreateLocationResponses[keyof CreateLocationResponses];
+
+export type UpdateLocationData = {
+    body: EntryUpdate;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/locations/{entry_id}';
+};
+
+export type UpdateLocationErrors = {
     /**
      * Not Found
      */
@@ -2349,30 +2072,101 @@ export type CreateProjectErrors = {
     422: HttpValidationError;
 };
 
-export type CreateProjectError = CreateProjectErrors[keyof CreateProjectErrors];
+export type UpdateLocationError = UpdateLocationErrors[keyof UpdateLocationErrors];
 
-export type CreateProjectResponses = {
+export type UpdateLocationResponses = {
     /**
      * Successful Response
      */
-    201: ProjectDetail;
+    200: EntryOut;
 };
 
-export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses];
+export type UpdateLocationResponse = UpdateLocationResponses[keyof UpdateLocationResponses];
 
-export type GetProjectData = {
+export type ListTeamsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/teams';
+};
+
+export type ListTeamsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTeamsError = ListTeamsErrors[keyof ListTeamsErrors];
+
+export type ListTeamsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTeamOut;
+};
+
+export type ListTeamsResponse = ListTeamsResponses[keyof ListTeamsResponses];
+
+export type CreateTeamData = {
+    body: TeamCreate;
+    path?: never;
+    query?: never;
+    url: '/api/teams';
+};
+
+export type CreateTeamErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTeamError = CreateTeamErrors[keyof CreateTeamErrors];
+
+export type CreateTeamResponses = {
+    /**
+     * Successful Response
+     */
+    201: TeamDetail;
+};
+
+export type CreateTeamResponse = CreateTeamResponses[keyof CreateTeamResponses];
+
+export type GetTeamData = {
     body?: never;
     path: {
         /**
-         * Project Id
+         * Team Id
          */
-        project_id: string;
+        team_id: string;
     };
     query?: never;
-    url: '/api/projects/{project_id}';
+    url: '/api/teams/{team_id}';
 };
 
-export type GetProjectErrors = {
+export type GetTeamErrors = {
     /**
      * Not Found
      */
@@ -2383,30 +2177,30 @@ export type GetProjectErrors = {
     422: HttpValidationError;
 };
 
-export type GetProjectError = GetProjectErrors[keyof GetProjectErrors];
+export type GetTeamError = GetTeamErrors[keyof GetTeamErrors];
 
-export type GetProjectResponses = {
+export type GetTeamResponses = {
     /**
      * Successful Response
      */
-    200: ProjectDetail;
+    200: TeamDetail;
 };
 
-export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses];
+export type GetTeamResponse = GetTeamResponses[keyof GetTeamResponses];
 
-export type UpdateProjectData = {
-    body: ProjectUpdate;
+export type UpdateTeamData = {
+    body: TeamUpdate;
     path: {
         /**
-         * Project Id
+         * Team Id
          */
-        project_id: string;
+        team_id: string;
     };
     query?: never;
-    url: '/api/projects/{project_id}';
+    url: '/api/teams/{team_id}';
 };
 
-export type UpdateProjectErrors = {
+export type UpdateTeamErrors = {
     /**
      * Not Found
      */
@@ -2421,30 +2215,30 @@ export type UpdateProjectErrors = {
     422: HttpValidationError;
 };
 
-export type UpdateProjectError = UpdateProjectErrors[keyof UpdateProjectErrors];
+export type UpdateTeamError = UpdateTeamErrors[keyof UpdateTeamErrors];
 
-export type UpdateProjectResponses = {
+export type UpdateTeamResponses = {
     /**
      * Successful Response
      */
-    200: ProjectDetail;
+    200: TeamDetail;
 };
 
-export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses];
+export type UpdateTeamResponse = UpdateTeamResponses[keyof UpdateTeamResponses];
 
-export type AddProjectMemberData = {
+export type AddTeamMemberData = {
     body: MemberAdd;
     path: {
         /**
-         * Project Id
+         * Team Id
          */
-        project_id: string;
+        team_id: string;
     };
     query?: never;
-    url: '/api/projects/{project_id}/members';
+    url: '/api/teams/{team_id}/members';
 };
 
-export type AddProjectMemberErrors = {
+export type AddTeamMemberErrors = {
     /**
      * Bad Request
      */
@@ -2463,34 +2257,34 @@ export type AddProjectMemberErrors = {
     422: HttpValidationError;
 };
 
-export type AddProjectMemberError = AddProjectMemberErrors[keyof AddProjectMemberErrors];
+export type AddTeamMemberError = AddTeamMemberErrors[keyof AddTeamMemberErrors];
 
-export type AddProjectMemberResponses = {
+export type AddTeamMemberResponses = {
     /**
      * Successful Response
      */
-    200: ProjectDetail;
+    200: TeamDetail;
 };
 
-export type AddProjectMemberResponse = AddProjectMemberResponses[keyof AddProjectMemberResponses];
+export type AddTeamMemberResponse = AddTeamMemberResponses[keyof AddTeamMemberResponses];
 
-export type RemoveProjectMemberData = {
+export type RemoveTeamMemberData = {
     body?: never;
     path: {
         /**
-         * Project Id
+         * Team Id
          */
-        project_id: string;
+        team_id: string;
         /**
          * User Id
          */
         user_id: string;
     };
     query?: never;
-    url: '/api/projects/{project_id}/members/{user_id}';
+    url: '/api/teams/{team_id}/members/{user_id}';
 };
 
-export type RemoveProjectMemberErrors = {
+export type RemoveTeamMemberErrors = {
     /**
      * Not Found
      */
@@ -2501,16 +2295,32 @@ export type RemoveProjectMemberErrors = {
     422: HttpValidationError;
 };
 
-export type RemoveProjectMemberError = RemoveProjectMemberErrors[keyof RemoveProjectMemberErrors];
+export type RemoveTeamMemberError = RemoveTeamMemberErrors[keyof RemoveTeamMemberErrors];
 
-export type RemoveProjectMemberResponses = {
+export type RemoveTeamMemberResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type RemoveProjectMemberResponse = RemoveProjectMemberResponses[keyof RemoveProjectMemberResponses];
+export type RemoveTeamMemberResponse = RemoveTeamMemberResponses[keyof RemoveTeamMemberResponses];
+
+export type GetOrganisationOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/organisation/options';
+};
+
+export type GetOrganisationOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OrganisationOptions;
+};
+
+export type GetOrganisationOptionsResponse = GetOrganisationOptionsResponses[keyof GetOrganisationOptionsResponses];
 
 export type ListTicketsData = {
     body?: never;
@@ -2545,9 +2355,13 @@ export type ListTicketsData = {
          */
         type?: Array<TicketType> | null;
         /**
-         * Project Id
+         * Team Id
          */
-        project_id?: string | null;
+        team_id?: string | null;
+        /**
+         * Department Id
+         */
+        department_id?: string | null;
         /**
          * Owner Id
          */
@@ -2602,6 +2416,10 @@ export type CreateTicketErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too Many Requests
+     */
+    429: unknown;
 };
 
 export type CreateTicketError = CreateTicketErrors[keyof CreateTicketErrors];
@@ -2640,23 +2458,30 @@ export type ListStaffResponses = {
 
 export type ListStaffResponse = ListStaffResponses[keyof ListStaffResponses];
 
-export type ListRaiseProjectsData = {
+export type ListRequestersData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/api/tickets/projects';
+    url: '/api/tickets/requesters';
 };
 
-export type ListRaiseProjectsResponses = {
+export type ListRequestersErrors = {
     /**
-     * Response List Raise Projects
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type ListRequestersResponses = {
+    /**
+     * Response List Requesters
      *
      * Successful Response
      */
-    200: Array<ProjectOption>;
+    200: Array<StaffOption>;
 };
 
-export type ListRaiseProjectsResponse = ListRaiseProjectsResponses[keyof ListRaiseProjectsResponses];
+export type ListRequestersResponse = ListRequestersResponses[keyof ListRequestersResponses];
 
 export type GetTicketData = {
     body?: never;
@@ -2933,7 +2758,12 @@ export type ListAssignableData = {
          */
         ticket_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Team Id
+         */
+        team_id?: string | null;
+    };
     url: '/api/tickets/{ticket_id}/assignable';
 };
 
@@ -3208,6 +3038,10 @@ export type AddMessageErrors = {
      * Validation Error
      */
     422: HttpValidationError;
+    /**
+     * Too Many Requests
+     */
+    429: unknown;
 };
 
 export type AddMessageError = AddMessageErrors[keyof AddMessageErrors];
@@ -3452,104 +3286,6 @@ export type MarkNotificationReadResponses = {
 };
 
 export type MarkNotificationReadResponse = MarkNotificationReadResponses[keyof MarkNotificationReadResponses];
-
-export type ListReviewEmailsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/inbound-emails';
-};
-
-export type ListReviewEmailsResponses = {
-    /**
-     * Response List Review Emails
-     *
-     * Successful Response
-     */
-    200: Array<InboundEmailOut>;
-};
-
-export type ListReviewEmailsResponse = ListReviewEmailsResponses[keyof ListReviewEmailsResponses];
-
-export type FileReviewEmailData = {
-    body: ReviewTicketIn;
-    path: {
-        /**
-         * Email Id
-         */
-        email_id: string;
-    };
-    query?: never;
-    url: '/api/inbound-emails/{email_id}/ticket';
-};
-
-export type FileReviewEmailErrors = {
-    /**
-     * Bad Request
-     */
-    400: unknown;
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Conflict
-     */
-    409: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type FileReviewEmailError = FileReviewEmailErrors[keyof FileReviewEmailErrors];
-
-export type FileReviewEmailResponses = {
-    /**
-     * Successful Response
-     */
-    200: ReviewResult;
-};
-
-export type FileReviewEmailResponse = FileReviewEmailResponses[keyof FileReviewEmailResponses];
-
-export type DismissReviewEmailData = {
-    body?: never;
-    path: {
-        /**
-         * Email Id
-         */
-        email_id: string;
-    };
-    query?: never;
-    url: '/api/inbound-emails/{email_id}/dismiss';
-};
-
-export type DismissReviewEmailErrors = {
-    /**
-     * Not Found
-     */
-    404: unknown;
-    /**
-     * Conflict
-     */
-    409: unknown;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type DismissReviewEmailError = DismissReviewEmailErrors[keyof DismissReviewEmailErrors];
-
-export type DismissReviewEmailResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DismissReviewEmailResponse = DismissReviewEmailResponses[keyof DismissReviewEmailResponses];
 
 export type ListSavedRepliesData = {
     body?: never;

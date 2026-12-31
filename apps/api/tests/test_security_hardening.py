@@ -76,7 +76,6 @@ def _raise_ticket(client: TestClient, world: World, title: str = "Broken"):
     return client.post(
         "/api/tickets",
         json={
-            "project_id": str(world.ticket_a.project_id),
             "title": title,
             "description": "d",
             "type": "BUG",
@@ -110,7 +109,7 @@ def test_replies_are_limited(
     assert (first.status_code, second.status_code) == (201, 429)
 
 
-def test_both_ways_of_inviting_share_one_limit(
+def test_invites_are_limited(
     client: TestClient,
     world: World,
     outbox: list[SentEmail],
@@ -124,8 +123,8 @@ def test_both_ways_of_inviting_share_one_limit(
         headers=csrf(client),
     )
     second = client.post(
-        f"/api/customers/{world.customer_a_company.id}/contacts",
-        json={"email": "m@company-a.example", "full_name": "M"},
+        "/api/users/invite",
+        json={"email": "m@t.example", "full_name": "M", "role": "CUSTOMER"},
         headers=csrf(client),
     )
     assert (first.status_code, second.status_code) == (201, 429)

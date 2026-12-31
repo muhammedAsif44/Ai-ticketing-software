@@ -106,7 +106,7 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-medium text-muted-foreground tabular-nums">
-            {ticket.number} · {ticket.project.customer_name} / {ticket.project.name}
+            {[ticket.number, ticket.team?.name].filter(Boolean).join(' · ')}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
           <div className="flex flex-wrap items-center gap-2">
@@ -290,19 +290,20 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
             <span className="text-muted-foreground">No due date</span>
           )}
         </Item>
-        <Item label="Project">
-          {isStaff(user) && can(user, 'projects', 'read') ? (
-            <Link
-              to="/projects/$projectId"
-              params={{ projectId: ticket.project.id }}
-              className="font-medium hover:underline"
-            >
-              {ticket.project.name}
+        <Item label="Team">
+          {isStaff(user) && ticket.team && can(user, 'organisation', 'read') ? (
+            <Link to="/organisation/teams/$teamId" params={{ teamId: ticket.team.id }} className="font-medium hover:underline">
+              {ticket.team.name}
             </Link>
           ) : (
-            ticket.project.name
+            <NameOrNone value={ticket.team} none="No team yet" />
           )}
-          <span className="block text-xs text-muted-foreground">{ticket.project.customer_name}</span>
+        </Item>
+        <Item label="Department">
+          <NameOrNone value={ticket.department} none="Not set" />
+        </Item>
+        <Item label="Location">
+          <NameOrNone value={ticket.location} none="Not set" />
         </Item>
         <Item label="Raised by">
           {ticket.created_by.full_name}
@@ -313,7 +314,7 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
         {ticket.resolved_at && <Item label="Resolved">{formatDateTime(ticket.resolved_at)}</Item>}
         {ticket.closed_at && <Item label="Closed">{formatDateTime(ticket.closed_at)}</Item>}
         {isStaff(user) && ticket.rating && (
-          <Item label="Customer rating">
+          <Item label="Requester rating">
             <RatingStars score={ticket.rating.score} />
             {ticket.rating.comment && (
               <span className="mt-1 block text-sm whitespace-pre-wrap">{ticket.rating.comment}</span>
@@ -324,6 +325,10 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
       {editable && <AssignDialog ticket={ticket} open={assigning} onOpenChange={setAssigning} />}
     </aside>
   )
+}
+
+function NameOrNone({ value, none }: { value: { name: string } | null; none: string }) {
+  return value ? value.name : <span className="text-muted-foreground">{none}</span>
 }
 
 function Item({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {

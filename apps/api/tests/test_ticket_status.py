@@ -32,7 +32,7 @@ LABEL = {
     S.NEW: "New",
     S.ASSIGNED: "Assigned",
     S.IN_PROGRESS: "In progress",
-    S.WAITING_CUSTOMER: "Waiting on customer",
+    S.WAITING_CUSTOMER: "Pending user",
     S.RESOLVED: "Resolved",
     S.CLOSED: "Closed",
 }
@@ -111,7 +111,7 @@ def test_status_is_read_again_before_a_move(db: Session, world: World) -> None:
     # Someone else resolved the ticket a moment ago; this copy is out of date.
     ticket = make_ticket(db, world, status=S.IN_PROGRESS, owner=world.agent_a)
     db.execute(update(Ticket).where(Ticket.id == ticket.id).values(status=S.RESOLVED))
-    with pytest.raises(RuleError, match="from Resolved to Waiting on customer"):
+    with pytest.raises(RuleError, match="from Resolved to Pending user"):
         tickets_service.change_status(db, world.agent_a, ticket, S.WAITING_CUSTOMER)
 
 

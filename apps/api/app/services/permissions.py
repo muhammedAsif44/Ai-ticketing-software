@@ -2,13 +2,13 @@
 
 Three built-in roles live here in code and cannot be changed, so nobody can
 lock everyone out:
-- Admin: everything, in every project.
-- Support staff: the default for AGENT accounts without a custom role.
-- Customer: fixed. A customer contact may see and raise their company's
-  tickets, and reply.
+- Admin: everything.
+- Support engineer: the default for AGENT accounts without a custom role.
+- Requester: fixed. May see and raise their own tickets, and reply. Stored as
+  CUSTOMER.
 
 Custom roles (table staff_roles) are for staff only. Each has its own rights
-and a ticket scope: TEAM (projects the person is on) or ALL (every project).
+and a ticket scope: TEAM (the person's teams) or ALL (every ticket).
 
 Rights say what someone may do. Which rows they see is decided separately,
 in app/services/access.py.
@@ -23,7 +23,7 @@ from app.models.enums import TicketScope, UserRole
 from app.services.errors import RuleError
 
 Module = Literal[
-    "tickets", "internal_notes", "customers", "projects", "users", "roles", "settings"
+    "tickets", "internal_notes", "organisation", "users", "roles", "settings"
 ]
 Action = Literal["read", "create", "update", "delete"]
 # The rights someone has: area -> actions. An area with no actions is left out.
@@ -66,21 +66,12 @@ MODULES: tuple[ModuleInfo, ...] = (
         },
     ),
     ModuleInfo(
-        "customers",
-        "Customers",
+        "organisation",
+        "Organisation",
         {
-            "read": "See customers and contacts",
-            "create": "Add customers and contacts",
-            "update": "Edit and deactivate customers and contacts",
-        },
-    ),
-    ModuleInfo(
-        "projects",
-        "Projects",
-        {
-            "read": "See projects",
-            "create": "Add projects",
-            "update": "Edit projects and their team",
+            "read": "See departments, locations and teams",
+            "create": "Add departments, locations and teams",
+            "update": "Edit them and change team members",
         },
     ),
     ModuleInfo(
@@ -117,15 +108,14 @@ ALL_RIGHTS: Perms = {module.key: frozenset(module.hints) for module in MODULES}
 SUPPORT_STAFF: Perms = {
     "tickets": frozenset(("read", "create", "update", "delete")),
     "internal_notes": frozenset(("read", "create")),
-    "customers": frozenset(("read",)),
-    "projects": frozenset(("read",)),
+    "organisation": frozenset(("read",)),
     "settings": frozenset(("read",)),
 }
 CUSTOMER: Perms = {"tickets": frozenset(("read", "create"))}
 
 ADMIN_NAME = "Admin"
-SUPPORT_NAME = "Support staff"
-CUSTOMER_NAME = "Customer"
+SUPPORT_NAME = "Support engineer"
+CUSTOMER_NAME = "Requester"
 RESERVED_NAMES = {ADMIN_NAME.lower(), SUPPORT_NAME.lower(), CUSTOMER_NAME.lower()}
 
 
@@ -195,8 +185,7 @@ def rights_of(role: UserRole, staff_role: StaffRole | None) -> Perms:
 
 
 def scope_of(role: UserRole, staff_role: StaffRole | None) -> TicketScope | None:
-    """Which projects' tickets a person sees. None for customers: they see
-    their own company's tickets."""
+    """Which tickets a person sees. None for requesters: only their own."""
     match role:
         case UserRole.ADMIN:
             return TicketScope.ALL
@@ -229,7 +218,7 @@ def reads_notes(user: User) -> bool:
     return user.role != UserRole.CUSTOMER and allows(user, "internal_notes", "read")
 
 
-def sees_every_project(user: User) -> bool:
+def sees_every_ticket(user: User) -> bool:
     return scope_of(user.role, user.staff_role) == TicketScope.ALL
 
 
@@ -247,8 +236,8 @@ def missing_rights(actor: User, perms: Perms, scope: TicketScope | None) -> list
         lacking = [_WORDS[a] for a in ACTIONS if a in wanted and a not in owned]
         if lacking:
             missing.append(f"{module.label} ({', '.join(lacking)})")
-    if scope == TicketScope.ALL and not sees_every_project(actor):
-        missing.append("tickets in every project")
+    if scope == TicketScope.ALL and not sees_every_ticket(actor):
+        missing.append("all tickets")
     return missing
 
 

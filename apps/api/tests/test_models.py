@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Customer, Project, Rating, Ticket, User
+from app.models import Rating, Team, Ticket, User
 from app.models.enums import (
     TicketPriority,
     TicketSource,
@@ -31,8 +31,8 @@ def user(db: Session) -> User:
 
 @pytest.fixture
 def make_ticket(db: Session, user: User) -> MakeTicket:
-    project = Project(customer=Customer(name="Test Co"), name="Test Project")
-    db.add(project)
+    team = Team(name="Test Team")
+    db.add(team)
 
     def make() -> Ticket:
         ticket = Ticket(
@@ -41,7 +41,7 @@ def make_ticket(db: Session, user: User) -> MakeTicket:
             type=TicketType.BUG,
             priority=TicketPriority.HIGH,
             source=TicketSource.MANUAL,
-            project=project,
+            team=team,
             created_by=user,
         )
         db.add(ticket)

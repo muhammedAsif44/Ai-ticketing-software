@@ -89,7 +89,6 @@ def test_new_rules_change_new_due_dates(
         "/api/tickets",
         headers=csrf(client),
         json={
-            "project_id": str(world.ticket_a.project_id),
             "title": "Down",
             "description": "All down",
             "type": "BUG",

@@ -19,11 +19,12 @@ from app.core.security import (
     new_one_time_token,
     verify_password,
 )
-from app.models import AuthToken, Contact, Customer, RefreshToken, User
+from app.models import AuthToken, Department, Location, RefreshToken, User
 from app.models.enums import AuthTokenPurpose, UserRole
 from app.schemas.auth import InviteRequest
-from app.services.access import can_sign_in
-from app.services.errors import ConflictError, NotFoundError
+from app.schemas.user import UserUpdate
+from app.services import directory
+from app.services.errors import ConflictError
 from app.services.unique import unique_or_raise
 
 # Two browser tabs may refresh at the same moment with the same token. The
@@ -41,10 +42,6 @@ EMAIL_TAKEN = "A user with this email already exists."
 class EmailTakenError(AuthError, ConflictError):
     def __init__(self) -> None:
         super().__init__(EMAIL_TAKEN)
-
-
-class CustomerNotFoundError(AuthError, NotFoundError):
-    pass
 
 
 @dataclass(frozen=True)
@@ -71,7 +68,7 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     """The user if email and password are right and the account may sign in."""
     user = find_user_by_email(db, email)
     ok, new_hash = verify_password(password, user.password_hash if user else None)
-    if user is None or not ok or not can_sign_in(db, user):
+    if user is None or not ok or not user.is_active:
         return None
     if new_hash is not None:
         user.password_hash = new_hash  # hashing settings got stronger
@@ -166,7 +163,7 @@ def rotate_session(db: Session, claims: TokenClaims) -> SessionTokens:
             end_session(db, row.family_id)
         raise InvalidTokenError("refresh token already used")
     user = db.get(User, row.user_id)
-    if user is None or not can_sign_in(db, user):
+    if user is None or not user.is_active:
         end_session(db, row.family_id)
         raise InvalidTokenError("user disabled")
     row.revoked_at = now
@@ -219,7 +216,7 @@ def _use_one_time_token(db: Session, token: str, purpose: AuthTokenPurpose) -> U
     ):
         raise AuthError("This link is invalid or has expired.")
     user = db.get(User, row.user_id)
-    if user is None or not can_sign_in(db, user):
+    if user is None or not user.is_active:
         raise AuthError("This link is invalid or has expired.")
     row.used_at = _now()
     return user
@@ -228,7 +225,7 @@ def _use_one_time_token(db: Session, token: str, purpose: AuthTokenPurpose) -> U
 def request_password_reset(db: Session, email: str) -> tuple[User, str] | None:
     """A reset token for an active user, or None. Callers must not reveal which."""
     user = find_user_by_email(db, email)
-    if user is None or not can_sign_in(db, user):
+    if user is None or not user.is_active:
         return None
     minutes = get_settings().password_reset_minutes
     token = _create_one_time_token(
@@ -260,16 +257,21 @@ def create_invited_user(
 
 
 def invite_user(db: Session, data: InviteRequest) -> tuple[User, str]:
-    customer: Customer | None = None
-    if data.role == UserRole.CUSTOMER:
-        assert data.customer_id is not None  # guaranteed by InviteRequest
-        customer = db.get(Customer, data.customer_id)
-        if customer is None or not customer.is_active:
-            raise CustomerNotFoundError("Customer not found.")
     user, token = create_invited_user(db, data.email, data.full_name, data.role)
-    if customer is not None:
-        db.add(Contact(customer=customer, user=user))
+    set_placement(db, user, data)
     return user, token
+
+
+def set_placement(db: Session, user: User, data: InviteRequest | UserUpdate) -> None:
+    """Department and location, for the fields that were sent."""
+    if "department_id" in data.model_fields_set:
+        user.department_id = data.department_id
+        if data.department_id is not None:
+            directory.active_entry(db, Department, data.department_id)
+    if "location_id" in data.model_fields_set:
+        user.location_id = data.location_id
+        if data.location_id is not None:
+            directory.active_entry(db, Location, data.location_id)
 
 
 def accept_invite(db: Session, token: str, password: str) -> None:

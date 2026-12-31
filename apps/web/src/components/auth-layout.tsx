@@ -39,10 +39,10 @@ export function AuthLayout({
         <div className="space-y-8">
           <div className="max-w-md space-y-3">
             <p className="text-3xl leading-tight font-semibold text-balance text-white">
-              Every customer request, tracked from first message to fix.
+              Every support request, tracked from first message to fix.
             </p>
             <p className="text-sm leading-relaxed">
-              Customers report issues, your team picks them up, and everyone can see where each
+              People report issues, support teams pick them up, and everyone can see where each
               ticket stands.
             </p>
           </div>

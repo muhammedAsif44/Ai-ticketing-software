@@ -16,6 +16,13 @@ from app.models.conversation import (
 )
 from app.models.customer import Contact, Customer
 from app.models.email import InboundEmail, OutboundEmail
+from app.models.organisation import (
+    Department,
+    Location,
+    NamedRecord,
+    Team,
+    TeamMember,
+)
 from app.models.project import Project, ProjectMember
 from app.models.role import StaffRole
 from app.models.settings import BusinessHours, PrioritySetting
@@ -30,9 +37,12 @@ __all__ = [
     "BusinessHours",
     "Contact",
     "Customer",
+    "Department",
     "InboundEmail",
+    "Location",
     "Message",
     "MessageMention",
+    "NamedRecord",
     "Notification",
     "OutboundEmail",
     "PrioritySetting",
@@ -43,6 +53,8 @@ __all__ = [
     "SavedReply",
     "StaffRole",
     "Tag",
+    "Team",
+    "TeamMember",
     "Ticket",
     "TicketAssignee",
     "TicketTag",

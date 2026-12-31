@@ -27,6 +27,7 @@ import { errorMessage } from '@/lib/api/client'
 import type { TicketDetail, TicketPriority, TicketRef, TicketType } from '@/lib/api/gen'
 import {
   assignTicketMutation,
+  getOrganisationOptionsOptions,
   listAssignableOptions,
   listMergeCandidatesOptions,
   mergeTicketMutation,
@@ -34,6 +35,7 @@ import {
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { showFormError } from '@/lib/forms'
+import { idOrNull, NONE, optionItems } from '@/lib/organisation'
 import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from '@/lib/tickets'
 import { ticketDescriptionField, ticketTitleField } from '@/lib/validation'
 
@@ -57,6 +59,8 @@ const editSchema = z.object({
   description: ticketDescriptionField,
   type: z.string().min(1, 'Choose a type.'),
   priority: z.string().min(1, 'Choose a priority.'),
+  department_id: z.string(),
+  location_id: z.string(),
   tags: z.array(z.string()),
 })
 type EditValues = z.infer<typeof editSchema>
@@ -78,6 +82,7 @@ export function EditTicketDialog({ ticket, open, onOpenChange }: DialogProps) {
 function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
   const queryClient = useQueryClient()
   const update = useMutation(updateTicketMutation())
+  const organisation = useQuery(getOrganisationOptionsOptions())
   const form = useForm<EditValues>({
     resolver: zodResolver(editSchema),
     defaultValues: {
@@ -86,6 +91,8 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
       type: ticket.type,
       priority: ticket.priority,
       tags: ticket.tags,
+      department_id: ticket.department?.id ?? NONE,
+      location_id: ticket.location?.id ?? NONE,
     },
   })
 
@@ -99,6 +106,8 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
           type: values.type as TicketType,
           priority: values.priority as TicketPriority,
           tags: values.tags,
+          department_id: idOrNull(values.department_id),
+          location_id: idOrNull(values.location_id),
         },
       })
       await invalidate(queryClient, ...TICKET_QUERIES)
@@ -131,6 +140,20 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
             description="A new priority moves the due date."
           />
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            control={form.control}
+            name="department_id"
+            label="Department"
+            items={optionItems(organisation.data?.departments, 'Not set', ticket.department)}
+          />
+          <SelectField
+            control={form.control}
+            name="location_id"
+            label="Location"
+            items={optionItems(organisation.data?.locations, 'Not set', ticket.location)}
+          />
+        </div>
         <TagsField control={form.control} name="tags" />
       </FieldGroup>
       <DialogFooter>
@@ -150,7 +173,7 @@ export function AssignDialog({ ticket, open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Owner and helpers</DialogTitle>
+          <DialogTitle>Team, owner and helpers</DialogTitle>
           <DialogDescription>
             The owner is responsible for {ticket.number}. Helpers work on it too.
           </DialogDescription>
@@ -163,7 +186,12 @@ export function AssignDialog({ ticket, open, onOpenChange }: DialogProps) {
 
 function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
   const queryClient = useQueryClient()
-  const staff = useQuery(listAssignableOptions({ path: { ticket_id: ticket.id } }))
+  const [team, setTeam] = useState(ticket.team?.id ?? NONE)
+  const organisation = useQuery(getOrganisationOptionsOptions())
+  const staff = useQuery({
+    ...listAssignableOptions({ path: { ticket_id: ticket.id }, query: { team_id: idOrNull(team) } }),
+    placeholderData: keepPreviousData,
+  })
   const assign = useMutation(assignTicketMutation())
   const [owner, setOwner] = useState(ticket.owner?.id ?? '')
   const [helpers, setHelpers] = useState(() => ticket.helpers.map((h) => h.id))
@@ -174,7 +202,11 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
     try {
       await assign.mutateAsync({
         path: { ticket_id: ticket.id },
-        body: { owner_id: owner || null, helper_ids: helpers.filter((id) => id !== owner) },
+        body: {
+          team_id: idOrNull(team),
+          owner_id: owner || null,
+          helper_ids: helpers.filter((id) => id !== owner),
+        },
       })
       await invalidate(queryClient, ...TICKET_QUERIES)
       toast.success('Saved.')
@@ -203,6 +235,15 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
   const people = staff.data
   const items = Object.fromEntries(people.map((p) => [p.id, p.full_name]))
   const others = people.filter((p) => p.id !== owner)
+  const teamItems = optionItems(organisation.data?.teams, 'No team', ticket.team)
+
+  /** People belong to teams, so a new team starts with nobody chosen. */
+  function moveTo(next: string) {
+    const back = next === (ticket.team?.id ?? NONE)
+    setTeam(next)
+    setOwner(back ? (ticket.owner?.id ?? '') : '')
+    setHelpers(back ? ticket.helpers.map((h) => h.id) : [])
+  }
 
   return (
     <form
@@ -213,9 +254,24 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
       }}
       className="grid gap-4"
     >
+      <Field>
+        <FieldLabel htmlFor="assign-team">Team</FieldLabel>
+        <Select items={teamItems} value={team} onValueChange={(value) => moveTo(value ?? NONE)}>
+          <SelectTrigger id="assign-team" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(teamItems).map(([id, name]) => (
+              <SelectItem key={id} value={id}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
       {people.length === 0 ? (
         <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          Nobody can work on this project yet. Add staff to the project team first.
+          Nobody is on this team yet. Add staff to the team first.
         </p>
       ) : (
         <>
@@ -234,12 +290,12 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
                 ))}
               </SelectContent>
             </Select>
-            <FieldDescription>Only staff who can work on {ticket.project.name} are listed.</FieldDescription>
+            <FieldDescription>Only staff who can work for the chosen team are listed.</FieldDescription>
           </Field>
           <fieldset className="grid gap-1">
             <legend className="mb-1 text-sm font-medium">Helpers (optional)</legend>
             {others.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nobody else can work on this project.</p>
+              <p className="text-sm text-muted-foreground">Nobody else is on this team.</p>
             ) : (
               others.map((p) => (
                 <label
@@ -271,7 +327,7 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
         <DialogClose render={<Button type="button" variant="outline" disabled={assign.isPending} />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={assign.isPending || people.length === 0}>
+        <Button type="submit" disabled={assign.isPending || staff.isPlaceholderData}>
           {assign.isPending ? 'Saving...' : 'Save'}
         </Button>
       </DialogFooter>
@@ -349,7 +405,7 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
       <DialogHeader>
         <DialogTitle>Merge {ticket.number}</DialogTitle>
         <DialogDescription>
-          Choose the open ticket in {ticket.project.name} that this one repeats.
+          Choose the open ticket from the same requester that this one repeats.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-3">
@@ -372,7 +428,7 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
           </p>
         ) : candidates.data.length === 0 ? (
           <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            No open ticket in this project matches.
+            No open ticket from this requester matches.
           </p>
         ) : (
           <div role="radiogroup" aria-label="Ticket to merge into" className="grid max-h-72 gap-1.5 overflow-y-auto p-0.5">

@@ -4,7 +4,7 @@ export type ListStatus = 'active' | 'inactive' | 'all'
 
 /**
  * Search part of the URL for list pages: ?page=2&search=acme&status=all.
- * Every field is optional, so links can just say <Link to="/customers">.
+ * Every field is optional, so links can just say <Link to="/organisation/teams">.
  * Bad values (a hand-edited URL) fall back to the default instead of failing.
  */
 export const listSearchSchema = z.object({

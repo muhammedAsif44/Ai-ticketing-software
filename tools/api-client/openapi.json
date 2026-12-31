@@ -371,7 +371,7 @@
           "users"
         ],
         "summary": "List Role Options",
-        "description": "Roles a staff account can have: Admin, Support staff, custom roles.",
+        "description": "Roles an account can have: Admin, Support engineer, Requester, custom.",
         "operationId": "list_role_options",
         "responses": {
           "200": {
@@ -479,11 +479,17 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict"
+          "400": {
+            "description": "Bad Request"
           },
           "404": {
             "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "429": {
+            "description": "Too Many Requests"
           },
           "422": {
             "description": "Validation Error",
@@ -666,13 +672,13 @@
         }
       }
     },
-    "/api/customers": {
+    "/api/departments": {
       "get": {
         "tags": [
-          "customers"
+          "organisation"
         ],
-        "summary": "List Customers",
-        "operationId": "list_customers",
+        "summary": "List Departments",
+        "operationId": "list_departments",
         "parameters": [
           {
             "name": "page",
@@ -730,7 +736,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_CustomerOut_"
+                  "$ref": "#/components/schemas/Page_EntryOut_"
                 }
               }
             }
@@ -749,16 +755,16 @@
       },
       "post": {
         "tags": [
-          "customers"
+          "organisation"
         ],
-        "summary": "Create Customer",
-        "operationId": "create_customer",
+        "summary": "Create Department",
+        "operationId": "create_department",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CustomerCreate"
+                "$ref": "#/components/schemas/EntryCreate"
               }
             }
           }
@@ -769,7 +775,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerOut"
+                  "$ref": "#/components/schemas/EntryOut"
                 }
               }
             }
@@ -790,66 +796,22 @@
         }
       }
     },
-    "/api/customers/{customer_id}": {
-      "get": {
-        "tags": [
-          "customers"
-        ],
-        "summary": "Get Customer",
-        "operationId": "get_customer",
-        "parameters": [
-          {
-            "name": "customer_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Customer Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomerOut"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/departments/{entry_id}": {
       "patch": {
         "tags": [
-          "customers"
+          "organisation"
         ],
-        "summary": "Update Customer",
-        "operationId": "update_customer",
+        "summary": "Update Department",
+        "operationId": "update_department",
         "parameters": [
           {
-            "name": "customer_id",
+            "name": "entry_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Customer Id"
+              "title": "Entry Id"
             }
           }
         ],
@@ -858,7 +820,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CustomerUpdate"
+                "$ref": "#/components/schemas/EntryUpdate"
               }
             }
           }
@@ -869,7 +831,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerOut"
+                  "$ref": "#/components/schemas/EntryOut"
                 }
               }
             }
@@ -893,24 +855,14 @@
         }
       }
     },
-    "/api/customers/{customer_id}/contacts": {
+    "/api/locations": {
       "get": {
         "tags": [
-          "customers"
+          "organisation"
         ],
-        "summary": "List Contacts",
-        "operationId": "list_contacts",
+        "summary": "List Locations",
+        "operationId": "list_locations",
         "parameters": [
-          {
-            "name": "customer_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Customer Id"
-            }
-          },
           {
             "name": "page",
             "in": "query",
@@ -967,13 +919,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_ContactOut_"
+                  "$ref": "#/components/schemas/Page_EntryOut_"
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not Found"
           },
           "422": {
             "description": "Validation Error",
@@ -989,29 +938,16 @@
       },
       "post": {
         "tags": [
-          "customers"
+          "organisation"
         ],
-        "summary": "Create Contact",
-        "description": "Adds the person and emails them an invite link to set a password.",
-        "operationId": "create_contact",
-        "parameters": [
-          {
-            "name": "customer_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Customer Id"
-            }
-          }
-        ],
+        "summary": "Create Location",
+        "operationId": "create_location",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ContactCreate"
+                "$ref": "#/components/schemas/EntryCreate"
               }
             }
           }
@@ -1022,13 +958,66 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactOut"
+                  "$ref": "#/components/schemas/EntryOut"
                 }
               }
             }
           },
-          "400": {
-            "description": "Bad Request"
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/locations/{entry_id}": {
+      "patch": {
+        "tags": [
+          "organisation"
+        ],
+        "summary": "Update Location",
+        "operationId": "update_location",
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryOut"
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found"
@@ -1049,70 +1038,13 @@
         }
       }
     },
-    "/api/contacts/{contact_id}": {
-      "patch": {
-        "tags": [
-          "customers"
-        ],
-        "summary": "Update Contact",
-        "description": "Edit a contact. is_active: false stops them signing in.",
-        "operationId": "update_contact",
-        "parameters": [
-          {
-            "name": "contact_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Contact Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ContactUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContactOut"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/projects": {
+    "/api/teams": {
       "get": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "List Projects",
-        "operationId": "list_projects",
+        "summary": "List Teams",
+        "operationId": "list_teams",
         "parameters": [
           {
             "name": "page",
@@ -1162,23 +1094,6 @@
               "default": "active",
               "title": "Status"
             }
-          },
-          {
-            "name": "customer_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Customer Id"
-            }
           }
         ],
         "responses": {
@@ -1187,7 +1102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_ProjectOut_"
+                  "$ref": "#/components/schemas/Page_TeamOut_"
                 }
               }
             }
@@ -1206,16 +1121,16 @@
       },
       "post": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "Create Project",
-        "operationId": "create_project",
+        "summary": "Create Team",
+        "operationId": "create_team",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectCreate"
+                "$ref": "#/components/schemas/TeamCreate"
               }
             }
           }
@@ -1226,16 +1141,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectDetail"
+                  "$ref": "#/components/schemas/TeamDetail"
                 }
               }
             }
-          },
-          "400": {
-            "description": "Bad Request"
-          },
-          "404": {
-            "description": "Not Found"
           },
           "409": {
             "description": "Conflict"
@@ -1253,22 +1162,22 @@
         }
       }
     },
-    "/api/projects/{project_id}": {
+    "/api/teams/{team_id}": {
       "get": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "Get Project",
-        "operationId": "get_project",
+        "summary": "Get Team",
+        "operationId": "get_team",
         "parameters": [
           {
-            "name": "project_id",
+            "name": "team_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Project Id"
+              "title": "Team Id"
             }
           }
         ],
@@ -1278,7 +1187,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectDetail"
+                  "$ref": "#/components/schemas/TeamDetail"
                 }
               }
             }
@@ -1300,19 +1209,19 @@
       },
       "patch": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "Update Project",
-        "operationId": "update_project",
+        "summary": "Update Team",
+        "operationId": "update_team",
         "parameters": [
           {
-            "name": "project_id",
+            "name": "team_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Project Id"
+              "title": "Team Id"
             }
           }
         ],
@@ -1321,7 +1230,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProjectUpdate"
+                "$ref": "#/components/schemas/TeamUpdate"
               }
             }
           }
@@ -1332,7 +1241,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectDetail"
+                  "$ref": "#/components/schemas/TeamDetail"
                 }
               }
             }
@@ -1356,23 +1265,23 @@
         }
       }
     },
-    "/api/projects/{project_id}/members": {
+    "/api/teams/{team_id}/members": {
       "post": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "Add Project Member",
-        "description": "Put a staff member (not a customer contact) on the project's team.",
-        "operationId": "add_project_member",
+        "summary": "Add Team Member",
+        "description": "Put a staff member on the team.",
+        "operationId": "add_team_member",
         "parameters": [
           {
-            "name": "project_id",
+            "name": "team_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Project Id"
+              "title": "Team Id"
             }
           }
         ],
@@ -1392,7 +1301,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectDetail"
+                  "$ref": "#/components/schemas/TeamDetail"
                 }
               }
             }
@@ -1419,22 +1328,22 @@
         }
       }
     },
-    "/api/projects/{project_id}/members/{user_id}": {
+    "/api/teams/{team_id}/members/{user_id}": {
       "delete": {
         "tags": [
-          "projects"
+          "organisation"
         ],
-        "summary": "Remove Project Member",
-        "operationId": "remove_project_member",
+        "summary": "Remove Team Member",
+        "operationId": "remove_team_member",
         "parameters": [
           {
-            "name": "project_id",
+            "name": "team_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Project Id"
+              "title": "Team Id"
             }
           },
           {
@@ -1468,13 +1377,35 @@
         }
       }
     },
+    "/api/organisation/options": {
+      "get": {
+        "tags": [
+          "organisation"
+        ],
+        "summary": "Get Organisation Options",
+        "description": "Departments, locations and (for staff) teams to choose from.",
+        "operationId": "get_organisation_options",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tickets": {
       "get": {
         "tags": [
           "tickets"
         ],
         "summary": "List Tickets",
-        "description": "One page of the tickets this person may see.\n\nsearch: a ticket number (1234 or TKT-1234), words, or part of a title.\nview: mine (I own or help; for customers, ones I raised), unassigned or\noverdue, each counting open tickets only.",
+        "description": "One page of the tickets this person may see.\n\nsearch: a ticket number (1234 or TKT-1234), words, or part of a title.\nview: mine (I own or help; for requesters, their own), unassigned or\noverdue, each counting open tickets only.",
         "operationId": "list_tickets",
         "parameters": [
           {
@@ -1586,7 +1517,7 @@
             }
           },
           {
-            "name": "project_id",
+            "name": "team_id",
             "in": "query",
             "required": false,
             "schema": {
@@ -1599,7 +1530,24 @@
                   "type": "null"
                 }
               ],
-              "title": "Project Id"
+              "title": "Team Id"
+            }
+          },
+          {
+            "name": "department_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
             }
           },
           {
@@ -1705,6 +1653,9 @@
           "404": {
             "description": "Not Found"
           },
+          "429": {
+            "description": "Too Many Requests"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1747,14 +1698,14 @@
         }
       }
     },
-    "/api/tickets/projects": {
+    "/api/tickets/requesters": {
       "get": {
         "tags": [
           "tickets"
         ],
-        "summary": "List Raise Projects",
-        "description": "Projects this person may raise a ticket in.",
-        "operationId": "list_raise_projects",
+        "summary": "List Requesters",
+        "description": "People a ticket can be raised for. Staff only.",
+        "operationId": "list_requesters",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1762,13 +1713,16 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ProjectOption"
+                    "$ref": "#/components/schemas/StaffOption"
                   },
                   "type": "array",
-                  "title": "Response List Raise Projects"
+                  "title": "Response List Requesters"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden"
           }
         }
       }
@@ -2180,7 +2134,7 @@
           "tickets"
         ],
         "summary": "List Assignable",
-        "description": "Staff who may own or help on this ticket.",
+        "description": "Staff who may own or help on this ticket, or would after moving it to\nteam_id.",
         "operationId": "list_assignable",
         "parameters": [
           {
@@ -2191,6 +2145,23 @@
               "type": "string",
               "format": "uuid",
               "title": "Ticket Id"
+            }
+          },
+          {
+            "name": "team_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Team Id"
             }
           }
         ],
@@ -2231,7 +2202,7 @@
           "tickets"
         ],
         "summary": "Confirm Fixed",
-        "description": "The customer confirms the fix: Resolved becomes Closed.",
+        "description": "The requester confirms the fix: Resolved becomes Closed.",
         "operationId": "confirm_fixed",
         "parameters": [
           {
@@ -2585,6 +2556,9 @@
           "413": {
             "description": "Content Too Large"
           },
+          "429": {
+            "description": "Too Many Requests"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2902,137 +2876,6 @@
         }
       }
     },
-    "/api/inbound-emails": {
-      "get": {
-        "tags": [
-          "email"
-        ],
-        "summary": "List Review Emails",
-        "description": "Emails from customer contacts that wait for staff to choose the project.",
-        "operationId": "list_review_emails",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/InboundEmailOut"
-                  },
-                  "type": "array",
-                  "title": "Response List Review Emails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/inbound-emails/{email_id}/ticket": {
-      "post": {
-        "tags": [
-          "email"
-        ],
-        "summary": "File Review Email",
-        "description": "Make a ticket from the email, in the chosen project.",
-        "operationId": "file_review_email",
-        "parameters": [
-          {
-            "name": "email_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Email Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReviewTicketIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReviewResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/inbound-emails/{email_id}/dismiss": {
-      "post": {
-        "tags": [
-          "email"
-        ],
-        "summary": "Dismiss Review Email",
-        "operationId": "dismiss_review_email",
-        "parameters": [
-          {
-            "name": "email_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Email Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "409": {
-            "description": "Conflict"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/saved-replies": {
       "get": {
         "tags": [
@@ -3315,6 +3158,18 @@
       },
       "AssignRequest": {
         "properties": {
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
           "owner_id": {
             "anyOf": [
               {
@@ -3343,7 +3198,7 @@
           "owner_id"
         ],
         "title": "AssignRequest",
-        "description": "The owner (one person) and helpers. Helpers replace the old list."
+        "description": "The team, owner (one person) and helpers. Helpers replace the old list."
       },
       "AttachmentLink": {
         "properties": {
@@ -3443,189 +3298,6 @@
         ],
         "title": "Body_add_message"
       },
-      "ContactCreate": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "full_name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Full Name"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          },
-          "job_title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Title"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "full_name"
-        ],
-        "title": "ContactCreate"
-      },
-      "ContactOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Customer Id"
-          },
-          "user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "User Id"
-          },
-          "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "full_name": {
-            "type": "string",
-            "title": "Full Name"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          },
-          "job_title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Title"
-          },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active"
-          },
-          "has_password": {
-            "type": "boolean",
-            "title": "Has Password"
-          },
-          "last_login_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Login At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "customer_id",
-          "user_id",
-          "email",
-          "full_name",
-          "phone",
-          "job_title",
-          "is_active",
-          "has_password",
-          "last_login_at"
-        ],
-        "title": "ContactOut"
-      },
-      "ContactUpdate": {
-        "properties": {
-          "full_name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Full Name"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          },
-          "job_title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Title"
-          },
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
-          }
-        },
-        "type": "object",
-        "title": "ContactUpdate",
-        "description": "Only the fields that are sent are changed. Send null to clear phone."
-      },
       "CurrentUser": {
         "properties": {
           "id": {
@@ -3644,7 +3316,7 @@
           "role": {
             "$ref": "#/components/schemas/UserRole"
           },
-          "customer_id": {
+          "department_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -3654,7 +3326,19 @@
                 "type": "null"
               }
             ],
-            "title": "Customer Id"
+            "title": "Department Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "role_label": {
             "type": "string",
@@ -3677,8 +3361,7 @@
               "enum": [
                 "tickets",
                 "internal_notes",
-                "customers",
-                "projects",
+                "organisation",
                 "users",
                 "roles",
                 "settings"
@@ -3704,13 +3387,15 @@
           "email",
           "full_name",
           "role",
+          "department_id",
+          "location_id",
           "role_label",
           "permissions",
           "ticket_scope"
         ],
         "title": "CurrentUser"
       },
-      "CustomerCreate": {
+      "EntryCreate": {
         "properties": {
           "name": {
             "type": "string",
@@ -3723,9 +3408,9 @@
         "required": [
           "name"
         ],
-        "title": "CustomerCreate"
+        "title": "EntryCreate"
       },
-      "CustomerOut": {
+      "EntryOut": {
         "properties": {
           "id": {
             "type": "string",
@@ -3740,13 +3425,9 @@
             "type": "boolean",
             "title": "Is Active"
           },
-          "contact_count": {
+          "people": {
             "type": "integer",
-            "title": "Contact Count"
-          },
-          "project_count": {
-            "type": "integer",
-            "title": "Project Count"
+            "title": "People"
           },
           "created_at": {
             "type": "string",
@@ -3759,13 +3440,12 @@
           "id",
           "name",
           "is_active",
-          "contact_count",
-          "project_count",
+          "people",
           "created_at"
         ],
-        "title": "CustomerOut"
+        "title": "EntryOut"
       },
-      "CustomerUpdate": {
+      "EntryUpdate": {
         "properties": {
           "name": {
             "anyOf": [
@@ -3793,7 +3473,7 @@
           }
         },
         "type": "object",
-        "title": "CustomerUpdate",
+        "title": "EntryUpdate",
         "description": "Only the fields that are sent are changed."
       },
       "HTTPValidationError": {
@@ -3882,86 +3562,6 @@
         ],
         "title": "HistoryEntry"
       },
-      "InboundEmailOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "from_address": {
-            "type": "string",
-            "title": "From Address"
-          },
-          "from_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "From Name"
-          },
-          "subject": {
-            "type": "string",
-            "title": "Subject"
-          },
-          "body": {
-            "type": "string",
-            "title": "Body"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "customer_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Customer Name"
-          },
-          "projects": {
-            "items": {
-              "$ref": "#/components/schemas/ProjectOption"
-            },
-            "type": "array",
-            "title": "Projects"
-          },
-          "received_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Received At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "from_address",
-          "from_name",
-          "subject",
-          "body",
-          "reason",
-          "customer_name",
-          "projects",
-          "received_at"
-        ],
-        "title": "InboundEmailOut",
-        "description": "An email waiting in the review list."
-      },
       "InviteAccept": {
         "properties": {
           "token": {
@@ -4000,7 +3600,7 @@
           "role": {
             "$ref": "#/components/schemas/UserRole"
           },
-          "customer_id": {
+          "department_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -4010,7 +3610,19 @@
                 "type": "null"
               }
             ],
-            "title": "Customer Id"
+            "title": "Department Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           },
           "staff_role_id": {
             "anyOf": [
@@ -4151,8 +3763,7 @@
             "enum": [
               "tickets",
               "internal_notes",
-              "customers",
-              "projects",
+              "organisation",
               "users",
               "roles",
               "settings"
@@ -4178,6 +3789,26 @@
           "actions"
         ],
         "title": "ModuleOut"
+      },
+      "NamedRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "NamedRef",
+        "description": "A team, department or location."
       },
       "NotificationList": {
         "properties": {
@@ -4268,73 +3899,63 @@
         ],
         "title": "NotificationOut"
       },
-      "Page_ContactOut_": {
+      "Option": {
         "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ContactOut"
-            },
-            "type": "array",
-            "title": "Items"
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
           },
-          "total": {
-            "type": "integer",
-            "title": "Total"
-          },
-          "page": {
-            "type": "integer",
-            "title": "Page"
-          },
-          "page_size": {
-            "type": "integer",
-            "title": "Page Size"
+          "name": {
+            "type": "string",
+            "title": "Name"
           }
         },
         "type": "object",
         "required": [
-          "items",
-          "total",
-          "page",
-          "page_size"
+          "id",
+          "name"
         ],
-        "title": "Page[ContactOut]"
+        "title": "Option"
       },
-      "Page_CustomerOut_": {
+      "OrganisationOptions": {
         "properties": {
-          "items": {
+          "departments": {
             "items": {
-              "$ref": "#/components/schemas/CustomerOut"
+              "$ref": "#/components/schemas/Option"
             },
             "type": "array",
-            "title": "Items"
+            "title": "Departments"
           },
-          "total": {
-            "type": "integer",
-            "title": "Total"
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array",
+            "title": "Locations"
           },
-          "page": {
-            "type": "integer",
-            "title": "Page"
-          },
-          "page_size": {
-            "type": "integer",
-            "title": "Page Size"
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array",
+            "title": "Teams"
           }
         },
         "type": "object",
         "required": [
-          "items",
-          "total",
-          "page",
-          "page_size"
+          "departments",
+          "locations",
+          "teams"
         ],
-        "title": "Page[CustomerOut]"
+        "title": "OrganisationOptions",
+        "description": "Active entries, for the pickers in forms and filters."
       },
-      "Page_ProjectOut_": {
+      "Page_EntryOut_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/ProjectOut"
+              "$ref": "#/components/schemas/EntryOut"
             },
             "type": "array",
             "title": "Items"
@@ -4359,7 +3980,38 @@
           "page",
           "page_size"
         ],
-        "title": "Page[ProjectOut]"
+        "title": "Page[EntryOut]"
+      },
+      "Page_TeamOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TeamOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[TeamOut]"
       },
       "Page_TicketListItem_": {
         "properties": {
@@ -4542,261 +4194,6 @@
         ],
         "title": "PriorityTarget"
       },
-      "ProjectCreate": {
-        "properties": {
-          "customer_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Customer Id"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "customer_id",
-          "name"
-        ],
-        "title": "ProjectCreate"
-      },
-      "ProjectDetail": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Customer Id"
-          },
-          "customer_name": {
-            "type": "string",
-            "title": "Customer Name"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active"
-          },
-          "member_count": {
-            "type": "integer",
-            "title": "Member Count"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/TeamMember"
-            },
-            "type": "array",
-            "title": "Members"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "customer_id",
-          "customer_name",
-          "name",
-          "description",
-          "is_active",
-          "member_count",
-          "created_at",
-          "members"
-        ],
-        "title": "ProjectDetail"
-      },
-      "ProjectOption": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "customer_name": {
-            "type": "string",
-            "title": "Customer Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "customer_name"
-        ],
-        "title": "ProjectOption",
-        "description": "A project someone may raise a ticket in."
-      },
-      "ProjectOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Customer Id"
-          },
-          "customer_name": {
-            "type": "string",
-            "title": "Customer Name"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active"
-          },
-          "member_count": {
-            "type": "integer",
-            "title": "Member Count"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "customer_id",
-          "customer_name",
-          "name",
-          "description",
-          "is_active",
-          "member_count",
-          "created_at"
-        ],
-        "title": "ProjectOut"
-      },
-      "ProjectRef": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "customer_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Customer Id"
-          },
-          "customer_name": {
-            "type": "string",
-            "title": "Customer Name"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "customer_id",
-          "customer_name"
-        ],
-        "title": "ProjectRef"
-      },
-      "ProjectUpdate": {
-        "properties": {
-          "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
-          }
-        },
-        "type": "object",
-        "title": "ProjectUpdate",
-        "description": "Only the fields that are sent are changed. Send null to clear description."
-      },
       "RatingIn": {
         "properties": {
           "score": {
@@ -4873,39 +4270,6 @@
         "type": "object",
         "title": "ReopenRequest"
       },
-      "ReviewResult": {
-        "properties": {
-          "ticket_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Ticket Id"
-          },
-          "number": {
-            "type": "string",
-            "title": "Number"
-          }
-        },
-        "type": "object",
-        "required": [
-          "ticket_id",
-          "number"
-        ],
-        "title": "ReviewResult"
-      },
-      "ReviewTicketIn": {
-        "properties": {
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "project_id"
-        ],
-        "title": "ReviewTicketIn"
-      },
       "RoleCreate": {
         "properties": {
           "name": {
@@ -4941,8 +4305,7 @@
               "enum": [
                 "tickets",
                 "internal_notes",
-                "customers",
-                "projects",
+                "organisation",
                 "users",
                 "roles",
                 "settings"
@@ -5054,8 +4417,7 @@
               "enum": [
                 "tickets",
                 "internal_notes",
-                "customers",
-                "projects",
+                "organisation",
                 "users",
                 "roles",
                 "settings"
@@ -5137,8 +4499,7 @@
                   "enum": [
                     "tickets",
                     "internal_notes",
-                    "customers",
-                    "projects",
+                    "organisation",
                     "users",
                     "roles",
                     "settings"
@@ -5283,7 +4644,76 @@
         ],
         "title": "StatusChange"
       },
-      "TeamMember": {
+      "TeamCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TeamCreate"
+      },
+      "TeamDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberOut"
+            },
+            "type": "array",
+            "title": "Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_active",
+          "people",
+          "created_at",
+          "description",
+          "members"
+        ],
+        "title": "TeamDetail"
+      },
+      "TeamMemberOut": {
         "properties": {
           "id": {
             "type": "string",
@@ -5297,9 +4727,6 @@
           "email": {
             "type": "string",
             "title": "Email"
-          },
-          "role": {
-            "$ref": "#/components/schemas/UserRole"
           },
           "role_label": {
             "type": "string",
@@ -5315,11 +4742,92 @@
           "id",
           "full_name",
           "email",
-          "role",
           "role_label",
           "is_active"
         ],
-        "title": "TeamMember"
+        "title": "TeamMemberOut"
+      },
+      "TeamOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "people": {
+            "type": "integer",
+            "title": "People"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_active",
+          "people",
+          "created_at",
+          "description"
+        ],
+        "title": "TeamOut"
+      },
+      "TeamUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "title": "TeamUpdate"
       },
       "TicketCounts": {
         "properties": {
@@ -5357,11 +4865,6 @@
       },
       "TicketCreate": {
         "properties": {
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
-          },
           "title": {
             "type": "string",
             "maxLength": 200,
@@ -5376,6 +4879,42 @@
           },
           "type": {
             "$ref": "#/components/schemas/TicketType"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "requester_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requester Id"
           },
           "priority": {
             "anyOf": [
@@ -5401,7 +4940,6 @@
         },
         "type": "object",
         "required": [
-          "project_id",
           "title",
           "description",
           "type"
@@ -5439,8 +4977,35 @@
           "source": {
             "$ref": "#/components/schemas/TicketSource"
           },
-          "project": {
-            "$ref": "#/components/schemas/ProjectRef"
+          "team": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "owner": {
             "anyOf": [
@@ -5561,7 +5126,9 @@
           "priority",
           "status",
           "source",
-          "project",
+          "team",
+          "department",
+          "location",
           "owner",
           "helpers",
           "tags",
@@ -5603,18 +5170,31 @@
           "type": {
             "$ref": "#/components/schemas/TicketType"
           },
-          "project_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Project Id"
+          "team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Name"
           },
-          "project_name": {
-            "type": "string",
-            "title": "Project Name"
+          "department_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name"
           },
-          "customer_name": {
+          "requester_name": {
             "type": "string",
-            "title": "Customer Name"
+            "title": "Requester Name"
           },
           "owner": {
             "anyOf": [
@@ -5661,9 +5241,9 @@
           "status",
           "priority",
           "type",
-          "project_id",
-          "project_name",
-          "customer_name",
+          "team_name",
+          "department_name",
+          "requester_name",
           "owner",
           "due_at",
           "created_at",
@@ -5862,6 +5442,30 @@
               }
             ],
             "title": "Tags"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           }
         },
         "type": "object",
@@ -5922,7 +5526,19 @@
             ],
             "title": "Last Login At"
           },
-          "customer_name": {
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "department_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -5931,7 +5547,30 @@
                 "type": "null"
               }
             ],
-            "title": "Customer Name"
+            "title": "Department Name"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "location_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Name"
           }
         },
         "type": "object",
@@ -5945,7 +5584,10 @@
           "is_active",
           "has_password",
           "last_login_at",
-          "customer_name"
+          "department_id",
+          "department_name",
+          "location_id",
+          "location_name"
         ],
         "title": "UserListItem"
       },
@@ -6005,11 +5647,35 @@
               }
             ],
             "title": "Is Active"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
           }
         },
         "type": "object",
         "title": "UserUpdate",
-        "description": "Only the fields that are sent are changed.\n\nTo change someone's role send `role`, and with AGENT also\n`staff_role_id` (empty means Support staff)."
+        "description": "Only the fields that are sent are changed.\n\nTo change someone's role send `role`, and with AGENT also\n`staff_role_id` (empty means Support engineer). Send null to clear a\ndepartment or location."
       },
       "ValidationError": {
         "properties": {

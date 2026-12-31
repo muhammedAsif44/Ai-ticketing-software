@@ -37,12 +37,12 @@ def _new_role(client: TestClient, **body: Any):
 # --- A role changes what someone may do ---
 
 
-def test_role_without_customer_rights_cannot_list_customers(
+def test_role_without_organisation_rights_cannot_list_teams(
     client: TestClient, db: Session, world: World
 ) -> None:
     _give(db, world.agent_a, _role(db, "Tickets only", {"tickets": ["update"]}))
     login(client, "agent@t.example")
-    assert client.get("/api/customers").status_code == 403
+    assert client.get("/api/teams").status_code == 403
     assert client.get("/api/tickets").status_code == 200
 
 
@@ -54,7 +54,7 @@ def test_role_with_user_rights_can_list_users(
     assert client.get("/api/users").status_code == 200
 
 
-def test_every_project_scope_sees_other_projects_tickets(
+def test_all_scope_sees_other_teams_tickets(
     client: TestClient, db: Session, world: World
 ) -> None:
     role = _role(db, "Supervisor", {"tickets": ["read"]}, TicketScope.ALL)
@@ -63,7 +63,7 @@ def test_every_project_scope_sees_other_projects_tickets(
     assert client.get(f"/api/tickets/{world.ticket_b.id}").status_code == 200
 
 
-def test_team_scope_still_hides_other_projects_tickets(
+def test_team_scope_still_hides_other_teams_tickets(
     client: TestClient, db: Session, world: World
 ) -> None:
     _give(db, world.agent_a, _role(db, "Helper", {"tickets": ["read"]}))
@@ -76,8 +76,8 @@ def test_me_lists_rights_and_role_name(
 ) -> None:
     login(client, "agent@t.example")
     me = client.get("/api/auth/me").json()
-    assert me["role_label"] == "Support staff"
-    assert me["permissions"]["customers"] == ["read"]
+    assert me["role_label"] == "Support engineer"
+    assert me["permissions"]["organisation"] == ["read"]
     _give(db, world.agent_a, _role(db, "Team lead", {"users": ["read"]}))
     me = client.get("/api/auth/me").json()
     assert me["role_label"] == "Team lead"
@@ -121,8 +121,8 @@ def test_list_shows_built_in_roles_then_custom_ones(
     body = client.get("/api/roles").json()
     assert [(r["name"], r["kind"], r["people"]) for r in body["roles"]] == [
         ("Admin", "admin", 1),
-        ("Support staff", "support", 1),  # the disabled agent counts too
-        ("Customer", "customer", 2),
+        ("Support engineer", "support", 1),  # the disabled agent counts too
+        ("Requester", "customer", 2),
         ("Team lead", "custom", 1),
     ]
     tickets = body["modules"][0]
@@ -145,12 +145,12 @@ def test_role_names_are_unique_ignoring_case(
 
 def test_built_in_role_names_are_reserved(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    assert _new_role(client, name="support staff").status_code == 409
+    assert _new_role(client, name="support engineer").status_code == 409
 
 
 def test_unused_actions_are_refused(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    response = _new_role(client, name="Bad", permissions={"customers": ["delete"]})
+    response = _new_role(client, name="Bad", permissions={"organisation": ["delete"]})
     assert response.status_code == 400
 
 
@@ -322,6 +322,7 @@ def test_role_options_for_the_user_form(
     options = client.get("/api/users/role-options").json()
     assert [(o["name"], o["role"], o["staff_role_id"]) for o in options] == [
         ("Admin", "ADMIN", None),
-        ("Support staff", "AGENT", None),
+        ("Support engineer", "AGENT", None),
+        ("Requester", "CUSTOMER", None),
         ("Team lead", "AGENT", str(role.id)),
     ]

@@ -4,18 +4,18 @@ import type { TicketListItem } from '@/lib/api/gen'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 
-/** One row per ticket: number, title, customer and owner on the left; badges on the right. */
+/** One row per ticket: number, title, team and owner on the left; badges on the right. */
 export function TicketList({
   tickets,
   label,
-  showCustomer = true,
-  forCustomer = false,
+  showRequester = true,
+  forRequester = false,
 }: {
   tickets: TicketListItem[]
   label: string
-  showCustomer?: boolean
-  /** The viewer is a customer: plain status names. */
-  forCustomer?: boolean
+  showRequester?: boolean
+  /** The viewer is a requester: plain status names. */
+  forRequester?: boolean
 }) {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label={label}>
@@ -28,8 +28,9 @@ export function TicketList({
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-medium text-muted-foreground tabular-nums">
-                {t.number}
-                {showCustomer ? ` · ${t.customer_name} / ${t.project_name}` : ` · ${t.project_name}`}
+                {[t.number, showRequester && t.requester_name, t.team_name ?? t.department_name]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
               <p className="truncate font-medium">{t.title}</p>
               <p className="truncate text-xs text-muted-foreground">
@@ -39,7 +40,7 @@ export function TicketList({
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
               {t.is_overdue && <OverdueBadge />}
               <PriorityBadge priority={t.priority} />
-              <StatusBadge status={t.status} customer={forCustomer} />
+              <StatusBadge status={t.status} customer={forRequester} />
               <time
                 dateTime={t.updated_at}
                 title={`Updated ${dateFormat.format(new Date(t.updated_at))}`}

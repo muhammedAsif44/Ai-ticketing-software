@@ -2,7 +2,7 @@ import { Check, Lightbulb } from 'lucide-react'
 import type { TicketStatus } from '@/lib/api/gen'
 import { cn } from '@/lib/utils'
 
-/** The road every ticket takes. "Waiting on customer" is a pause inside In progress. */
+/** The road every ticket takes. "Pending user" is a pause inside In progress. */
 const STEPS: { statuses: TicketStatus[]; staff: string; customer: string }[] = [
   { statuses: ['NEW'], staff: 'New', customer: 'Received' },
   { statuses: ['ASSIGNED'], staff: 'Assigned', customer: 'With an agent' },
@@ -24,7 +24,7 @@ export function TicketProgress({ status, customer }: { status: TicketStatus; cus
         const done = index < current || status === 'CLOSED'
         const now = index === current
         const label =
-          now && waiting ? (customer ? 'Waiting for you' : 'Waiting on customer') : customer ? step.customer : step.staff
+          now && waiting ? (customer ? 'Waiting for you' : 'Pending user') : customer ? step.customer : step.staff
         return (
           <li
             key={step.staff}
@@ -71,11 +71,11 @@ const NEXT_STEP: Record<TicketStatus, string> = {
   NEW: 'Give it an owner: press Assign to me in the ticket details, or Change to pick someone.',
   ASSIGNED: 'Press Start work when the owner begins, so everyone can see it is being handled.',
   IN_PROGRESS:
-    'Reply to the customer below. When the problem is solved, press Resolve and the customer is asked to confirm the fix.',
+    'Reply to the requester below. When the problem is solved, press Resolve and the requester is asked to confirm the fix.',
   WAITING_CUSTOMER:
-    'Waiting for the customer to answer. Their reply moves the ticket back to In progress by itself.',
+    'Waiting for the requester to answer. Their reply moves the ticket back to In progress by itself.',
   RESOLVED:
-    'Waiting for the customer to confirm the fix. It closes when they confirm, and reopens if they say it is not fixed.',
+    'Waiting for the requester to confirm the fix. It closes when they confirm, and reopens if they say it is not fixed.',
   CLOSED: 'Done. If the problem comes back, press Reopen.',
 }
 

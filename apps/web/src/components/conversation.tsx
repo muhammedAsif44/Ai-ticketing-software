@@ -93,7 +93,7 @@ function MessageItem({ message }: { message: MessageOut }) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="font-medium">{message.author.full_name}</span>
         <span className="text-xs text-muted-foreground">
-          {message.from_staff ? 'Support team' : 'Customer'}
+          {message.from_staff ? 'Support team' : 'Requester'}
         </span>
         {note && (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-200">
@@ -245,7 +245,7 @@ function Composer({
         <div role="group" aria-label="Message type" className="inline-flex rounded-lg border bg-background p-0.5">
           {(
             [
-              ['PUBLIC', 'Reply to customer', PenLine],
+              ['PUBLIC', 'Reply to requester', PenLine],
               ['INTERNAL', 'Internal note', Lock],
             ] as const
           ).map(([value, label, Icon]) => (

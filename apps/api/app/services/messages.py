@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.core.config import get_settings
-from app.models import Attachment, Message, ProjectMember, Ticket, User
+from app.models import Attachment, Message, Ticket, User
 from app.models.enums import MessageVisibility, TicketStatus, UserRole
 from app.schemas.message import AttachmentLink, AttachmentOut, MessageOut
 from app.schemas.ticket import PersonRef, StaffOption
@@ -38,15 +38,13 @@ def may_post(user: User, visibility: MessageVisibility) -> bool:
     return permissions.allows(user, "tickets", "create")
 
 
-def can_see_project(db: Session, user: User, project_id: uuid.UUID) -> bool:
-    """Active staff who can open this project's tickets."""
+def can_be_mentioned(db: Session, user: User, ticket: Ticket) -> bool:
+    """Active staff who can open this ticket."""
     if not user.is_active or user.role == UserRole.CUSTOMER:
         return False
     if not permissions.allows(user, "tickets", "read"):
         return False
-    if permissions.sees_every_project(user):
-        return True
-    return db.get(ProjectMember, (project_id, user.id)) is not None
+    return get_visible_ticket(db, user, ticket.id) is not None
 
 
 def _person(user: User) -> PersonRef:
@@ -136,8 +134,8 @@ def _mentioned(
     people: list[User] = []
     for user_id in wanted:
         user = found.get(user_id)
-        if user is None or not can_see_project(db, user, ticket.project_id):
-            raise RuleError("You can only mention staff who work on this project.")
+        if user is None or not can_be_mentioned(db, user, ticket):
+            raise RuleError("You can only mention staff who can see this ticket.")
         if visibility != PUBLIC and not permissions.reads_notes(user):
             raise RuleError(
                 f"{user.full_name} cannot see internal notes. "
@@ -254,5 +252,5 @@ def mentionable(db: Session, ticket: Ticket) -> list[StaffOption]:
             id=u.id, full_name=u.full_name, role_label=permissions.role_label(u)
         )
         for u in staff
-        if can_see_project(db, u, ticket.project_id)
+        if can_be_mentioned(db, u, ticket)
     ]

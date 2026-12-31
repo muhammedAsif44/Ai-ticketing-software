@@ -49,10 +49,16 @@ After `pnpm --filter api db:seed`, every sample user has the password `password1
 | Email | Role | Sees |
 |-------|------|------|
 | admin@ticketing.example | Admin | Everything, plus Users and Settings |
-| rahul@ticketing.example | Support staff | Acme and Globex projects |
-| sara@ticketing.example | Support staff | Globex project only |
-| john@acme.example | Customer | Acme Corp tickets only |
-| mary@globex.example | Customer | Globex Ltd tickets only |
+| rahul@ticketing.example | Support engineer | IT Helpdesk and Network Team tickets |
+| sara@ticketing.example | Support engineer | Network Team tickets |
+| john@acme.example | Requester (Finance) | Only tickets they raised |
+| mary@globex.example | Requester (Events) | Only tickets they raised |
+
+The sample data also has departments, locations, teams and a **Helpdesk manager**
+role (sees every ticket). A new portal or email ticket has no team yet: an Admin
+or Helpdesk manager picks one with **Change** on the ticket page. If your local
+database was seeded before departments and teams existed, add them under
+**Organisation** in the app.
 
 Open the app at http://localhost:5180 (not 127.0.0.1). Locally
 `apps/api/.env` sets `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none`: Chrome and

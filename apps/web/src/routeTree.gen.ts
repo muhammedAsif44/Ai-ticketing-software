@@ -15,13 +15,10 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppEmailReviewRouteImport } from './routes/_app/email-review'
 import { Route as AppForbiddenRouteImport } from './routes/_app/forbidden'
 import { Route as AppHelpRouteImport } from './routes/_app/help'
-import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers/index'
-import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers/$customerId'
-import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
-import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId'
+import { Route as AppOrganisationDepartmentsRouteImport } from './routes/_app/organisation/departments'
+import { Route as AppOrganisationLocationsRouteImport } from './routes/_app/organisation/locations'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsSavedRepliesRouteImport } from './routes/_app/settings/saved-replies'
@@ -30,6 +27,8 @@ import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/use
 import { Route as AppTicketsIndexRouteImport } from './routes/_app/tickets/index'
 import { Route as AppTicketsTicketIdRouteImport } from './routes/_app/tickets/$ticketId'
 import { Route as AppTicketsNewRouteImport } from './routes/_app/tickets/new'
+import { Route as AppOrganisationTeamsIndexRouteImport } from './routes/_app/organisation/teams/index'
+import { Route as AppOrganisationTeamsTeamIdRouteImport } from './routes/_app/organisation/teams/$teamId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -60,11 +59,6 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEmailReviewRoute = AppEmailReviewRouteImport.update({
-  id: '/email-review',
-  path: '/email-review',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppForbiddenRoute = AppForbiddenRouteImport.update({
   id: '/forbidden',
   path: '/forbidden',
@@ -75,26 +69,18 @@ const AppHelpRoute = AppHelpRouteImport.update({
   path: '/help',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCustomersIndexRoute = AppCustomersIndexRouteImport.update({
-  id: '/customers/',
-  path: '/customers/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCustomersCustomerIdRoute = AppCustomersCustomerIdRouteImport.update({
-  id: '/customers/$customerId',
-  path: '/customers/$customerId',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
-  id: '/projects/',
-  path: '/projects/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
-  id: '/projects/$projectId',
-  path: '/projects/$projectId',
-  getParentRoute: () => AppRoute,
-} as any)
+const AppOrganisationDepartmentsRoute =
+  AppOrganisationDepartmentsRouteImport.update({
+    id: '/organisation/departments',
+    path: '/organisation/departments',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppOrganisationLocationsRoute =
+  AppOrganisationLocationsRouteImport.update({
+    id: '/organisation/locations',
+    path: '/organisation/locations',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -135,6 +121,18 @@ const AppTicketsNewRoute = AppTicketsNewRouteImport.update({
   path: '/tickets/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrganisationTeamsIndexRoute =
+  AppOrganisationTeamsIndexRouteImport.update({
+    id: '/organisation/teams/',
+    path: '/organisation/teams/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppOrganisationTeamsTeamIdRoute =
+  AppOrganisationTeamsTeamIdRouteImport.update({
+    id: '/organisation/teams/$teamId',
+    path: '/organisation/teams/$teamId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -142,43 +140,41 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
   '/help': typeof AppHelpRoute
-  '/customers/$customerId': typeof AppCustomersCustomerIdRoute
-  '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/organisation/departments': typeof AppOrganisationDepartmentsRoute
+  '/organisation/locations': typeof AppOrganisationLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/tickets/new': typeof AppTicketsNewRoute
-  '/customers/': typeof AppCustomersIndexRoute
-  '/projects/': typeof AppProjectsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/tickets/': typeof AppTicketsIndexRoute
+  '/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/organisation/teams/': typeof AppOrganisationTeamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/email-review': typeof AppEmailReviewRoute
   '/forbidden': typeof AppForbiddenRoute
   '/help': typeof AppHelpRoute
   '/': typeof AppIndexRoute
-  '/customers/$customerId': typeof AppCustomersCustomerIdRoute
-  '/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/organisation/departments': typeof AppOrganisationDepartmentsRoute
+  '/organisation/locations': typeof AppOrganisationLocationsRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/tickets/new': typeof AppTicketsNewRoute
-  '/customers': typeof AppCustomersIndexRoute
-  '/projects': typeof AppProjectsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
   '/tickets': typeof AppTicketsIndexRoute
+  '/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/organisation/teams': typeof AppOrganisationTeamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -187,22 +183,21 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_app/email-review': typeof AppEmailReviewRoute
   '/_app/forbidden': typeof AppForbiddenRoute
   '/_app/help': typeof AppHelpRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
-  '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/_app/organisation/departments': typeof AppOrganisationDepartmentsRoute
+  '/_app/organisation/locations': typeof AppOrganisationLocationsRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
   '/_app/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/tickets/$ticketId': typeof AppTicketsTicketIdRoute
   '/_app/tickets/new': typeof AppTicketsNewRoute
-  '/_app/customers/': typeof AppCustomersIndexRoute
-  '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/tickets/': typeof AppTicketsIndexRoute
+  '/_app/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/_app/organisation/teams/': typeof AppOrganisationTeamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,43 +207,41 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/email-review'
     | '/forbidden'
     | '/help'
-    | '/customers/$customerId'
-    | '/projects/$projectId'
+    | '/organisation/departments'
+    | '/organisation/locations'
     | '/settings/roles'
     | '/settings/saved-replies'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
     | '/tickets/new'
-    | '/customers/'
-    | '/projects/'
     | '/settings/'
     | '/tickets/'
+    | '/organisation/teams/$teamId'
+    | '/organisation/teams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invite'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/email-review'
     | '/forbidden'
     | '/help'
     | '/'
-    | '/customers/$customerId'
-    | '/projects/$projectId'
+    | '/organisation/departments'
+    | '/organisation/locations'
     | '/settings/roles'
     | '/settings/saved-replies'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
     | '/tickets/new'
-    | '/customers'
-    | '/projects'
     | '/settings'
     | '/tickets'
+    | '/organisation/teams/$teamId'
+    | '/organisation/teams'
   id:
     | '__root__'
     | '/_app'
@@ -256,22 +249,21 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/_app/email-review'
     | '/_app/forbidden'
     | '/_app/help'
     | '/_app/'
-    | '/_app/customers/$customerId'
-    | '/_app/projects/$projectId'
+    | '/_app/organisation/departments'
+    | '/_app/organisation/locations'
     | '/_app/settings/roles'
     | '/_app/settings/saved-replies'
     | '/_app/settings/ticket-rules'
     | '/_app/settings/users'
     | '/_app/tickets/$ticketId'
     | '/_app/tickets/new'
-    | '/_app/customers/'
-    | '/_app/projects/'
     | '/_app/settings/'
     | '/_app/tickets/'
+    | '/_app/organisation/teams/$teamId'
+    | '/_app/organisation/teams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -326,13 +318,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/email-review': {
-      id: '/_app/email-review'
-      path: '/email-review'
-      fullPath: '/email-review'
-      preLoaderRoute: typeof AppEmailReviewRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/forbidden': {
       id: '/_app/forbidden'
       path: '/forbidden'
@@ -347,32 +332,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHelpRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/customers/': {
-      id: '/_app/customers/'
-      path: '/customers'
-      fullPath: '/customers/'
-      preLoaderRoute: typeof AppCustomersIndexRouteImport
+    '/_app/organisation/departments': {
+      id: '/_app/organisation/departments'
+      path: '/organisation/departments'
+      fullPath: '/organisation/departments'
+      preLoaderRoute: typeof AppOrganisationDepartmentsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/customers/$customerId': {
-      id: '/_app/customers/$customerId'
-      path: '/customers/$customerId'
-      fullPath: '/customers/$customerId'
-      preLoaderRoute: typeof AppCustomersCustomerIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/projects/': {
-      id: '/_app/projects/'
-      path: '/projects'
-      fullPath: '/projects/'
-      preLoaderRoute: typeof AppProjectsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/projects/$projectId': {
-      id: '/_app/projects/$projectId'
-      path: '/projects/$projectId'
-      fullPath: '/projects/$projectId'
-      preLoaderRoute: typeof AppProjectsProjectIdRouteImport
+    '/_app/organisation/locations': {
+      id: '/_app/organisation/locations'
+      path: '/organisation/locations'
+      fullPath: '/organisation/locations'
+      preLoaderRoute: typeof AppOrganisationLocationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/': {
@@ -431,45 +402,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTicketsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/organisation/teams/': {
+      id: '/_app/organisation/teams/'
+      path: '/organisation/teams'
+      fullPath: '/organisation/teams/'
+      preLoaderRoute: typeof AppOrganisationTeamsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/organisation/teams/$teamId': {
+      id: '/_app/organisation/teams/$teamId'
+      path: '/organisation/teams/$teamId'
+      fullPath: '/organisation/teams/$teamId'
+      preLoaderRoute: typeof AppOrganisationTeamsTeamIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
-  AppEmailReviewRoute: typeof AppEmailReviewRoute
   AppForbiddenRoute: typeof AppForbiddenRoute
   AppHelpRoute: typeof AppHelpRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppCustomersCustomerIdRoute: typeof AppCustomersCustomerIdRoute
-  AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
+  AppOrganisationDepartmentsRoute: typeof AppOrganisationDepartmentsRoute
+  AppOrganisationLocationsRoute: typeof AppOrganisationLocationsRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsSavedRepliesRoute: typeof AppSettingsSavedRepliesRoute
   AppSettingsTicketRulesRoute: typeof AppSettingsTicketRulesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppTicketsTicketIdRoute: typeof AppTicketsTicketIdRoute
   AppTicketsNewRoute: typeof AppTicketsNewRoute
-  AppCustomersIndexRoute: typeof AppCustomersIndexRoute
-  AppProjectsIndexRoute: typeof AppProjectsIndexRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTicketsIndexRoute: typeof AppTicketsIndexRoute
+  AppOrganisationTeamsTeamIdRoute: typeof AppOrganisationTeamsTeamIdRoute
+  AppOrganisationTeamsIndexRoute: typeof AppOrganisationTeamsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppEmailReviewRoute: AppEmailReviewRoute,
   AppForbiddenRoute: AppForbiddenRoute,
   AppHelpRoute: AppHelpRoute,
   AppIndexRoute: AppIndexRoute,
-  AppCustomersCustomerIdRoute: AppCustomersCustomerIdRoute,
-  AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
+  AppOrganisationDepartmentsRoute: AppOrganisationDepartmentsRoute,
+  AppOrganisationLocationsRoute: AppOrganisationLocationsRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsSavedRepliesRoute: AppSettingsSavedRepliesRoute,
   AppSettingsTicketRulesRoute: AppSettingsTicketRulesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppTicketsTicketIdRoute: AppTicketsTicketIdRoute,
   AppTicketsNewRoute: AppTicketsNewRoute,
-  AppCustomersIndexRoute: AppCustomersIndexRoute,
-  AppProjectsIndexRoute: AppProjectsIndexRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTicketsIndexRoute: AppTicketsIndexRoute,
+  AppOrganisationTeamsTeamIdRoute: AppOrganisationTeamsTeamIdRoute,
+  AppOrganisationTeamsIndexRoute: AppOrganisationTeamsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

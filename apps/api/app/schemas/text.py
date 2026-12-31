@@ -1,6 +1,8 @@
 """Text rules shared by the schemas."""
 
-from pydantic import AfterValidator
+from typing import Annotated
+
+from pydantic import AfterValidator, StringConstraints
 
 
 def _one_line(value: str) -> str:
@@ -12,3 +14,10 @@ def _one_line(value: str) -> str:
 
 # For titles and names: they end up in email headers, which are one line.
 OneLine = AfterValidator(_one_line)
+
+# A person's, team's or list entry's name.
+Name = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
+    OneLine,
+]

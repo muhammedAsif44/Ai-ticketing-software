@@ -17,20 +17,22 @@ from app.core.db import SessionLocal
 from app.core.security import hash_password
 from app.models import (
     ActivityLog,
-    Contact,
-    Customer,
+    Department,
+    Location,
     Message,
     Notification,
-    Project,
     Rating,
     SavedReply,
+    StaffRole,
     Tag,
+    Team,
     Ticket,
     User,
 )
 from app.models.enums import (
     MessageVisibility,
     TicketPriority,
+    TicketScope,
     TicketSource,
     TicketStatus,
     TicketType,
@@ -61,7 +63,7 @@ DUE_AFTER = {
 @dataclass
 class SampleTicket:
     title: str
-    project: Project
+    team: Team | None
     created_by: User
     priority: TicketPriority
     status: TicketStatus
@@ -102,29 +104,30 @@ def seed(db: Session) -> bool:
     )
     db.add_all([admin, rahul, sara, john, mary])
 
-    # --- Companies, contacts, projects ---
-    acme = Customer(name="Acme Corp")
-    globex = Customer(name="Globex Ltd")
-    db.add_all([acme, globex])
-    db.add_all(
-        [
-            Contact(customer=acme, user=john, job_title="IT Manager"),
-            Contact(customer=globex, user=mary, job_title="Product Owner"),
-        ]
+    # --- Departments, locations, teams ---
+    finance, events = (Department(name=n) for n in ("Finance", "Events"))
+    head_office, stadium = (Location(name=n) for n in ("Head Office", "Stadium"))
+    helpdesk = Team(name="IT Helpdesk", members=[rahul])
+    network = Team(name="Network Team", members=[rahul, sara])
+    db.add_all([finance, events, head_office, stadium, helpdesk, network])
+    # A role with every ticket in view, without admin rights.
+    db.add(
+        StaffRole(
+            name="Helpdesk manager",
+            description="Sees every ticket, assigns teams and watches progress.",
+            ticket_scope=TicketScope.ALL,
+            permissions={
+                "tickets": ["read", "create", "update", "delete"],
+                "internal_notes": ["read", "create"],
+                "organisation": ["read", "update"],
+                "users": ["read"],
+                "settings": ["read"],
+            },
+        )
     )
-    acme_portal = Project(
-        customer=acme,
-        name="Acme Web Portal",
-        description="Customer-facing web portal",
-        members=[rahul],
-    )
-    globex_app = Project(
-        customer=globex,
-        name="Globex Mobile App",
-        description="iOS and Android app",
-        members=[rahul, sara],
-    )
-    db.add_all([acme_portal, globex_app])
+    db.flush()
+    john.department_id, john.location_id = finance.id, head_office.id
+    mary.department_id, mary.location_id = events.id, stadium.id
 
     # --- Tags ---
     login, payment, ui, performance = (
@@ -135,30 +138,30 @@ def seed(db: Session) -> bool:
     # --- Tickets: a mix of every status and priority ---
     P, S, T, Src = TicketPriority, TicketStatus, TicketType, TicketSource
     samples = [
-        SampleTicket("Users cannot log in", acme_portal, john, P.CRITICAL, S.NEW,
+        SampleTicket("Users cannot log in", helpdesk, john, P.CRITICAL, S.NEW,
                      T.BUG, Src.PORTAL, 0, tags=(login,)),
-        SampleTicket("Payment page shows error 500", acme_portal, john, P.HIGH,
+        SampleTicket("Payment page shows error 500", helpdesk, john, P.HIGH,
                      S.ASSIGNED, T.BUG, Src.EMAIL, 1, owner=rahul,
                      tags=(payment,), custom_fields={"order_id": "A-5521"}),
-        SampleTicket("Add export to CSV", acme_portal, john, P.LOW, S.IN_PROGRESS,
+        SampleTicket("Add export to CSV", helpdesk, john, P.LOW, S.IN_PROGRESS,
                      T.FEATURE_REQUEST, Src.PORTAL, 6, owner=rahul),
-        SampleTicket("How do I reset a user password?", acme_portal, john, P.MEDIUM,
+        SampleTicket("How do I reset a user password?", helpdesk, john, P.MEDIUM,
                      S.WAITING_CUSTOMER, T.SUPPORT_QUESTION, Src.PORTAL, 3,
                      owner=rahul, tags=(login,)),
-        SampleTicket("Dashboard loads slowly", acme_portal, rahul, P.MEDIUM,
+        SampleTicket("Dashboard loads slowly", helpdesk, rahul, P.MEDIUM,
                      S.RESOLVED, T.BUG, Src.MANUAL, 9, owner=rahul,
                      tags=(performance,)),
-        SampleTicket("App crashes on startup (Android 15)", globex_app, mary,
+        SampleTicket("App crashes on startup (Android 15)", network, mary,
                      P.CRITICAL, S.IN_PROGRESS, T.BUG, Src.PORTAL, 2, owner=sara,
                      custom_fields={"app_version": "3.2.1", "device_count": 40}),
-        SampleTicket("Dark mode colours are wrong", globex_app, mary, P.LOW,
+        SampleTicket("Dark mode colours are wrong", network, mary, P.LOW,
                      S.CLOSED, T.BUG, Src.PORTAL, 20, owner=sara, tags=(ui,)),
-        SampleTicket("Push notifications arrive late", globex_app, mary, P.HIGH,
+        SampleTicket("Push notifications arrive late", network, mary, P.HIGH,
                      S.IN_PROGRESS, T.BUG, Src.EMAIL, 8, owner=rahul,
                      reopen_count=1),  # reopened once, and now overdue
-        SampleTicket("Add Apple Pay", globex_app, sara, P.MEDIUM, S.NEW,
+        SampleTicket("Add Apple Pay", network, sara, P.MEDIUM, S.NEW,
                      T.FEATURE_REQUEST, Src.MANUAL, 1, tags=(payment,)),
-        SampleTicket("Login button does nothing", acme_portal, john, P.HIGH,
+        SampleTicket("Login button does nothing", helpdesk, john, P.HIGH,
                      S.CLOSED, T.BUG, Src.PORTAL, 0, owner=rahul, tags=(login,)),
     ]  # fmt: skip
 
@@ -174,7 +177,9 @@ def seed(db: Session) -> bool:
             priority=s.priority,
             status=s.status,
             source=s.source,
-            project=s.project,
+            team=s.team,
+            department_id=s.created_by.department_id,
+            location_id=s.created_by.location_id,
             owner=s.owner,
             created_by=s.created_by,
             tags=list(s.tags),

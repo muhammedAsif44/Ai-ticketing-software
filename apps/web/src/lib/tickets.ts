@@ -8,12 +8,12 @@ export const STATUS_LABEL: Record<TicketStatus, string> = {
   NEW: 'New',
   ASSIGNED: 'Assigned',
   IN_PROGRESS: 'In progress',
-  WAITING_CUSTOMER: 'Waiting on customer',
+  WAITING_CUSTOMER: 'Pending user',
   RESOLVED: 'Resolved',
   CLOSED: 'Closed',
 }
 
-/** Plain names for customers: what the status means for them, not how staff work. */
+/** Plain names for requesters: what the status means for them, not how staff work. */
 export const CUSTOMER_STATUS_LABEL: Record<TicketStatus, string> = {
   NEW: 'Received',
   ASSIGNED: 'With an agent',
@@ -45,7 +45,7 @@ export const TYPE_LABEL: Record<TicketType, string> = {
 }
 
 export const SOURCE_LABEL: Record<TicketSource, string> = {
-  PORTAL: 'Customer portal',
+  PORTAL: 'Portal',
   EMAIL: 'Email',
   MANUAL: 'Added by staff',
 }
@@ -81,7 +81,7 @@ export function moveLabel(from: TicketStatus, to: TicketStatus): string {
       if (DONE.includes(from)) return 'Reopen'
       return from === 'WAITING_CUSTOMER' ? 'Resume work' : 'Start work'
     case 'WAITING_CUSTOMER':
-      return 'Wait for customer'
+      return 'Wait for user'
     case 'RESOLVED':
       return 'Resolve'
     case 'CLOSED':

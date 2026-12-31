@@ -1,8 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
 import {
   Building2,
-  FolderKanban,
-  Inbox,
+  MapPin,
+  Network,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
@@ -34,11 +34,11 @@ export const meQuery = queryOptions({
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: 'Admin',
   AGENT: 'Staff',
-  CUSTOMER: 'Customer',
+  CUSTOMER: 'Requester',
 }
 
 /** Areas and actions of the rights table (app/services/permissions.py). */
-export type Module = 'tickets' | 'internal_notes' | 'customers' | 'projects' | 'users' | 'roles' | 'settings'
+export type Module = 'tickets' | 'internal_notes' | 'organisation' | 'users' | 'roles' | 'settings'
 export type Action = 'read' | 'create' | 'update' | 'delete'
 
 /** True when this person's role gives them the right. The API checks again. */
@@ -50,13 +50,13 @@ export function can(user: CurrentUser, module: Module, action: Action): boolean 
 export type AppPath =
   | '/'
   | '/tickets'
-  | '/customers'
-  | '/projects'
+  | '/organisation/departments'
+  | '/organisation/locations'
+  | '/organisation/teams'
   | '/settings/users'
   | '/settings/roles'
   | '/settings/ticket-rules'
   | '/settings/saved-replies'
-  | '/email-review'
   | '/help'
 
 export type NavLink = {
@@ -99,15 +99,14 @@ export const NAV: readonly NavSection[] = [
     entries: [
       { to: '/', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
-      // Staff only: customers never have the right to edit tickets.
-      { to: '/email-review', label: 'Email review', icon: Inbox, need: ['tickets', 'update'] },
       {
-        id: 'customers',
-        label: 'Customers',
+        id: 'organisation',
+        label: 'Organisation',
         icon: Building2,
         children: [
-          { to: '/customers', label: 'All customers', icon: Building2, need: ['customers', 'read'] },
-          { to: '/projects', label: 'Projects', icon: FolderKanban, need: ['projects', 'read'] },
+          { to: '/organisation/teams', label: 'Teams', icon: Network, need: ['organisation', 'read'] },
+          { to: '/organisation/departments', label: 'Departments', icon: Building2, need: ['organisation', 'read'] },
+          { to: '/organisation/locations', label: 'Locations', icon: MapPin, need: ['organisation', 'read'] },
         ],
       },
       { to: '/help', label: 'Help & guide', icon: LifeBuoy },

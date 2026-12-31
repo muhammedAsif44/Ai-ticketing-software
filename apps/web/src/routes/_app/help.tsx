@@ -35,20 +35,20 @@ const STAFF_TOPICS: Topic[] = [
         <TicketProgress status="IN_PROGRESS" customer={false} />
         <ol className="list-decimal space-y-1 pl-5">
           <li>
-            <b>New</b>: a customer raised it on the portal or by email. Nobody owns it yet.
+            <b>New</b>: someone raised it on the portal or by email. Nobody owns it yet.
           </li>
           <li>
             <b>Assigned</b>: someone owns it. Press <i>Assign to me</i> or <i>Change</i> on the ticket.
           </li>
           <li>
-            <b>In progress</b>: the owner pressed <i>Start work</i>. Use <i>Wait for customer</i> when you need an
+            <b>In progress</b>: the owner pressed <i>Start work</i>. Use <i>Wait for user</i> when you need an
             answer from them. Their reply moves it back to In progress by itself.
           </li>
           <li>
-            <b>Resolved</b>: you pressed <i>Resolve</i>. The customer is asked to confirm the fix.
+            <b>Resolved</b>: you pressed <i>Resolve</i>. The requester is asked to confirm the fix.
           </li>
           <li>
-            <b>Closed</b>: the customer confirmed. They can rate the help, or reopen it if the problem comes back.
+            <b>Closed</b>: the requester confirmed. They can rate the help, or reopen it if the problem comes back.
           </li>
         </ol>
         <p>Every ticket page shows this bar and a green Next step box that says what to do now.</p>
@@ -62,16 +62,16 @@ const STAFF_TOPICS: Topic[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          <b>Reply</b> goes to the customer by email and on the portal.
+          <b>Reply</b> goes to the requester by email and on the portal.
         </li>
         <li>
-          <b>Internal note</b> is for the team only. Customers never see it.
+          <b>Internal note</b> is for staff only. Requesters never see it.
         </li>
         <li>
           <b>Saved replies</b>: insert a ready answer from the reply box.
         </li>
         <li>
-          <b>Edit</b> changes title, priority, type and tags. <b>Merge</b> folds a duplicate into another ticket.
+          <b>Edit</b> changes title, priority, type, department, location and tags. <b>Merge</b> folds a duplicate into another ticket.
         </li>
         <li>The tabs on the Tickets page show how many tickets wait in each view. Start with Overdue.</li>
       </ul>
@@ -79,31 +79,27 @@ const STAFF_TOPICS: Topic[] = [
   },
   {
     id: 'email',
-    title: 'Customer emails',
+    title: 'Email',
     show: (user) => staff(user) && can(user, 'tickets', 'update'),
-    link: { to: '/email-review', label: 'Open Email review' },
     body: (
       <ul className="list-disc space-y-1 pl-5">
-        <li>Customers write to your support address. Only saved customer contacts are read.</li>
-        <li>If their company has one active project, a ticket is made right away.</li>
+        <li>People write to your support address. Only registered, active users are read.</li>
+        <li>A new email becomes a ticket raised by the sender.</li>
         <li>A reply to one of our ticket emails is added to that ticket.</li>
-        <li>
-          If the company has several projects, or none, the email waits in <b>Email review</b>. Choose the project and
-          press <i>Create ticket</i>, or <i>Dismiss</i> it.
-        </li>
       </ul>
     ),
   },
   {
-    id: 'customers',
-    title: 'Customers and projects',
-    show: (user) => staff(user) && can(user, 'customers', 'read'),
-    link: { to: '/customers', label: 'Open customers' },
+    id: 'organisation',
+    title: 'Teams, departments and locations',
+    show: (user) => staff(user) && can(user, 'organisation', 'read'),
+    link: { to: '/organisation/teams', label: 'Open teams' },
     body: (
       <ul className="list-disc space-y-1 pl-5">
-        <li>A customer is a client company. Its contacts are the people who sign in and raise tickets.</li>
-        <li>Each ticket belongs to one project. Add staff to a project team so they can work on its tickets.</li>
-        <li>Deactivating a company or contact stops sign-in but keeps every ticket and message.</li>
+        <li>A team is a support group. Add staff to it so they can work on its tickets.</li>
+        <li>Move a ticket to a team with <i>Change</i> next to the owner on the ticket page.</li>
+        <li>Departments and locations describe the person who raised the ticket.</li>
+        <li>Deactivating one removes it from the choices but keeps every ticket.</li>
       </ul>
     ),
   },
@@ -116,7 +112,7 @@ const STAFF_TOPICS: Topic[] = [
       <ul className="list-disc space-y-1 pl-5">
         <li>A role is a set of rights: View, Add, Edit and Delete for each area, like a door-access list.</li>
         <li>
-          <i>Tickets they see</i> decides whether a role sees every ticket or only tickets in projects they are on.
+          <i>Tickets they see</i> decides whether a role sees every ticket or only its teams' tickets.
         </li>
         <li>Built-in roles cannot change. Press Make a copy to start a custom role from one.</li>
         <li>Give a person a role on the Users page.</li>
@@ -148,7 +144,7 @@ const STAFF_TOPICS: Topic[] = [
   },
 ]
 
-const CUSTOMER_TOPICS: Topic[] = [
+const REQUESTER_TOPICS: Topic[] = [
   {
     id: 'raise',
     title: 'Ask for help',
@@ -156,7 +152,7 @@ const CUSTOMER_TOPICS: Topic[] = [
     link: { to: '/tickets', label: 'Open my tickets' },
     body: (
       <p>
-        Press <i>New ticket</i>, choose the project, and describe the problem. You can add screenshots. You can also
+        Press <i>New ticket</i> and describe the problem. You can add screenshots. You can also
         send an email to our support address and it becomes a ticket.
       </p>
     ),
@@ -190,7 +186,7 @@ const CUSTOMER_TOPICS: Topic[] = [
 
 function HelpPage() {
   const { user } = Route.useRouteContext()
-  const topics = (staff(user) ? STAFF_TOPICS : CUSTOMER_TOPICS).filter((topic) => topic.show(user))
+  const topics = (staff(user) ? STAFF_TOPICS : REQUESTER_TOPICS).filter((topic) => topic.show(user))
   return (
     <>
       <PageHeader

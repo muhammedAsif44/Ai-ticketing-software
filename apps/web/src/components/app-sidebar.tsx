@@ -37,7 +37,7 @@ const ROW = 'h-9 data-active:[&>svg]:text-sidebar-primary'
 
 /**
  * Left menu, in labelled sections (Workspace, Administration). Shows only the
- * pages this user's role may open. Groups such as Customers, Users & access
+ * pages this user's role may open. Groups such as Organisation, Users & access
  * and Settings open and close; the one holding the current page
  * opens by itself. When the menu is shrunk to icons, a section shows its
  * pages in a small pop-out menu instead. The signed-in account sits at the

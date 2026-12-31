@@ -3,22 +3,19 @@
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Contact, Customer, StaffRole, User
+from app.models import Department, Location, StaffRole, TeamMember, User
 from app.models.enums import UserRole
 from app.schemas.auth import CurrentUser, InviteRequest
 from app.schemas.common import ListParams, Page
 from app.schemas.user import UserListItem, UserUpdate
 from app.services import auth as auth_service
 from app.services import permissions
-from app.services.access import customer_id_of, visible_customers
 from app.services.auth import end_all_sessions
 from app.services.errors import NotFoundError, RuleError
 from app.services.paging import matches, paginate, with_status
-
-STAFF_ROLES = {UserRole.ADMIN, UserRole.AGENT}
 
 
 def set_active(db: Session, user: User, active: bool) -> None:
@@ -28,14 +25,16 @@ def set_active(db: Session, user: User, active: bool) -> None:
         end_all_sessions(db, user.id)
 
 
+def _names(
+    db: Session, model: type[Department] | type[Location], ids: set[uuid.UUID | None]
+) -> dict[uuid.UUID | None, str]:
+    rows = db.execute(select(model.id, model.name).where(model.id.in_(ids - {None})))
+    return {row[0]: row[1] for row in rows.tuples()}
+
+
 def users_out(db: Session, users: Sequence[User]) -> list[UserListItem]:
-    customer_ids = [u.id for u in users if u.role == UserRole.CUSTOMER]
-    rows = db.execute(
-        select(Contact.user_id, Customer.name)
-        .join(Customer, Customer.id == Contact.customer_id)
-        .where(Contact.user_id.in_(customer_ids))
-    ).tuples()
-    companies = {user_id: name for user_id, name in rows}
+    departments = _names(db, Department, {u.department_id for u in users})
+    locations = _names(db, Location, {u.location_id for u in users})
     return [
         UserListItem(
             id=u.id,
@@ -47,39 +46,19 @@ def users_out(db: Session, users: Sequence[User]) -> list[UserListItem]:
             is_active=u.is_active,
             has_password=u.password_hash is not None,
             last_login_at=u.last_login_at,
-            customer_name=companies.get(u.id),
+            department_id=u.department_id,
+            department_name=departments.get(u.department_id),
+            location_id=u.location_id,
+            location_name=locations.get(u.location_id),
         )
         for u in users
     ]
 
 
-def _visible_contact_ids(viewer: User) -> Select[tuple[uuid.UUID]]:
-    """User ids of the contacts at companies this person may see."""
-    companies = visible_customers(viewer).with_only_columns(Customer.id)
-    return select(Contact.user_id).where(Contact.customer_id.in_(companies))
-
-
-def _ensure_visible(db: Session, actor: User, person: User) -> None:
-    """A contact of a company the actor may not see is "not found"."""
-    if person.role != UserRole.CUSTOMER or permissions.sees_every_project(actor):
-        return
-    query = _visible_contact_ids(actor).where(Contact.user_id == person.id)
-    if db.scalar(query) is None:
-        raise NotFoundError("User not found.")
-
-
 def list_users(
-    db: Session, viewer: User, params: ListParams, role: UserRole | None = None
+    db: Session, params: ListParams, role: UserRole | None = None
 ) -> Page[UserListItem]:
     query = with_status(select(User), User.is_active, params.status)
-    if not permissions.sees_every_project(viewer):
-        # Staff are listed for everyone; contacts only for visible companies.
-        query = query.where(
-            or_(
-                User.role != UserRole.CUSTOMER,
-                User.id.in_(_visible_contact_ids(viewer)),
-            )
-        )
     if role is not None:
         query = query.where(User.role == role)
     if params.search:
@@ -99,14 +78,15 @@ def list_users(
     )
 
 
-def current_user_out(db: Session, user: User) -> CurrentUser:
+def current_user_out(user: User) -> CurrentUser:
     """The signed-in person, with what they may do."""
     return CurrentUser(
         id=user.id,
         email=user.email,
         full_name=user.full_name,
         role=user.role,
-        customer_id=customer_id_of(db, user),
+        department_id=user.department_id,
+        location_id=user.location_id,
         role_label=permissions.role_label(user),
         permissions=permissions.to_json(permissions.effective(user)),
         ticket_scope=permissions.scope_of(user.role, user.staff_role),
@@ -148,10 +128,6 @@ def invite(db: Session, actor: User, data: InviteRequest) -> tuple[User, str]:
     """A new account without a password, and the token for its invite link."""
     staff_role = _staff_role(db, data.staff_role_id)
     _ensure_can_give(actor, data.role, staff_role)
-    if data.customer_id is not None:
-        query = visible_customers(actor).where(Customer.id == data.customer_id)
-        if db.scalar(query) is None:
-            raise auth_service.CustomerNotFoundError("Customer not found.")
     user, token = auth_service.invite_user(db, data)
     user.staff_role = staff_role
     db.flush()
@@ -162,7 +138,6 @@ def update_user(db: Session, actor: User, user_id: uuid.UUID, data: UserUpdate) 
     user = db.get(User, user_id)
     if user is None:
         raise NotFoundError("User not found.")
-    _ensure_visible(db, actor, user)
     is_self = user.id == actor.id
     if data.role == UserRole.ADMIN and actor.role != UserRole.ADMIN:
         raise RuleError("Only an admin can make someone an admin.")
@@ -176,13 +151,13 @@ def update_user(db: Session, actor: User, user_id: uuid.UUID, data: UserUpdate) 
     ):
         if is_self:
             raise RuleError("You cannot change your own role.")
-        if user.role not in STAFF_ROLES or data.role not in STAFF_ROLES:
-            # A customer user belongs to a company; staff do not.
-            raise RuleError("Role can only change between staff roles.")
         staff_role = _staff_role(db, data.staff_role_id)
         _ensure_can_give(actor, data.role, staff_role)
         user.role = data.role
         user.staff_role = staff_role
+        if data.role == UserRole.CUSTOMER:  # requesters are on no team
+            db.execute(delete(TeamMember).where(TeamMember.user_id == user.id))
+    auth_service.set_placement(db, user, data)
     if data.full_name is not None:
         user.full_name = data.full_name
     if data.is_active is not None:

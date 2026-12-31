@@ -2,7 +2,7 @@
 
 Rules for every event:
 - The person who made the change is not told about it.
-- Customers never hear about internal notes (email_out.queue refuses too).
+- Requesters never hear about internal notes (email_out.queue refuses too).
 - Emails are only written here; they are sent after the commit.
 """
 
@@ -39,11 +39,19 @@ def _people(users: Iterable[User], actor: User | None) -> list[User]:
 
 
 def _team(db: Session, ticket: Ticket) -> list[User]:
-    """The project team; admins if the project has no team yet."""
-    members = [u for u in ticket.project.members if _is_staff(u)]
-    if members:
-        return members
-    return list(db.scalars(select(User).where(User.role == UserRole.ADMIN)))
+    """The ticket's team. Without one (or with an empty one), the people who
+    see every ticket, so someone can give it a team."""
+    if ticket.team is not None:
+        members = [u for u in ticket.team.members if _is_staff(u)]
+        if members:
+            return members
+    staff = db.scalars(select(User).where(User.role != UserRole.CUSTOMER))
+    return [
+        u
+        for u in staff
+        if permissions.sees_every_ticket(u)
+        and permissions.allows(u, "tickets", "update")
+    ]
 
 
 def _workers(db: Session, ticket: Ticket) -> list[User]:
@@ -52,7 +60,7 @@ def _workers(db: Session, ticket: Ticket) -> list[User]:
     return people or _team(db, ticket)
 
 
-def _customer(ticket: Ticket) -> list[User]:
+def _requester(ticket: Ticket) -> list[User]:
     creator = ticket.created_by
     return [creator] if creator.role == UserRole.CUSTOMER else []
 
@@ -95,7 +103,7 @@ def _tell(
 def ticket_created(db: Session, ticket: Ticket, actor: User) -> None:
     number = ticket.display_number
     body = (
-        f"{actor.full_name} raised a new ticket on {ticket.project.name}.\n\n"
+        f"{ticket.created_by.full_name} has a new ticket.\n\n"
         f"{ticket.title}\n\n{ticket.description}"
     )
     for user in _people(_team(db, ticket), actor):
@@ -108,11 +116,11 @@ def ticket_created(db: Session, ticket: Ticket, actor: User) -> None:
             ticket.title,
             email=(f"New ticket: {ticket.title}", body),
         )
-    for customer in _customer(ticket):
-        # A receipt the customer can reply to. No in-app line: they did it.
+    for requester in _requester(ticket):
+        # A receipt they can reply to. No in-app line for their own ticket.
         email_out.queue(
             db,
-            to=customer,
+            to=requester,
             ticket=ticket,
             subject=f"We received your ticket: {ticket.title}",
             body=(
@@ -151,6 +159,24 @@ def ticket_assigned(
                 f"You are helping on: {ticket.title}",
                 f"{actor.full_name} added you as a helper on {number}.\n\n"
                 f"{ticket.title}",
+            ),
+        )
+
+
+def ticket_moved(db: Session, ticket: Ticket, actor: User) -> None:
+    """Moved to a team with no owner yet: tell that team."""
+    number = ticket.display_number
+    for user in _people(_team(db, ticket), actor):
+        _tell(
+            db,
+            user,
+            ticket,
+            "ticket.moved",
+            f"{number}: moved to your team",
+            ticket.title,
+            email=(
+                f"Moved to your team: {ticket.title}",
+                f"{actor.full_name} moved {number} to your team.\n\n{ticket.title}",
             ),
         )
 
@@ -197,7 +223,7 @@ def message_added(
             )
         return
     if _is_staff(actor):
-        recipients, title = _customer(ticket), f"{number}: new reply from support"
+        recipients, title = _requester(ticket), f"{number}: new reply from support"
     else:
         recipients, title = _workers(db, ticket), f"{number}: {actor.full_name} replied"
     for user in _people(recipients, actor):
@@ -220,7 +246,7 @@ def message_added(
 
 def ticket_resolved(db: Session, ticket: Ticket, actor: User | None) -> None:
     number = ticket.display_number
-    for user in _people(_customer(ticket), actor):
+    for user in _people(_requester(ticket), actor):
         _tell(
             db,
             user,

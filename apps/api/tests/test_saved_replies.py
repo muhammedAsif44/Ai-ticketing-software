@@ -80,7 +80,7 @@ def _reply(title: str, shared: bool) -> dict[str, Any]:
 
 
 def test_sharing_needs_the_settings_right(client: TestClient, world: World) -> None:
-    login(client, "agent@t.example")  # built-in Support staff: settings view only
+    login(client, "agent@t.example")  # built-in Support engineer: settings view only
     response = client.post(URL, headers=csrf(client), json=_reply("Hi", True))
     assert response.status_code == 400
     assert "share" in response.json()["detail"]
@@ -103,7 +103,7 @@ def test_shared_reply_is_locked_without_the_right(
     _may_share(db, world)
     login(client, "agent@t.example")
     shared = _create(client, "Team answer", shared=True)
-    world.agent_a.staff_role = None  # back to Support staff
+    world.agent_a.staff_role = None  # back to Support engineer
     db.flush()
     assert client.get(URL).json()[0]["can_edit"] is False
     url = f"{URL}/{shared['id']}"

@@ -32,7 +32,7 @@ class TicketSummary(BaseModel):
     title: str
     status: TicketStatus
     priority: TicketPriority
-    project_id: uuid.UUID
+    team_id: uuid.UUID | None
     due_at: datetime | None
     created_at: datetime
 
@@ -51,9 +51,9 @@ class TicketListItem(BaseModel):
     status: TicketStatus
     priority: TicketPriority
     type: TicketType
-    project_id: uuid.UUID
-    project_name: str
-    customer_name: str
+    team_name: str | None
+    department_name: str | None
+    requester_name: str
     owner: PersonRef | None
     due_at: datetime | None
     created_at: datetime
@@ -68,7 +68,7 @@ class TicketCounts(BaseModel):
     unassigned: int
     overdue: int
     resolved_this_week: int
-    # Open tickets I own or help on. For a customer: open tickets they raised.
+    # Open tickets I own or help on. For a requester: their open tickets.
     mine: int
 
 
@@ -76,11 +76,11 @@ class StaffOption(PersonRef):
     role_label: str
 
 
-class ProjectRef(BaseModel):
+class NamedRef(BaseModel):
+    """A team, department or location."""
+
     id: uuid.UUID
     name: str
-    customer_id: uuid.UUID
-    customer_name: str
 
 
 class TicketRef(BaseModel):
@@ -119,7 +119,9 @@ class TicketDetail(BaseModel):
     priority: TicketPriority
     status: TicketStatus
     source: TicketSource
-    project: ProjectRef
+    team: NamedRef | None
+    department: NamedRef | None
+    location: NamedRef | None
     owner: PersonRef | None
     helpers: list[PersonRef]
     tags: list[str]
@@ -133,17 +135,21 @@ class TicketDetail(BaseModel):
     is_overdue: bool
     reopen_count: int
     merged_into: TicketRef | None
-    # Statuses this person may move the ticket to now. Empty for customers.
+    # Statuses this person may move the ticket to now. Empty for requesters.
     allowed_statuses: list[TicketStatus]
     rating: RatingOut | None
 
 
 class TicketCreate(BaseModel):
-    project_id: uuid.UUID
     title: Title
     description: Description
     type: TicketType
-    # Staff only. Customers' tickets start as MEDIUM.
+    # Left out: the requester's own department and location.
+    department_id: uuid.UUID | None = None
+    location_id: uuid.UUID | None = None
+    # Staff only: the person the ticket is for. Left out: yourself.
+    requester_id: uuid.UUID | None = None
+    # Staff only. Requesters' tickets start as MEDIUM.
     priority: TicketPriority | None = None
     # Staff only.
     tags: Tags = []
@@ -157,11 +163,16 @@ class TicketUpdate(BaseModel):
     type: TicketType | None = None
     priority: TicketPriority | None = None
     tags: Tags | None = None
+    # Send null to clear.
+    department_id: uuid.UUID | None = None
+    location_id: uuid.UUID | None = None
 
 
 class AssignRequest(BaseModel):
-    """The owner (one person) and helpers. Helpers replace the old list."""
+    """The team, owner (one person) and helpers. Helpers replace the old list."""
 
+    # Left out: the team stays. The owner may be empty only after a team change.
+    team_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None
     helper_ids: Annotated[list[uuid.UUID], Field(max_length=20)] = []
 
@@ -183,11 +194,3 @@ class HistoryEntry(BaseModel):
     actor: PersonRef | None
     details: dict[str, Any]
     created_at: datetime
-
-
-class ProjectOption(BaseModel):
-    """A project someone may raise a ticket in."""
-
-    id: uuid.UUID
-    name: str
-    customer_name: str

@@ -63,7 +63,7 @@ class EmailStatus(StrEnum):
 class InboundStatus(StrEnum):
     REPLY_ADDED = "REPLY_ADDED"  # added to an existing ticket
     TICKET_CREATED = "TICKET_CREATED"
-    NEEDS_REVIEW = "NEEDS_REVIEW"  # staff must choose the project
+    NEEDS_REVIEW = "NEEDS_REVIEW"  # no longer set; old rows may have it
     IGNORED = "IGNORED"  # auto-reply, loop, unknown sender...
     REJECTED = "REJECTED"  # looked like a reply, but failed a check
-    DISMISSED = "DISMISSED"  # staff looked at it and threw it away
+    DISMISSED = "DISMISSED"  # no longer set; old rows may have it

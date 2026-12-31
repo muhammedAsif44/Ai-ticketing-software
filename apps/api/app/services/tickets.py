@@ -14,12 +14,13 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.models import (
     Attachment,
-    Customer,
+    Department,
+    Location,
     Message,
-    Project,
-    ProjectMember,
     Rating,
     Tag,
+    Team,
+    TeamMember,
     Ticket,
     User,
 )
@@ -31,9 +32,8 @@ from app.models.enums import (
     UserRole,
 )
 from app.schemas.ticket import (
+    NamedRef,
     PersonRef,
-    ProjectOption,
-    ProjectRef,
     RatingOut,
     StaffOption,
     TicketCreate,
@@ -41,8 +41,15 @@ from app.schemas.ticket import (
     TicketRef,
     TicketUpdate,
 )
-from app.services import activity, notify, permissions, ticket_rules, ticket_status
-from app.services.access import get_visible_ticket, visible_projects, visible_tickets
+from app.services import (
+    activity,
+    directory,
+    notify,
+    permissions,
+    ticket_rules,
+    ticket_status,
+)
+from app.services.access import get_visible_ticket, visible_tickets
 from app.services.errors import ConflictError, NotFoundError, RuleError
 
 S = TicketStatus
@@ -63,6 +70,10 @@ def _person(user: User) -> PersonRef:
     return PersonRef(id=user.id, full_name=user.full_name)
 
 
+def _ref(record: Team | Department | Location | None) -> NamedRef | None:
+    return None if record is None else NamedRef(id=record.id, name=record.name)
+
+
 def _may_edit(user: User) -> bool:
     return user.role != UserRole.CUSTOMER and permissions.allows(
         user, "tickets", "update"
@@ -70,7 +81,6 @@ def _may_edit(user: User) -> bool:
 
 
 def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
-    project = ticket.project
     merged = ticket.merged_into
     allowed = (
         ticket_status.next_statuses(ticket.status, ticket.owner_id is not None)
@@ -86,12 +96,9 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
         priority=ticket.priority,
         status=ticket.status,
         source=ticket.source,
-        project=ProjectRef(
-            id=project.id,
-            name=project.name,
-            customer_id=project.customer_id,
-            customer_name=project.customer.name,
-        ),
+        team=_ref(ticket.team),
+        department=_ref(ticket.department),
+        location=_ref(ticket.location),
         owner=None if ticket.owner is None else _person(ticket.owner),
         helpers=[
             _person(u) for u in sorted(ticket.assignees, key=lambda u: u.full_name)
@@ -127,20 +134,6 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
     )
 
 
-def raise_options(db: Session, user: User) -> list[ProjectOption]:
-    """Active projects of active customers that this person may see."""
-    query = (
-        visible_projects(user)
-        .join(Customer, Customer.id == Project.customer_id)
-        .where(Project.is_active, Customer.is_active)
-        .order_by(func.lower(Customer.name), func.lower(Project.name), Project.id)
-    )
-    return [
-        ProjectOption(id=p.id, name=p.name, customer_name=p.customer.name)
-        for p in db.scalars(query)
-    ]
-
-
 def search_tags(db: Session, text: str | None) -> list[str]:
     query = select(Tag.name).order_by(Tag.name).limit(20)
     if text:
@@ -151,58 +144,61 @@ def search_tags(db: Session, text: str | None) -> list[str]:
 # --- Who may work on a ticket ---
 
 
-def can_work_on(db: Session, user: User, project_id: uuid.UUID) -> bool:
-    """Active staff with the edit right, who can see the project."""
+def can_work_on(db: Session, user: User, team_id: uuid.UUID | None) -> bool:
+    """Active staff with the edit right, on the team (if the ticket has one).
+    People who see every ticket may work on any of them."""
     if not user.is_active or user.role == UserRole.CUSTOMER:
         return False
     if not permissions.allows(user, "tickets", "update"):
         return False
-    if permissions.sees_every_project(user):
+    if team_id is None or permissions.sees_every_ticket(user):
         return True
-    return db.get(ProjectMember, (project_id, user.id)) is not None
+    return db.get(TeamMember, (team_id, user.id)) is not None
 
 
-def _assignable(db: Session, ticket: Ticket, user_id: uuid.UUID) -> User:
+def _assignable(db: Session, team_id: uuid.UUID | None, user_id: uuid.UUID) -> User:
     user = db.get(User, user_id)
     if user is None or user.role == UserRole.CUSTOMER:
         raise RuleError("Only staff can work on tickets.")
     if not user.is_active:
         raise RuleError(f"{user.full_name} is deactivated.")
-    if not can_work_on(db, user, ticket.project_id):
+    if not can_work_on(db, user, team_id):
         raise RuleError(
-            f"{user.full_name} cannot work on this project. "
-            "Add them to the project team first."
+            f"{user.full_name} is not on this team. Add them to the team first."
         )
     return user
 
 
+def _active_people(db: Session, *, staff_only: bool) -> list[User]:
+    query = select(User).where(User.is_active)
+    if staff_only:
+        query = query.where(User.role != UserRole.CUSTOMER)
+    return list(db.scalars(query.order_by(func.lower(User.full_name), User.id)))
+
+
+def staff_option(user: User) -> StaffOption:
+    return StaffOption(
+        id=user.id,
+        full_name=user.full_name,
+        role_label=permissions.role_label(user),
+    )
+
+
 def all_staff(db: Session) -> list[StaffOption]:
     """Active staff, for the owner filter of the ticket list."""
-    staff = db.scalars(
-        select(User)
-        .where(User.is_active, User.role != UserRole.CUSTOMER)
-        .order_by(func.lower(User.full_name), User.id)
-    )
-    return [
-        StaffOption(
-            id=u.id, full_name=u.full_name, role_label=permissions.role_label(u)
-        )
-        for u in staff
-    ]
+    return [staff_option(u) for u in _active_people(db, staff_only=True)]
 
 
-def assignable_staff(db: Session, ticket: Ticket) -> list[StaffOption]:
-    staff = db.scalars(
-        select(User)
-        .where(User.is_active, User.role != UserRole.CUSTOMER)
-        .order_by(func.lower(User.full_name), User.id)
-    )
+def requester_options(db: Session) -> list[StaffOption]:
+    """Active people staff may raise a ticket for."""
+    return [staff_option(u) for u in _active_people(db, staff_only=False)]
+
+
+def assignable_staff(db: Session, team_id: uuid.UUID | None) -> list[StaffOption]:
     return [
-        StaffOption(
-            id=u.id, full_name=u.full_name, role_label=permissions.role_label(u)
-        )
-        for u in staff
-        if can_work_on(db, u, ticket.project_id)
+        staff_option(u)
+        for u in _active_people(db, staff_only=True)
+        if can_work_on(db, u, team_id)
     ]
 
 
@@ -230,12 +226,22 @@ def create_ticket(
     *,
     source: TicketSource | None = None,
 ) -> Ticket:
-    project = db.scalar(visible_projects(user).where(Project.id == data.project_id))
-    if project is None:
-        raise NotFoundError("Project not found.")
-    if not project.is_active or not project.customer.is_active:
-        raise RuleError("This project does not take new tickets.")
     is_customer = user.role == UserRole.CUSTOMER
+    requester = user
+    if data.requester_id not in (None, user.id):
+        if is_customer:
+            raise RuleError("You can only raise tickets for yourself.")
+        found = db.get(User, data.requester_id)
+        if found is None or not found.is_active:
+            raise RuleError("Choose an active person as the requester.")
+        requester = found
+    department_id = data.department_id or requester.department_id
+    location_id = data.location_id or requester.location_id
+    # Only a picked entry is checked; the requester's own is taken as it is.
+    if data.department_id is not None:
+        directory.active_entry(db, Department, data.department_id)
+    if data.location_id is not None:
+        directory.active_entry(db, Location, data.location_id)
     priority = (
         TicketPriority.MEDIUM if is_customer or data.priority is None else data.priority
     )
@@ -247,8 +253,9 @@ def create_ticket(
         priority=priority,
         source=source or (TicketSource.PORTAL if is_customer else TicketSource.MANUAL),
         status=S.NEW,
-        project=project,
-        created_by=user,
+        department_id=department_id,
+        location_id=location_id,
+        created_by=requester,
         created_at=now,
         updated_at=now,
         due_at=ticket_rules.due_for(db, priority, now),
@@ -266,6 +273,29 @@ def create_ticket(
     )
     notify.ticket_created(db, ticket, user)
     return ticket
+
+
+def _update_placement(
+    db: Session,
+    ticket: Ticket,
+    data: TicketUpdate,
+    changes: dict[str, list[Any]],
+) -> None:
+    """Department and location, when sent. History keeps their names."""
+    for field, model in (("department", Department), ("location", Location)):
+        key = f"{field}_id"
+        if key not in data.model_fields_set:
+            continue
+        new_id: uuid.UUID | None = getattr(data, key)
+        old = getattr(ticket, field)
+        if new_id == getattr(ticket, key):
+            continue
+        new = None if new_id is None else directory.active_entry(db, model, new_id)
+        setattr(ticket, field, new)
+        changes[field] = [
+            None if old is None else old.name,
+            None if new is None else new.name,
+        ]
 
 
 def update_ticket(db: Session, user: User, ticket: Ticket, data: TicketUpdate) -> None:
@@ -286,6 +316,7 @@ def update_ticket(db: Session, user: User, ticket: Ticket, data: TicketUpdate) -
                 None if old_due is None else old_due.isoformat(),
                 None if due is None else due.isoformat(),
             ]
+    _update_placement(db, ticket, data, changes)
     if changes:
         activity.record(db, ticket, user, "ticket.updated", {"changes": changes})
     if data.tags is not None:
@@ -312,23 +343,55 @@ def assign(
     ticket: Ticket,
     owner_id: uuid.UUID | None,
     helper_ids: list[uuid.UUID],
+    team_id: uuid.UUID | None = None,
 ) -> None:
-    """Set the owner and the helpers. A new ticket with an owner is Assigned."""
-    if owner_id is None and ticket.owner_id is not None:
+    """Set the team, owner and helpers. A new ticket with an owner is Assigned.
+
+    team_id None keeps the current team. After a team change the owner may be
+    left empty: the ticket then waits in that team's queue.
+    """
+    moved = team_id is not None and team_id != ticket.team_id
+    if owner_id is None and ticket.owner_id is not None and not moved:
         raise RuleError("A ticket's owner can be changed but not removed.")
     wanted = list(dict.fromkeys(helper_ids))
     if owner_id is not None and owner_id in wanted:
         raise RuleError("The owner cannot also be a helper.")
-    details: dict[str, Any] = {}
-    new_owner: User | None = None
-    if owner_id is not None and owner_id != ticket.owner_id:
-        owner = _assignable(db, ticket, owner_id)
-        new_owner = owner
-        old = ticket.owner
-        details["owner"] = [None if old is None else old.full_name, owner.full_name]
-        ticket.owner = owner
+
+    # Check everyone and everything first, then change the ticket.
+    team = (
+        directory.active_entry(db, Team, team_id)
+        if moved and team_id is not None
+        else ticket.team
+    )
+    target = None if team is None else team.id
+    new_owner = (
+        _assignable(db, target, owner_id)
+        if owner_id is not None and (moved or owner_id != ticket.owner_id)
+        else None
+    )
     current = {u.id: u for u in ticket.assignees}
-    added = [_assignable(db, ticket, uid) for uid in wanted if uid not in current]
+    # After a move, helpers who stay are checked against the new team too.
+    checked = {
+        uid: _assignable(db, target, uid)
+        for uid in wanted
+        if moved or uid not in current
+    }
+
+    details: dict[str, Any] = {}
+    if moved and team is not None:
+        old_team = ticket.team
+        details["team"] = [None if old_team is None else old_team.name, team.name]
+        ticket.team = team
+    if owner_id != ticket.owner_id:
+        old = ticket.owner
+        details["owner"] = [
+            None if old is None else old.full_name,
+            None if new_owner is None else new_owner.full_name,
+        ]
+        ticket.owner = new_owner
+    else:
+        new_owner = None  # the same person: nothing to announce
+    added = [checked[uid] for uid in wanted if uid not in current]
     removed = [u for uid, u in current.items() if uid not in wanted]
     for helper in removed:
         ticket.assignees.remove(helper)
@@ -342,6 +405,8 @@ def assign(
     if ticket.status == S.NEW and ticket.owner is not None:
         _set_status(db, user, ticket, S.ASSIGNED)
     notify.ticket_assigned(db, ticket, user, new_owner, added)
+    if moved and ticket.owner is None:
+        notify.ticket_moved(db, ticket, user)
     db.flush()
 
 
@@ -389,11 +454,11 @@ def change_status(db: Session, user: User | None, ticket: Ticket, status: S) -> 
 def merge_candidates(
     db: Session, user: User, ticket: Ticket, text: str | None
 ) -> list[TicketRef]:
-    """Open tickets in the same project that this one could be merged into."""
+    """Open tickets of the same requester that this one could be merged into."""
     query = (
         visible_tickets(user)
         .where(
-            Ticket.project_id == ticket.project_id,
+            Ticket.created_by_id == ticket.created_by_id,
             Ticket.id != ticket.id,
             Ticket.merged_into_id.is_(None),
             Ticket.status != S.CLOSED,
@@ -424,8 +489,9 @@ def merge(db: Session, user: User, source: Ticket, target_id: uuid.UUID) -> Tick
     db.refresh(source, with_for_update=True)
     if source.merged_into_id is not None:
         raise RuleError("This ticket was already merged.")
-    if target.project_id != source.project_id:
-        raise RuleError("Only tickets in the same project can be merged.")
+    # Merging moves messages: another person must never get to read them.
+    if target.created_by_id != source.created_by_id:
+        raise RuleError("Only tickets of the same requester can be merged.")
     if target.merged_into_id is not None or target.status == S.CLOSED:
         raise RuleError(f"{target.display_number} is closed. Choose an open ticket.")
 
@@ -477,11 +543,11 @@ def merge(db: Session, user: User, source: Ticket, target_id: uuid.UUID) -> Tick
     return target
 
 
-# --- Customer portal ---
+# --- Requester portal ---
 
 
 def confirm_fixed(db: Session, user: User, ticket: Ticket) -> None:
-    """The customer says the fix works: Resolved becomes Closed."""
+    """The requester says the fix works: Resolved becomes Closed."""
     db.refresh(ticket, with_for_update=True)
     if ticket.status != S.RESOLVED:
         raise RuleError("Only a ticket marked as fixed can be confirmed.")

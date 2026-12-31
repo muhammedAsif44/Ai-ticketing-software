@@ -9,142 +9,75 @@ import { z } from 'zod'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { FormDialog } from '@/components/form-dialog'
 import { SelectField } from '@/components/form-field'
-import { EmptyState, ErrorState } from '@/components/page'
-import { EditProjectDialog } from '@/components/project-dialogs'
+import { EmptyState, ErrorState, PageHeader } from '@/components/page'
 import { StatusPill } from '@/components/status-pill'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
-import type { ProjectDetail, TeamMember } from '@/lib/api/gen'
+import type { TeamDetail, TeamMemberOut } from '@/lib/api/gen'
 import {
-  addProjectMemberMutation,
-  getProjectOptions,
+  addTeamMemberMutation,
+  getTeamOptions,
   listUsersOptions,
-  removeProjectMemberMutation,
-  updateProjectMutation,
+  removeTeamMemberMutation,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { can } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
+import { ORGANISATION_QUERIES } from '@/lib/organisation'
 
-export const Route = createFileRoute('/_app/projects/$projectId')({
-  beforeLoad: guardPage('/projects'),
-  component: ProjectPage,
+export const Route = createFileRoute('/_app/organisation/teams/$teamId')({
+  beforeLoad: guardPage('/organisation/teams'),
+  component: TeamPage,
 })
 
-function ProjectPage() {
-  const { projectId } = Route.useParams()
-  const project = useQuery(getProjectOptions({ path: { project_id: projectId } }))
+function TeamPage() {
+  const { teamId } = Route.useParams()
+  const team = useQuery(getTeamOptions({ path: { team_id: teamId } }))
 
   return (
     <>
       <Link
-        to="/projects"
+        to="/organisation/teams"
         className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Projects
+        Teams
       </Link>
-      {project.isPending ? (
-        <Skeleton className="h-9 w-64" />
-      ) : project.isError ? (
-        <ErrorState message={errorMessage(project.error)} onRetry={() => void project.refetch()} />
+      {team.isPending ? (
+        <div className="space-y-4" aria-busy="true" aria-label="Loading">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      ) : team.isError ? (
+        <ErrorState message={errorMessage(team.error)} onRetry={() => void team.refetch()} />
       ) : (
         <>
-          <ProjectHeader project={project.data} />
-          <TeamSection project={project.data} />
+          <PageHeader
+            title={team.data.name}
+            description={team.data.description || undefined}
+            actions={!team.data.is_active && <StatusPill active={false} />}
+          />
+          <MembersSection team={team.data} />
         </>
       )}
     </>
   )
 }
 
-function ProjectHeader({ project }: { project: ProjectDetail }) {
-  const { user } = Route.useRouteContext()
-  const queryClient = useQueryClient()
-  const [editing, setEditing] = useState(false)
-  const [confirming, setConfirming] = useState(false)
-  const update = useMutation(updateProjectMutation())
-
-  async function setActive(isActive: boolean) {
-    try {
-      await update.mutateAsync({ path: { project_id: project.id }, body: { is_active: isActive } })
-      await invalidate(queryClient, 'getProject', 'listProjects')
-      toast.success(isActive ? 'Project reactivated.' : 'Project deactivated.')
-    } catch (error) {
-      toast.error(errorMessage(error))
-      throw error
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{project.name}</h1>
-          <StatusPill active={project.is_active} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          For{' '}
-          <Link
-            to="/customers/$customerId"
-            params={{ customerId: project.customer_id }}
-            className="font-medium text-foreground hover:underline"
-          >
-            {project.customer_name}
-          </Link>
-        </p>
-        {project.description && (
-          <p className="max-w-prose pt-1 text-sm whitespace-pre-line">{project.description}</p>
-        )}
-      </div>
-      {can(user, 'projects', 'update') && (
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setEditing(true)}>
-            Edit
-          </Button>
-          {project.is_active ? (
-            <Button variant="outline" onClick={() => setConfirming(true)}>
-              Deactivate
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              disabled={update.isPending}
-              onClick={() => void setActive(true).catch(() => {})}
-            >
-              Reactivate
-            </Button>
-          )}
-        </div>
-      )}
-      <EditProjectDialog project={project} open={editing} onOpenChange={setEditing} />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={`Deactivate ${project.name}?`}
-        description="It is hidden from new work. Its tickets, team and history stay. You can reactivate it later."
-        confirmLabel="Deactivate"
-        destructive
-        onConfirm={() => setActive(false)}
-      />
-    </div>
-  )
-}
-
-function TeamSection({ project }: { project: ProjectDetail }) {
+function MembersSection({ team }: { team: TeamDetail }) {
   const { user } = Route.useRouteContext()
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
-  const [removing, setRemoving] = useState<TeamMember | null>(null)
-  const remove = useMutation(removeProjectMemberMutation())
-  const canManage = can(user, 'projects', 'update')
+  const [removing, setRemoving] = useState<TeamMemberOut | null>(null)
+  const remove = useMutation(removeTeamMemberMutation())
+  const canManage = can(user, 'organisation', 'update')
 
-  async function removeMember(member: TeamMember) {
+  async function removeMember(member: TeamMemberOut) {
     try {
-      await remove.mutateAsync({ path: { project_id: project.id, user_id: member.id } })
-      await invalidate(queryClient, 'getProject', 'listProjects')
+      await remove.mutateAsync({ path: { team_id: team.id, user_id: member.id } })
+      await invalidate(queryClient, ...ORGANISATION_QUERIES)
       toast.success(`${member.full_name} removed from the team.`)
     } catch (error) {
       toast.error(errorMessage(error))
@@ -153,14 +86,14 @@ function TeamSection({ project }: { project: ProjectDetail }) {
   }
 
   return (
-    <section aria-labelledby="team-heading" className="space-y-3">
+    <section aria-labelledby="members-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 id="team-heading" className="text-lg font-semibold">
-            Team
+          <h2 id="members-heading" className="text-lg font-semibold">
+            Members
           </h2>
           <p className="text-sm text-muted-foreground">
-            Team members see and work on this project's tickets.
+            Members see and work on this team's tickets.
           </p>
         </div>
         {canManage && (
@@ -170,14 +103,14 @@ function TeamSection({ project }: { project: ProjectDetail }) {
           </Button>
         )}
       </div>
-      {project.members.length === 0 ? (
+      {team.members.length === 0 ? (
         <EmptyState
           title="Nobody on the team yet"
           description={canManage ? 'Add staff so they can work on its tickets.' : undefined}
         />
       ) : (
         <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Team members">
-          {project.members.map((m) => (
+          {team.members.map((m) => (
             <li key={m.id} className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.full_name}</p>
@@ -200,13 +133,13 @@ function TeamSection({ project }: { project: ProjectDetail }) {
         </ul>
       )}
       {canManage && (
-        <AddMemberDialog project={project} open={adding} onOpenChange={setAdding} />
+        <AddMemberDialog team={team} open={adding} onOpenChange={setAdding} />
       )}
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
         title={`Remove ${removing?.full_name ?? ''} from the team?`}
-        description="They will no longer see this project's tickets. Their past work stays."
+        description="They will no longer see this team's tickets. Their past work stays."
         confirmLabel="Remove"
         destructive
         onConfirm={() => (removing ? removeMember(removing) : Promise.resolve())}
@@ -218,11 +151,11 @@ function TeamSection({ project }: { project: ProjectDetail }) {
 const memberSchema = z.object({ user_id: z.string().min(1, 'Choose a person.') })
 
 function AddMemberDialog({
-  project,
+  team,
   open,
   onOpenChange,
 }: {
-  project: ProjectDetail
+  team: TeamDetail
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -240,9 +173,9 @@ function AddMemberDialog({
     resolver: zodResolver(memberSchema),
     defaultValues: { user_id: '' },
   })
-  const add = useMutation(addProjectMemberMutation())
+  const add = useMutation(addTeamMemberMutation())
 
-  const onTeam = new Set(project.members.map((m) => m.id))
+  const onTeam = new Set(team.members.map((m) => m.id))
   const choices = [...(agents.data?.items ?? []), ...(admins.data?.items ?? [])].filter(
     (u) => !onTeam.has(u.id),
   )
@@ -253,8 +186,8 @@ function AddMemberDialog({
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await add.mutateAsync({ path: { project_id: project.id }, body: values })
-      await invalidate(queryClient, 'getProject', 'listProjects')
+      await add.mutateAsync({ path: { team_id: team.id }, body: values })
+      await invalidate(queryClient, ...ORGANISATION_QUERIES)
       toast.success(`${items[values.user_id] ?? 'Member'} added to the team.`)
       form.reset()
       onOpenChange(false)
@@ -271,7 +204,7 @@ function AddMemberDialog({
         if (!next) form.reset()
       }}
       title="Add team member"
-      description="Only active Admins and Support staff can join a team."
+      description="Only active staff can join a team."
       submitLabel="Add to team"
       pending={add.isPending}
       onSubmit={() => void submit()}

@@ -59,8 +59,8 @@ def test_filters(client: TestClient, world: World, three: dict[str, Ticket]) -> 
     assert _titles(client, type="FEATURE_REQUEST") == ["Report is slow"]
     assert _titles(client, tag="ANDROID") == ["App crashes on start"]
     assert _titles(client, owner_id=str(world.admin.id)) == ["Old login issue"]
-    project_b = world.ticket_b.project_id
-    assert _titles(client, project_id=str(project_b)) == [world.ticket_b.title]
+    team_b = str(world.team_b.id)
+    assert _titles(client, team_id=team_b) == [world.ticket_b.title]
 
 
 def test_views(
@@ -100,7 +100,7 @@ def test_search_by_number_words_and_part_of_title(
     assert _titles(client, search="logi") == ["Old login issue"]
 
 
-def test_customers_search_only_their_company(
+def test_requesters_search_only_their_own(
     client: TestClient, world: World, three: dict[str, Ticket]
 ) -> None:
     login(client, "b@company-b.example")
@@ -112,9 +112,7 @@ def test_sort_and_paging(
     client: TestClient, world: World, three: dict[str, Ticket]
 ) -> None:
     login(client, "admin@t.example")
-    by_priority = _titles(
-        client, sort="priority", project_id=str(world.ticket_a.project_id)
-    )
+    by_priority = _titles(client, sort="priority", team_id=str(world.team_a.id))
     assert by_priority[0] == "App crashes on start"
     assert by_priority[-1] == "Report is slow"
     page = client.get(URL, params={"page_size": 2, "page": 2, "sort": "-number"}).json()
@@ -130,7 +128,8 @@ def test_list_rows_carry_names_and_overdue(
     rows = {t["title"]: t for t in client.get(URL).json()["items"]}
     assert rows["Report is slow"]["is_overdue"] is True
     assert rows["App crashes on start"]["owner"]["full_name"] == "Agent"
-    assert rows["App crashes on start"]["project_name"] == "A App"
+    assert rows["App crashes on start"]["team_name"] == "Team A"
+    assert rows["App crashes on start"]["requester_name"] == "A"
 
 
 def test_dashboard_counts_follow_permissions(
@@ -182,7 +181,7 @@ def test_no_n_plus_one(
 def test_lists_stay_quick_with_10000_tickets(
     client: TestClient, db: Session, world: World
 ) -> None:
-    project = world.ticket_a.project_id
+    team = world.team_a.id
     now = datetime.now(UTC)
     rows = [
         {
@@ -192,7 +191,7 @@ def test_lists_stay_quick_with_10000_tickets(
             "priority": list(TicketPriority)[i % 4],
             "status": list(TicketStatus)[i % 6],
             "source": TicketSource.PORTAL,
-            "project_id": project,
+            "team_id": team,
             "created_by_id": world.customer_a.id,
             "created_at": now - timedelta(minutes=i),
             "updated_at": now - timedelta(minutes=i),
