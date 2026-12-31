@@ -29,7 +29,12 @@ The review below describes commit `056d9e6`. Since then, on this branch:
   `apps/api/tests/test_security_hardening.py`. Still to do in part 4: security
   headers for the web pages (Caddy), passing the real client address to the API
   (the per-computer limits need it), and `ENVIRONMENT=production` in the images.
-- **H4 and the smaller items are open.**
+- **Part 4 done**, in `docker-compose.prod.yml` and `deploy/`: web security
+  headers, the real client address, `ENVIRONMENT=production`, a Redis password.
+- **H4 fixed for the production setup.** Storage has keys, so requests without a
+  signature are refused (checked on a local copy of the live stack). Local
+  development storage is still open, on your computer only.
+- **The other smaller items are open**, except email addresses in logs.
 
 ## Fix before release
 

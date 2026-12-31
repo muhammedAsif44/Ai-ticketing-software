@@ -1,0 +1,13 @@
+# Used by deploy/web.Dockerfile, which builds from the repository root.
+.git
+backups
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/.turbo
+**/test-results
+# The web build needs only the API's package.json (for the pnpm workspace).
+apps/api/**
+!apps/api/package.json
+docs

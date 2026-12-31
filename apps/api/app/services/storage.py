@@ -36,14 +36,25 @@ class S3Storage:
     def __init__(self) -> None:
         settings = get_settings()
         self.bucket = settings.s3_bucket
-        # Only the S3 stubs are installed, so the other services look unknown.
-        self.client: S3Client = boto3.client(  # pyright: ignore[reportUnknownMemberType]
-            "s3",
-            endpoint_url=settings.s3_endpoint_url,
-            region_name=settings.s3_region,
-            aws_access_key_id=settings.s3_access_key,
-            aws_secret_access_key=settings.s3_secret_key,
-            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+
+        def client(endpoint: str | None) -> "S3Client":
+            # Only the S3 stubs are installed, so other services look unknown.
+            return boto3.client(  # pyright: ignore[reportUnknownMemberType]
+                "s3",
+                endpoint_url=endpoint,
+                region_name=settings.s3_region,
+                aws_access_key_id=settings.s3_access_key,
+                aws_secret_access_key=settings.s3_secret_key,
+                config=Config(
+                    signature_version="s3v4", s3={"addressing_style": "path"}
+                ),
+            )
+
+        self.client = client(settings.s3_endpoint_url)
+        # A link's signature covers the host name, so links are signed for the
+        # address the browser will use. Signing needs no network call.
+        self.signer = (
+            client(settings.s3_public_url) if settings.s3_public_url else self.client
         )
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
@@ -54,7 +65,7 @@ class S3Storage:
     def download_url(
         self, key: str, file_name: str, content_type: str, seconds: int
     ) -> str:
-        return self.client.generate_presigned_url(
+        return self.signer.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self.bucket,

@@ -76,6 +76,11 @@ pnpm build   # type-check and build the web app
 uvx pre-commit run --all-files
 ```
 
+## Live server
+
+See [docs/deploy.md](docs/deploy.md), [backups and restore](docs/restore.md) and
+the [release checklist](docs/release-checklist.md).
+
 ## Stop
 
 ```powershell
