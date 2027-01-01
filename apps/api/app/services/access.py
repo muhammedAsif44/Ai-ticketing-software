@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.models import TeamMember, Ticket, User
 from app.models.enums import UserRole
-from app.services.permissions import sees_every_ticket
+from app.services.permissions import allows, sees_every_ticket
 
 
 def team_ids_of(user: User) -> Select[tuple[uuid.UUID]]:
@@ -40,3 +40,11 @@ def visible_tickets(user: User) -> Select[tuple[Ticket]]:
 
 def get_visible_ticket(db: Session, user: User, ticket_id: uuid.UUID) -> Ticket | None:
     return db.scalar(visible_tickets(user).where(Ticket.id == ticket_id))
+
+
+def can_open(db: Session, user: User, ticket: Ticket) -> bool:
+    """Whether this person may open this ticket right now."""
+    if not user.is_active or not allows(user, "tickets", "read"):
+        return False
+    db.flush()  # the query below must see changes made in this request
+    return get_visible_ticket(db, user, ticket.id) is not None

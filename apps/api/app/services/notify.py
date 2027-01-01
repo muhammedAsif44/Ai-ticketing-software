@@ -17,10 +17,13 @@ from app.models.enums import MessageVisibility, UserRole
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.services import email_out, permissions
+from app.services.access import can_open
 
 PUBLIC = MessageVisibility.PUBLIC
 INTERNAL = MessageVisibility.INTERNAL
 SNIPPET = 300
+# Kinds that quote an internal note. Only people who read notes may see them.
+NOTE_KINDS = ("message.note", "message.note_mention")
 
 
 def _is_staff(user: User) -> bool:
@@ -55,9 +58,9 @@ def _team(db: Session, ticket: Ticket) -> list[User]:
 
 
 def _workers(db: Session, ticket: Ticket) -> list[User]:
-    """Owner and helpers; the team when nobody owns the ticket yet."""
+    """Owner and helpers; the team when none of them can open the ticket."""
     people = ([ticket.owner] if ticket.owner else []) + list(ticket.assignees)
-    return people or _team(db, ticket)
+    return [u for u in people if can_open(db, u, ticket)] or _team(db, ticket)
 
 
 def _requester(ticket: Ticket) -> list[User]:
@@ -76,7 +79,12 @@ def _tell(
     email: tuple[str, str] | None = None,
     visibility: MessageVisibility = PUBLIC,
 ) -> None:
-    """One in-app notification, plus an email when `email` (subject, body) is given."""
+    """One in-app notification, plus an email when `email` (subject, body) is given.
+
+    Nothing for someone who cannot open the ticket.
+    """
+    if not can_open(db, user, ticket):
+        return
     if visibility == INTERNAL and not permissions.reads_notes(user):
         return
     db.add(
@@ -196,7 +204,7 @@ def message_added(
             db,
             user,
             ticket,
-            "message.mention",
+            "message.note_mention" if internal else "message.mention",
             f"{number}: {actor.full_name} mentioned you",
             message.body,
             email=(

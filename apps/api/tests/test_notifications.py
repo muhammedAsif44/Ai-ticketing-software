@@ -125,7 +125,7 @@ def test_internal_note_never_reaches_the_customer(
     assert mention.visibility == MessageVisibility.INTERNAL
     assert "internal note (staff only)" in mention.body
     [note] = notes_of(db, world.agent_a)
-    assert note.kind == "message.mention"  # told once, not twice as owner
+    assert note.kind == "message.note_mention"  # told once, not twice as owner
 
 
 def test_internal_email_to_a_customer_is_refused_twice(

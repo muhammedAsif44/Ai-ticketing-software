@@ -21,7 +21,7 @@ from app.schemas.message import AttachmentLink, AttachmentOut, MessageOut
 from app.schemas.ticket import PersonRef, StaffOption
 from app.services import file_types, notify, permissions
 from app.services import tickets as tickets_service
-from app.services.access import get_visible_ticket
+from app.services.access import can_open, get_visible_ticket
 from app.services.errors import NotFoundError, RuleError, TooLargeError
 from app.services.storage import Storage
 
@@ -40,11 +40,7 @@ def may_post(user: User, visibility: MessageVisibility) -> bool:
 
 def can_be_mentioned(db: Session, user: User, ticket: Ticket) -> bool:
     """Active staff who can open this ticket."""
-    if not user.is_active or user.role == UserRole.CUSTOMER:
-        return False
-    if not permissions.allows(user, "tickets", "read"):
-        return False
-    return get_visible_ticket(db, user, ticket.id) is not None
+    return user.role != UserRole.CUSTOMER and can_open(db, user, ticket)
 
 
 def _person(user: User) -> PersonRef:

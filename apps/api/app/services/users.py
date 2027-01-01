@@ -13,6 +13,7 @@ from app.schemas.common import ListParams, Page
 from app.schemas.user import UserListItem, UserUpdate
 from app.services import auth as auth_service
 from app.services import permissions
+from app.services import tickets as tickets_service
 from app.services.auth import end_all_sessions
 from app.services.errors import NotFoundError, RuleError
 from app.services.paging import matches, paginate, with_status
@@ -162,5 +163,7 @@ def update_user(db: Session, actor: User, user_id: uuid.UUID, data: UserUpdate) 
         user.full_name = data.full_name
     if data.is_active is not None:
         set_active(db, user, data.is_active)
+    if user.role == UserRole.CUSTOMER or not user.is_active:
+        tickets_service.release_open_tickets(db, actor, user)
     db.flush()
     return user

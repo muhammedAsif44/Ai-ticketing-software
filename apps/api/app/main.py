@@ -3,9 +3,14 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
+from sqlalchemy.exc import DataError
 
 from app.core.config import Settings, get_settings
-from app.core.errors import service_error_handler, validation_error_handler
+from app.core.errors import (
+    data_error_handler,
+    service_error_handler,
+    validation_error_handler,
+)
 from app.core.logs import configure_logging, log_requests
 from app.core.monitoring import init_sentry
 from app.core.security_headers import security_headers
@@ -47,6 +52,7 @@ def create_app(config: Settings) -> FastAPI:
     api.middleware("http")(log_requests)  # added last: runs first
     api.add_exception_handler(RequestValidationError, validation_error_handler)
     api.add_exception_handler(ServiceError, service_error_handler)
+    api.add_exception_handler(DataError, data_error_handler)
     api.include_router(health.router)
     api.include_router(auth.router)
     api.include_router(users.router)

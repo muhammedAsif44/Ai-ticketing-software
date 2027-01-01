@@ -219,6 +219,41 @@ def _tag_rows(db: Session, names: list[str]) -> list[Tag]:
     return list(db.scalars(select(Tag).where(func.lower(Tag.name).in_(names))))
 
 
+def _can_still_work(user: User) -> bool:
+    return user.is_active and user.role != UserRole.CUSTOMER
+
+
+def _release(db: Session, actor: User | None, ticket: Ticket, person: User) -> None:
+    """Take this person off the ticket, as owner and as helper."""
+    details: dict[str, Any] = {}
+    if ticket.owner_id == person.id:
+        details["owner"] = [person.full_name, None]
+        ticket.owner = None
+    if person in ticket.assignees:
+        details["helpers_removed"] = [person.full_name]
+        ticket.assignees.remove(person)
+    if details:
+        activity.record(db, ticket, actor, "ticket.assigned", details)
+
+
+def release_open_tickets(db: Session, actor: User, person: User) -> None:
+    """Someone who can no longer work: their open tickets go back to Unassigned."""
+    theirs = or_(
+        Ticket.owner_id == person.id, Ticket.assignees.any(User.id == person.id)
+    )
+    open_tickets = select(Ticket).where(
+        theirs, Ticket.status.not_in(ticket_status.DONE)
+    )
+    for ticket in db.scalars(open_tickets):
+        _release(db, actor, ticket, person)
+    db.flush()
+
+
+def _ensure_not_merged(ticket: Ticket) -> None:
+    if ticket.merged_into_id is not None:
+        raise RuleError("This ticket was merged into another one.")
+
+
 def create_ticket(
     db: Session,
     user: User,
@@ -299,6 +334,7 @@ def _update_placement(
 
 
 def update_ticket(db: Session, user: User, ticket: Ticket, data: TicketUpdate) -> None:
+    _ensure_not_merged(ticket)
     changes: dict[str, list[Any]] = {}
     for field in ("title", "description", "type", "priority"):
         new = getattr(data, field)
@@ -350,6 +386,7 @@ def assign(
     team_id None keeps the current team. After a team change the owner may be
     left empty: the ticket then waits in that team's queue.
     """
+    _ensure_not_merged(ticket)
     moved = team_id is not None and team_id != ticket.team_id
     if owner_id is None and ticket.owner_id is not None and not moved:
         raise RuleError("A ticket's owner can be changed but not removed.")
@@ -430,6 +467,11 @@ def _set_status(db: Session, user: User | None, ticket: Ticket, status: S) -> No
         ticket.due_at = ticket_rules.due_for(db, ticket.priority, now)
         details["reopened"] = True
     activity.record(db, ticket, user, "ticket.status_changed", details)
+    if reopened:  # whoever worked on it may have left since
+        people = ([ticket.owner] if ticket.owner else []) + list(ticket.assignees)
+        for person in people:
+            if not _can_still_work(person):
+                _release(db, user, ticket, person)
     if status == S.RESOLVED:
         notify.ticket_resolved(db, ticket, user)
 
@@ -441,8 +483,7 @@ def change_status(db: Session, user: User | None, ticket: Ticket, status: S) -> 
     ticket at once, the second sees the first one's status and is refused.
     """
     db.refresh(ticket, with_for_update=True)
-    if ticket.merged_into_id is not None:
-        raise RuleError("This ticket was merged into another one.")
+    _ensure_not_merged(ticket)
     ticket_status.check_move(ticket.status, status, ticket.owner_id is not None)
     _set_status(db, user, ticket, status)
     db.flush()
@@ -517,6 +558,12 @@ def merge(db: Session, user: User, source: Ticket, target_id: uuid.UUID) -> Tick
         )
     )
     old_status = source.status
+    # Tickets merged into this one earlier now point at the final ticket.
+    db.execute(
+        update(Ticket)
+        .where(Ticket.merged_into_id == source.id)
+        .values(merged_into_id=target.id)
+    )
     source.merged_into_id = target.id
     if old_status != S.CLOSED:
         source.status = S.CLOSED

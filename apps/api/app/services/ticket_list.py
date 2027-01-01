@@ -79,7 +79,7 @@ def _search(text: str) -> ColumnElement[bool]:
         matches(Ticket.title, words),
     ]
     digits = words.upper().removeprefix("TKT-").strip()
-    if digits.isdigit() and len(digits) <= 9:
+    if digits.isdecimal() and len(digits) <= 9:
         conditions.append(Ticket.number == int(digits))
     return or_(*conditions)
 
