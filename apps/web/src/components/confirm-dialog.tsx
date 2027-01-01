@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { useState } from 'react'
 import {
   AlertDialog,
@@ -53,13 +54,13 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t('Cancel')}</AlertDialogCancel>
           <Button
             variant={destructive ? 'destructive' : 'default'}
             disabled={pending}
             onClick={() => void confirm()}
           >
-            {pending ? 'Working...' : confirmLabel}
+            {pending ? t('Working...') : confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

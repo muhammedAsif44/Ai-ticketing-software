@@ -73,6 +73,18 @@ Password-reset and invite emails arrive in Mailpit: http://localhost:8035
 PostgreSQL listens on `localhost:5442` and Redis on `localhost:6389`. These are not the
 default ports, so this project can run next to others. Change them in `.env` if needed.
 
+## Languages and branding
+
+The web app is in English and Arabic (right to left). Every screen text goes
+through `t()` from `apps/web/src/lib/i18n`: the English sentence is the key and
+`ar.json` holds the Arabic, so a missing translation is a type error. Use
+`start`/`end` classes (`ms-2`, `text-end`), not left/right, and wrap text that
+people typed in `<bdi>`. Emails, notifications and API error messages are still
+English only.
+
+`apps/web/public/adsc-logo.png` and `adsc-mark.png` are temporary copies cut
+from the proposal mock-ups. Replace them with the official artwork.
+
 ## Checks
 
 ```powershell

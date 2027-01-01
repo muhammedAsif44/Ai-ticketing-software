@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { queryOptions } from '@tanstack/react-query'
 import {
   Building2,
@@ -23,7 +24,7 @@ export const meQuery = queryOptions({
   queryKey: ['me'],
   queryFn: async () => {
     // Not signed in on this browser: answer at once, no 401s in the console.
-    if (!hasSession()) throw new ApiError(401, 'Not signed in.')
+    if (!hasSession()) throw new ApiError(401, t('Not signed in.'))
     return (await me()).data
   },
   retry: false,
@@ -32,9 +33,9 @@ export const meQuery = queryOptions({
 
 /** Account kinds. A person's exact role name is user.role_label. */
 export const ROLE_LABEL: Record<Role, string> = {
-  ADMIN: 'Admin',
-  AGENT: 'Staff',
-  CUSTOMER: 'Requester',
+  ADMIN: t('Admin'),
+  AGENT: t('Staff'),
+  CUSTOMER: t('Requester'),
 }
 
 /** Areas and actions of the rights table (app/services/permissions.py). */
@@ -95,44 +96,44 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
 export const NAV: readonly NavSection[] = [
   {
     id: 'workspace',
-    label: 'Workspace',
+    label: t('Workspace'),
     entries: [
-      { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/tickets', label: 'Tickets', icon: Ticket, need: ['tickets', 'read'] },
+      { to: '/', label: t('Dashboard'), icon: LayoutDashboard },
+      { to: '/tickets', label: t('Tickets'), icon: Ticket, need: ['tickets', 'read'] },
       {
         id: 'organisation',
-        label: 'Organisation',
+        label: t('Organisation'),
         icon: Building2,
         children: [
-          { to: '/organisation/teams', label: 'Teams', icon: Network, need: ['organisation', 'read'] },
-          { to: '/organisation/departments', label: 'Departments', icon: Building2, need: ['organisation', 'read'] },
-          { to: '/organisation/locations', label: 'Locations', icon: MapPin, need: ['organisation', 'read'] },
+          { to: '/organisation/teams', label: t('Teams'), icon: Network, need: ['organisation', 'read'] },
+          { to: '/organisation/departments', label: t('Departments'), icon: Building2, need: ['organisation', 'read'] },
+          { to: '/organisation/locations', label: t('Locations'), icon: MapPin, need: ['organisation', 'read'] },
         ],
       },
-      { to: '/help', label: 'Help & guide', icon: LifeBuoy },
+      { to: '/help', label: t('Help & guide'), icon: LifeBuoy },
     ],
   },
   {
     id: 'admin',
-    label: 'Administration',
+    label: t('Administration'),
     entries: [
       {
         id: 'access',
-        label: 'Users & access',
+        label: t('Users & access'),
         icon: ShieldCheck,
         children: [
-          { to: '/settings/users', label: 'Users', icon: Users, need: ['users', 'read'] },
-          { to: '/settings/roles', label: 'Roles & permissions', icon: KeyRound, need: ['roles', 'read'] },
+          { to: '/settings/users', label: t('Users'), icon: Users, need: ['users', 'read'] },
+          { to: '/settings/roles', label: t('Roles & permissions'), icon: KeyRound, need: ['roles', 'read'] },
         ],
       },
       {
         id: 'settings',
-        label: 'Settings',
+        label: t('Settings'),
         icon: Settings,
         children: [
-          { to: '/settings/ticket-rules', label: 'Ticket rules', icon: Timer, need: ['settings', 'read'] },
+          { to: '/settings/ticket-rules', label: t('Ticket rules'), icon: Timer, need: ['settings', 'read'] },
           // Staff only: customers never have the right to edit tickets.
-          { to: '/settings/saved-replies', label: 'Saved replies', icon: MessageSquareText, need: ['tickets', 'update'] },
+          { to: '/settings/saved-replies', label: t('Saved replies'), icon: MessageSquareText, need: ['tickets', 'update'] },
         ],
       },
     ],

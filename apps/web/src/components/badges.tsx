@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import {
   CheckCircle2,
   ChevronDown,
@@ -68,9 +69,7 @@ export function PriorityBadge({ priority }: { priority: TicketPriority }) {
 export function OverdueBadge() {
   return (
     <span className={cn(PILL, 'bg-red-500/10 text-red-700 dark:text-red-400')}>
-      <Clock className="size-3.5" aria-hidden />
-      Overdue
-    </span>
+      <Clock className="size-3.5" aria-hidden />{t('Overdue')}</span>
   )
 }
 
@@ -78,7 +77,7 @@ export function ReopenedBadge({ count }: { count: number }) {
   return (
     <span className={cn(PILL, 'bg-orange-500/10 text-orange-800 dark:text-orange-300')}>
       <RotateCcw className="size-3.5" aria-hidden />
-      {count === 1 ? 'Reopened once' : `Reopened ${count} times`}
+      {count === 1 ? t('Reopened once') : t('Reopened {{count}} times', { count })}
     </span>
   )
 }

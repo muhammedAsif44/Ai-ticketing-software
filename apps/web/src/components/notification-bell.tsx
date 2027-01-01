@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Bell, CheckCheck } from 'lucide-react'
@@ -65,7 +66,7 @@ export function NotificationBell() {
             variant="ghost"
             size="icon"
             className="relative size-10"
-            aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+            aria-label={unread > 0 ? t('Notifications, {{unread}} unread', { unread }) : t('Notifications')}
           />
         }
       >
@@ -73,7 +74,7 @@ export function NotificationBell() {
         {unread > 0 && (
           <span
             aria-hidden
-            className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.65rem] leading-none font-semibold text-primary-foreground tabular-nums"
+            className="absolute top-1 end-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.65rem] leading-none font-semibold text-primary-foreground tabular-nums"
           >
             {unread > 99 ? '99+' : unread}
           </span>
@@ -82,7 +83,7 @@ export function NotificationBell() {
       <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-1.5rem))] p-0">
         <DropdownMenuGroup>
           <div className="flex items-center justify-between gap-2 px-3 py-2">
-            <DropdownMenuLabel className="p-0 text-sm font-semibold text-foreground">Notifications</DropdownMenuLabel>
+            <DropdownMenuLabel className="p-0 text-sm font-semibold text-foreground">{t('Notifications')}</DropdownMenuLabel>
             {unread > 0 && (
               <Button
                 variant="ghost"
@@ -91,16 +92,14 @@ export function NotificationBell() {
                 disabled={markAll.isPending}
                 onClick={() => void readAll()}
               >
-                <CheckCheck aria-hidden />
-                Mark all read
-              </Button>
+                <CheckCheck aria-hidden />{t('Mark all read')}</Button>
             )}
           </div>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="m-0" />
         <div className="max-h-[min(26rem,70dvh)] overflow-y-auto p-1">
           {list.isPending ? (
-            <div className="space-y-2 p-2" aria-busy="true" aria-label="Loading">
+            <div className="space-y-2 p-2" aria-busy="true" aria-label={t('Loading')}>
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
             </div>
@@ -109,7 +108,7 @@ export function NotificationBell() {
               {errorMessage(list.error)}
             </p>
           ) : list.data.items.length === 0 ? (
-            <p className="p-4 text-center text-sm text-muted-foreground">You are all caught up.</p>
+            <p className="p-4 text-center text-sm text-muted-foreground">{t('You are all caught up.')}</p>
           ) : (
             list.data.items.map((item) => (
               <DropdownMenuItem
@@ -123,11 +122,11 @@ export function NotificationBell() {
                 />
                 <span className="min-w-0 flex-1">
                   <span className={cn('block text-sm break-words', !item.read_at && 'font-medium')}>
-                    {item.title}
-                    {!item.read_at && <span className="sr-only"> (unread)</span>}
+                    <bdi>{item.title}</bdi>
+                    {!item.read_at && <span className="sr-only">{' '}{t('(unread)')}</span>}
                   </span>
                   {item.body && (
-                    <span className="line-clamp-2 block text-xs text-muted-foreground break-words">{item.body}</span>
+                    <span className="line-clamp-2 block text-xs text-muted-foreground break-words"><bdi>{item.body}</bdi></span>
                   )}
                   <time dateTime={item.created_at} className="block text-xs text-muted-foreground">
                     {formatDateTime(item.created_at)}

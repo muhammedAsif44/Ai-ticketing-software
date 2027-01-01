@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { useRouterState } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { NotificationBell } from '@/components/notification-bell'
@@ -11,7 +12,7 @@ import { navTrail } from '@/lib/auth'
 export function TopBar() {
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-4">
-      <SidebarTrigger className="size-9" aria-label="Toggle menu" />
+      <SidebarTrigger className="size-9" aria-label={t('Toggle menu')} />
       <span aria-hidden className="h-5 w-px bg-border" />
       <PageTrail />
       <div className="flex-1" />
@@ -26,12 +27,12 @@ function PageTrail() {
   const trail = navTrail(pathname)
   if (!trail) return null
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0 pl-1">
+    <nav aria-label={t('Breadcrumb')} className="min-w-0 ps-1">
       <ol className="flex items-center gap-1.5 text-sm">
         {trail.section && (
           <li className="hidden items-center gap-1.5 text-muted-foreground sm:flex">
             {trail.section}
-            <ChevronRight className="size-3.5" aria-hidden />
+            <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />
           </li>
         )}
         <li aria-current="page" className="truncate font-medium">

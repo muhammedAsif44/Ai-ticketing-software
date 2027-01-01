@@ -177,6 +177,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.10.0
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fontsource/ibm-plex-sans-arabic':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/poppins':
         specifier: ^6.0.0
         version: 6.0.0
@@ -201,6 +204,9 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
+      i18next:
+        specifier: ^27.2.17
+        version: 27.2.17(typescript@7.1.2)
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -450,6 +456,9 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource/ibm-plex-sans-arabic@6.0.1':
+    resolution: {integrity: sha512-kIe83ObTaSlSRWreIuRfvoOZ9HBltALKYBkKazYFjDkY/fwbtNEleiZ19aHZJwbasw1wL2dEf2yJ5IIPkAImUQ==}
 
   '@fontsource/poppins@6.0.0':
     resolution: {integrity: sha512-H1aENz9cCd0b5L5S/wFGo7/kyFzX0JpJ4jwjw3xpVstzbIKjnpgZ4oRmVx0ALn57+0OvrHq+0zf4e14ZiCO9TA==}
@@ -1598,6 +1607,15 @@ packages:
     resolution: {integrity: sha512-eKCa6bwnJhvxj14kZk5NCPc6Hb6BdsU9DZcOnmQKSnO1VKrfV0zCvtttPZUsBvjmNDn8rpcJfpwSYnHBjc95MQ==}
     engines: {node: '>=18.18.0'}
 
+  i18next@27.2.17:
+    resolution: {integrity: sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
@@ -2658,6 +2676,8 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
+  '@fontsource/ibm-plex-sans-arabic@6.0.1': {}
+
   '@fontsource/poppins@6.0.0': {}
 
   '@hey-api/codegen-core@0.9.1':
@@ -3531,6 +3551,10 @@ snapshots:
   human-signals@2.1.0: {}
 
   human-signals@8.0.1: {}
+
+  i18next@27.2.17(typescript@7.1.2):
+    optionalDependencies:
+      typescript: 7.1.2
 
   ignore@5.3.2: {}
 

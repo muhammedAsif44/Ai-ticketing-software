@@ -1,3 +1,4 @@
+import { t, translateName } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -42,11 +43,9 @@ function TeamPage() {
         to="/organisation/teams"
         className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden />
-        Teams
-      </Link>
+        <ArrowLeft className="size-4" aria-hidden />{t('Teams')}</Link>
       {team.isPending ? (
-        <div className="space-y-4" aria-busy="true" aria-label="Loading">
+        <div className="space-y-4" aria-busy="true" aria-label={t('Loading')}>
           <Skeleton className="h-9 w-64" />
           <Skeleton className="h-40 w-full" />
         </div>
@@ -78,7 +77,7 @@ function MembersSection({ team }: { team: TeamDetail }) {
     try {
       await remove.mutateAsync({ path: { team_id: team.id, user_id: member.id } })
       await invalidate(queryClient, ...ORGANISATION_QUERIES)
-      toast.success(`${member.full_name} removed from the team.`)
+      toast.success(t('{{name}} removed from the team.', { name: member.full_name }))
     } catch (error) {
       toast.error(errorMessage(error))
       throw error
@@ -89,33 +88,27 @@ function MembersSection({ team }: { team: TeamDetail }) {
     <section aria-labelledby="members-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 id="members-heading" className="text-lg font-semibold">
-            Members
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Members see and work on this team's tickets.
-          </p>
+          <h2 id="members-heading" className="text-lg font-semibold">{t('Members')}</h2>
+          <p className="text-sm text-muted-foreground">{t("Members see and work on this team's tickets.")}</p>
         </div>
         {canManage && (
           <Button variant="outline" onClick={() => setAdding(true)}>
-            <UserPlus aria-hidden />
-            Add member
-          </Button>
+            <UserPlus aria-hidden />{t('Add member')}</Button>
         )}
       </div>
       {team.members.length === 0 ? (
         <EmptyState
-          title="Nobody on the team yet"
-          description={canManage ? 'Add staff so they can work on its tickets.' : undefined}
+          title={t('Nobody on the team yet')}
+          description={canManage ? t('Add staff so they can work on its tickets.') : undefined}
         />
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label="Team members">
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card" aria-label={t('Team members')}>
           {team.members.map((m) => (
             <li key={m.id} className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{m.full_name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {m.email} · {m.role_label}
+                  {m.email} · {translateName(m.role_label)}
                 </p>
               </div>
               {!m.is_active && <StatusPill active={false} />}
@@ -123,10 +116,8 @@ function MembersSection({ team }: { team: TeamDetail }) {
                 <Button
                   variant="ghost"
                   onClick={() => setRemoving(m)}
-                  aria-label={`Remove ${m.full_name} from the team`}
-                >
-                  Remove
-                </Button>
+                  aria-label={t('Remove {{name}} from the team', { name: m.full_name })}
+                >{t('Remove')}</Button>
               )}
             </li>
           ))}
@@ -138,9 +129,9 @@ function MembersSection({ team }: { team: TeamDetail }) {
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`Remove ${removing?.full_name ?? ''} from the team?`}
-        description="They will no longer see this team's tickets. Their past work stays."
-        confirmLabel="Remove"
+        title={t('Remove {{name}} from the team?', { name: removing?.full_name ?? '' })}
+        description={t("They will no longer see this team's tickets. Their past work stays.")}
+        confirmLabel={t('Remove')}
         destructive
         onConfirm={() => (removing ? removeMember(removing) : Promise.resolve())}
       />
@@ -148,7 +139,7 @@ function MembersSection({ team }: { team: TeamDetail }) {
   )
 }
 
-const memberSchema = z.object({ user_id: z.string().min(1, 'Choose a person.') })
+const memberSchema = z.object({ user_id: z.string().min(1, t('Choose a person.')) })
 
 function AddMemberDialog({
   team,
@@ -180,7 +171,7 @@ function AddMemberDialog({
     (u) => !onTeam.has(u.id),
   )
   const items = Object.fromEntries(
-    choices.map((u) => [u.id, `${u.full_name} (${u.role_label})`]),
+    choices.map((u) => [u.id, `${u.full_name} (${translateName(u.role_label)})`]),
   )
   const loading = agents.isPending || admins.isPending
 
@@ -188,7 +179,7 @@ function AddMemberDialog({
     try {
       await add.mutateAsync({ path: { team_id: team.id }, body: values })
       await invalidate(queryClient, ...ORGANISATION_QUERIES)
-      toast.success(`${items[values.user_id] ?? 'Member'} added to the team.`)
+      toast.success(t('{{name}} added to the team.', { name: items[values.user_id] ?? t('Member') }))
       form.reset()
       onOpenChange(false)
     } catch (error) {
@@ -203,20 +194,20 @@ function AddMemberDialog({
         onOpenChange(next)
         if (!next) form.reset()
       }}
-      title="Add team member"
-      description="Only active staff can join a team."
-      submitLabel="Add to team"
+      title={t('Add team member')}
+      description={t('Only active staff can join a team.')}
+      submitLabel={t('Add to team')}
       pending={add.isPending}
       onSubmit={() => void submit()}
     >
       <SelectField
         control={form.control}
         name="user_id"
-        label="Person"
+        label={t('Person')}
         items={items}
         disabled={loading || choices.length === 0}
         placeholder={
-          loading ? 'Loading...' : choices.length === 0 ? 'Everyone is already on the team' : 'Choose a person'
+          loading ? t('Loading...') : choices.length === 0 ? t('Everyone is already on the team') : t('Choose a person')
         }
       />
     </FormDialog>

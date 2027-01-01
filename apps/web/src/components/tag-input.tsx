@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { type KeyboardEvent, useId, useState } from 'react'
@@ -52,18 +53,18 @@ export function TagInput({
   return (
     <div className="space-y-2">
       {value.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Chosen tags">
+        <ul className="flex flex-wrap gap-1.5" aria-label={t('Chosen tags')}>
           {value.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-0.5 rounded-full bg-secondary py-0.5 pr-0.5 pl-2.5 text-xs font-medium text-secondary-foreground"
+              className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-secondary py-0.5 pe-0.5 ps-2.5 text-xs font-medium text-secondary-foreground"
             >
-              {tag}
+              <span className="min-w-0 break-all">{tag}</span>
               <button
                 type="button"
                 onClick={() => onChange(value.filter((t) => t !== tag))}
-                className="grid size-6 place-items-center rounded-full outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={`Remove tag ${tag}`}
+                className="grid size-6 shrink-0 place-items-center rounded-full outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={t('Remove tag {{tag}}', { tag })}
               >
                 <X className="size-3.5" aria-hidden />
               </button>
@@ -90,7 +91,7 @@ export function TagInput({
         }}
         onKeyDown={onKeyDown}
         onBlur={() => draft.trim() && add(draft)}
-        placeholder={full ? `Up to ${MAX_TAGS} tags` : 'Type a tag, then press Enter'}
+        placeholder={full ? t('Up to {{max}} tags', { max: MAX_TAGS }) : t('Type a tag, then press Enter')}
         disabled={full}
         aria-describedby={describedBy}
         autoComplete="off"
@@ -122,7 +123,7 @@ export function TagsField<T extends FieldValues>({
         const id = `field-${name}`
         return (
           <Field data-invalid={fieldState.invalid || undefined}>
-            <FieldLabel htmlFor={id}>Tags (optional)</FieldLabel>
+            <FieldLabel htmlFor={id}>{t('Tags (optional)')}</FieldLabel>
             <TagInput
               id={id}
               value={field.value as string[]}
@@ -130,7 +131,7 @@ export function TagsField<T extends FieldValues>({
               describedBy={`${id}-description`}
             />
             <FieldDescription id={`${id}-description`}>
-              Short words such as login or payment. Up to {MAX_TAGS}.
+              {t('Short words such as login or payment. Up to {{max}}.', { max: MAX_TAGS })}
             </FieldDescription>
             {fieldState.error && <FieldError errors={[fieldState.error]} />}
           </Field>

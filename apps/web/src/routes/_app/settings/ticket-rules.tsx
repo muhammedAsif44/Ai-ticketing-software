@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
@@ -25,13 +26,13 @@ export const Route = createFileRoute('/_app/settings/ticket-rules')({
 })
 
 const DAYS = [
-  [1, 'Mon'],
-  [2, 'Tue'],
-  [3, 'Wed'],
-  [4, 'Thu'],
-  [5, 'Fri'],
-  [6, 'Sat'],
-  [7, 'Sun'],
+  [1, t('Mon')],
+  [2, t('Tue')],
+  [3, t('Wed')],
+  [4, t('Thu')],
+  [5, t('Fri')],
+  [6, t('Sat')],
+  [7, t('Sun')],
 ] as const
 
 const ZONES = Intl.supportedValuesOf('timeZone')
@@ -41,20 +42,20 @@ const hours = z
   .trim()
   .refine(
     (v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 2000),
-    'Use whole hours from 1 to 2000, or leave it empty.',
+    t('Use whole hours from 1 to 2000, or leave it empty.'),
   )
 
 const schema = z
   .object({
-    timezone: z.string().trim().min(1, 'Time zone is required.'),
-    work_days: z.array(z.number()).min(1, 'Choose at least one working day.'),
-    day_start: z.string().min(1, 'Start time is required.'),
-    day_end: z.string().min(1, 'End time is required.'),
+    timezone: z.string().trim().min(1, t('Time zone is required.')),
+    work_days: z.array(z.number()).min(1, t('Choose at least one working day.')),
+    day_start: z.string().min(1, t('Start time is required.')),
+    day_end: z.string().min(1, t('End time is required.')),
     targets: z.object({ CRITICAL: hours, HIGH: hours, MEDIUM: hours, LOW: hours }),
   })
   .refine((v) => v.day_end > v.day_start, {
     path: ['day_end'],
-    message: 'The working day must end after it starts.',
+    message: t('The working day must end after it starts.'),
   })
 type Values = z.infer<typeof schema>
 
@@ -90,11 +91,11 @@ function TicketRulesPage() {
   return (
     <>
       <PageHeader
-        title="Ticket rules"
-        description="Working hours and how long each priority may take. Due dates count working time only."
+        title={t('Ticket rules')}
+        description={t('Working hours and how long each priority may take. Due dates count working time only.')}
       />
       {rules.isPending ? (
-        <div className="max-w-2xl space-y-4" aria-busy="true" aria-label="Loading">
+        <div className="max-w-2xl space-y-4" aria-busy="true" aria-label={t('Loading')}>
           <Skeleton className="h-56 w-full rounded-xl" />
           <Skeleton className="h-40 w-full rounded-xl" />
         </div>
@@ -119,7 +120,7 @@ function RulesForm({ rules }: { rules: TicketRules }) {
       const saved = await save.mutateAsync({ body: fromValues(values) })
       form.reset(toValues(saved))
       await invalidate(queryClient, 'getTicketRules')
-      toast.success('Ticket rules saved. New due dates use them.')
+      toast.success(t('Ticket rules saved. New due dates use them.'))
     } catch (error) {
       showFormError(form, error)
     }
@@ -135,22 +136,18 @@ function RulesForm({ rules }: { rules: TicketRules }) {
       className="max-w-2xl space-y-6"
     >
       {readOnly && (
-        <p role="status" className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-          You can see these rules. Only people with the right to edit settings can change them.
-        </p>
+        <p role="status" className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">{t('You can see these rules. Only people with the right to edit settings can change them.')}</p>
       )}
       <fieldset disabled={readOnly} className="space-y-6">
         <section aria-labelledby="hours-heading" className="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
-          <h2 id="hours-heading" className="font-medium">
-            Working hours
-          </h2>
+          <h2 id="hours-heading" className="font-medium">{t('Working hours')}</h2>
           <FormField
             control={form.control}
             name="timezone"
-            label="Time zone"
+            label={t('Time zone')}
             list="time-zones"
             autoComplete="off"
-            description="For example Asia/Kolkata or Europe/London."
+            description={t('For example Asia/Kolkata or Europe/London.')}
           />
           <datalist id="time-zones">
             {ZONES.map((zone) => (
@@ -162,7 +159,7 @@ function RulesForm({ rules }: { rules: TicketRules }) {
             name="work_days"
             render={({ field, fieldState }) => (
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Working days</legend>
+                <legend className="text-sm font-medium">{t('Working days')}</legend>
                 <div className="flex flex-wrap gap-2">
                   {DAYS.map(([day, label]) => (
                     <label
@@ -187,18 +184,14 @@ function RulesForm({ rules }: { rules: TicketRules }) {
             )}
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField control={form.control} name="day_start" label="Day starts" type="time" />
-            <FormField control={form.control} name="day_end" label="Day ends" type="time" />
+            <FormField control={form.control} name="day_start" label={t('Day starts')} type="time" />
+            <FormField control={form.control} name="day_end" label={t('Day ends')} type="time" />
           </div>
         </section>
         <section aria-labelledby="targets-heading" className="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
           <div className="space-y-1">
-            <h2 id="targets-heading" className="font-medium">
-              Time to resolve
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Working hours per priority. Leave a priority empty for no due date.
-            </p>
+            <h2 id="targets-heading" className="font-medium">{t('Time to resolve')}</h2>
+            <p className="text-sm text-muted-foreground">{t('Working hours per priority. Leave a priority empty for no due date.')}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {PRIORITIES.map((priority) => (
@@ -206,9 +199,9 @@ function RulesForm({ rules }: { rules: TicketRules }) {
                 key={priority}
                 control={form.control}
                 name={`targets.${priority}`}
-                label={`${PRIORITY_LABEL[priority]} (hours)`}
+                label={t('{{priority}} (hours)', { priority: PRIORITY_LABEL[priority] })}
                 inputMode="numeric"
-                placeholder="No due date"
+                placeholder={t('No due date')}
               />
             ))}
           </div>
@@ -217,7 +210,7 @@ function RulesForm({ rules }: { rules: TicketRules }) {
       {!readOnly && (
         <div className="flex justify-end">
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? 'Saving...' : 'Save rules'}
+            {save.isPending ? t('Saving...') : t('Save rules')}
           </Button>
         </div>
       )}

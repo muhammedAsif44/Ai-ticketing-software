@@ -1,3 +1,4 @@
+import { t, formatList, locale } from '@/lib/i18n'
 import { toast } from 'sonner'
 import type { TicketPriority, TicketSource, TicketStatus, TicketType } from '@/lib/api/gen'
 
@@ -5,22 +6,22 @@ import type { TicketPriority, TicketSource, TicketStatus, TicketType } from '@/l
 type Timed = { status: TicketStatus; due_at: string | null }
 
 export const STATUS_LABEL: Record<TicketStatus, string> = {
-  NEW: 'New',
-  ASSIGNED: 'Assigned',
-  IN_PROGRESS: 'In progress',
-  WAITING_CUSTOMER: 'Pending user',
-  RESOLVED: 'Resolved',
-  CLOSED: 'Closed',
+  NEW: t('New'),
+  ASSIGNED: t('Assigned'),
+  IN_PROGRESS: t('In progress'),
+  WAITING_CUSTOMER: t('Pending user'),
+  RESOLVED: t('Resolved'),
+  CLOSED: t('Closed'),
 }
 
 /** Plain names for requesters: what the status means for them, not how staff work. */
 export const CUSTOMER_STATUS_LABEL: Record<TicketStatus, string> = {
-  NEW: 'Received',
-  ASSIGNED: 'With an agent',
-  IN_PROGRESS: 'Being worked on',
-  WAITING_CUSTOMER: 'Waiting for you',
-  RESOLVED: 'Fixed: please confirm',
-  CLOSED: 'Closed',
+  NEW: t('Received'),
+  ASSIGNED: t('With an agent'),
+  IN_PROGRESS: t('Being worked on'),
+  WAITING_CUSTOMER: t('Waiting for you'),
+  RESOLVED: t('Fixed: please confirm'),
+  CLOSED: t('Closed'),
 }
 
 /** The status names this viewer should see. */
@@ -29,25 +30,25 @@ export function statusLabels(customer: boolean): Record<TicketStatus, string> {
 }
 
 export const PRIORITY_LABEL: Record<TicketPriority, string> = {
-  CRITICAL: 'Critical',
-  HIGH: 'High',
-  MEDIUM: 'Medium',
-  LOW: 'Low',
+  CRITICAL: t('Critical'),
+  HIGH: t('High'),
+  MEDIUM: t('Medium'),
+  LOW: t('Low'),
 }
 
 /** Highest first, the order drop-downs and settings use. */
 export const PRIORITIES: readonly TicketPriority[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 
 export const TYPE_LABEL: Record<TicketType, string> = {
-  BUG: 'Bug',
-  FEATURE_REQUEST: 'Feature request',
-  SUPPORT_QUESTION: 'Question',
+  BUG: t('Bug'),
+  FEATURE_REQUEST: t('Feature request'),
+  SUPPORT_QUESTION: t('Question'),
 }
 
 export const SOURCE_LABEL: Record<TicketSource, string> = {
-  PORTAL: 'Portal',
-  EMAIL: 'Email',
-  MANUAL: 'Added by staff',
+  PORTAL: t('Portal'),
+  EMAIL: t('Email'),
+  MANUAL: t('Added by staff'),
 }
 
 /** Same limit as the API (TicketCreate.tags). */
@@ -74,18 +75,18 @@ export function isOverdue(t: Timed): boolean {
 export function moveLabel(from: TicketStatus, to: TicketStatus): string {
   switch (to) {
     case 'NEW':
-      return 'New'
+      return t('New')
     case 'ASSIGNED':
-      return 'Mark assigned'
+      return t('Mark assigned')
     case 'IN_PROGRESS':
-      if (DONE.includes(from)) return 'Reopen'
-      return from === 'WAITING_CUSTOMER' ? 'Resume work' : 'Start work'
+      if (DONE.includes(from)) return t('Reopen')
+      return from === 'WAITING_CUSTOMER' ? t('Resume work') : t('Start work')
     case 'WAITING_CUSTOMER':
-      return 'Wait for user'
+      return t('Wait for user')
     case 'RESOLVED':
-      return 'Resolve'
+      return t('Resolve')
     case 'CLOSED':
-      return 'Close'
+      return t('Close')
   }
 }
 
@@ -97,7 +98,7 @@ export function mainMove(from: TicketStatus, allowed: readonly TicketStatus[]): 
   return undefined
 }
 
-const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const dateTimeFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
 
 /** "5 Jan 2027, 10:00" in the viewer's own time zone. */
 export function formatDateTime(iso: string): string {
@@ -119,9 +120,9 @@ export const MAX_FILES = 5
  */
 export function addPickedFiles(current: File[], picked: File[]): File[] {
   const tooBig = picked.filter((f) => f.size > MAX_FILE_BYTES)
-  if (tooBig.length > 0) toast.error(`${tooBig.map((f) => f.name).join(', ')}: larger than 10 MB.`)
+  if (tooBig.length > 0) toast.error(t('{{names}}: larger than 10 MB.', { names: formatList(tooBig.map((f) => f.name)) }))
   const next = [...current, ...picked.filter((f) => f.size <= MAX_FILE_BYTES)]
-  if (next.length > MAX_FILES) toast.error(`Attach at most ${MAX_FILES} files at once.`)
+  if (next.length > MAX_FILES) toast.error(t('Attach at most {{max}} files at once.', { max: MAX_FILES }))
   return next.slice(0, MAX_FILES)
 }
 

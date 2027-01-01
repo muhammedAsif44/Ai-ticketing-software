@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 /**
  * How every API call travels. The generated client (src/lib/api/gen, made by
  * `pnpm client`) uses apiFetch below as its fetch, see runtime.ts.
@@ -26,13 +27,13 @@ export class ApiError extends Error {
  * describe FastAPI's error body, but apiFetch always throws ApiError instead.
  */
 export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong. Try again.'
+  return error instanceof Error ? error.message : t('Something went wrong. Try again.')
 }
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 // Calls that must never trigger a refresh (they are part of signing in).
 const NO_REFRESH_PATHS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout']
-const OFFLINE_MESSAGE = 'Cannot reach the server. Check your connection and try again.'
+const OFFLINE_MESSAGE = t('Cannot reach the server. Check your connection and try again.')
 // Must match CSRF_COOKIE in apps/api/app/routers/deps.py.
 const CSRF_COOKIE = 'ticketing_csrf'
 
@@ -56,7 +57,7 @@ type ValidationItem = { loc?: unknown[]; msg?: unknown }
 
 /** Turn an error answer from FastAPI into an ApiError. */
 async function toApiError(response: Response): Promise<ApiError> {
-  let message = `Request failed (${response.status})`
+  let message = t('Request failed ({{status}})', { status: response.status })
   const fieldErrors: Record<string, string> = {}
   try {
     const body: unknown = await response.json()

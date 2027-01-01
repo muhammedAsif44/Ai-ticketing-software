@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { DirectoryPage } from '@/components/directory-page'
@@ -28,10 +29,18 @@ function TeamsPage() {
 
   return (
     <DirectoryPage
-      title="Teams"
-      description="Support teams. Members see and work on their team’s tickets."
-      noun="team"
-      peopleLabel="Members"
+      title={t('Teams')}
+      description={t('Support teams. Members see and work on their team’s tickets.')}
+      text={{
+        search: t('Search teams'),
+        create: t('New team'),
+        add: t('Add team'),
+        edit: t('Edit team'),
+        empty: t('No teams yet'),
+        noMatch: t('No teams match your search'),
+        addFirst: t('Add the first one with New team.'),
+      }}
+      peopleLabel={t('Members')}
       withDescription
       renderName={(team) => (
         <Link to="/organisation/teams/$teamId" params={{ teamId: team.id }} className="hover:underline">

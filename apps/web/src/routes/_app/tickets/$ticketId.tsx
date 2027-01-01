@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowLeft, GitMerge, Pencil } from 'lucide-react'
@@ -51,11 +52,9 @@ function TicketPage() {
         to="/tickets"
         className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden />
-        Tickets
-      </Link>
+        <ArrowLeft className="size-4" aria-hidden />{t('Tickets')}</Link>
       {ticket.isPending ? (
-        <div className="space-y-4" aria-busy="true" aria-label="Loading">
+        <div className="space-y-4" aria-busy="true" aria-label={t('Loading')}>
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-9 w-full max-w-xl" />
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -80,10 +79,8 @@ function TicketView({ ticket }: { ticket: TicketDetail }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <section aria-labelledby="description-heading" className="rounded-xl border bg-card p-4 sm:p-5">
-            <h2 id="description-heading" className="text-sm font-medium text-muted-foreground">
-              Description
-            </h2>
-            <p className="mt-2 max-w-[75ch] text-sm leading-relaxed break-words whitespace-pre-wrap">{ticket.description}</p>
+            <h2 id="description-heading" className="text-sm font-medium text-muted-foreground">{t('Description')}</h2>
+            <p className="mt-2 max-w-[75ch] text-sm leading-relaxed break-words whitespace-pre-wrap"><bdi>{ticket.description}</bdi></p>
           </section>
           <Conversation ticket={ticket} user={user} />
           {isStaff(user) && <HistorySection ticketId={ticket.id} />}
@@ -108,7 +105,7 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
           <p className="text-sm font-medium text-muted-foreground tabular-nums">
             {[ticket.number, ticket.team?.name].filter(Boolean).join(' · ')}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight break-words"><bdi>{ticket.title}</bdi></h1>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={ticket.status} customer={!isStaff(user)} />
             <PriorityBadge priority={ticket.priority} />
@@ -120,15 +117,11 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
           <div className="flex shrink-0 gap-2">
             {editable && (
               <Button variant="outline" onClick={() => setEditing(true)}>
-                <Pencil aria-hidden />
-                Edit
-              </Button>
+                <Pencil aria-hidden />{t('Edit')}</Button>
             )}
             {canMerge && (
               <Button variant="outline" onClick={() => setMerging(true)}>
-                <GitMerge aria-hidden />
-                Merge
-              </Button>
+                <GitMerge aria-hidden />{t('Merge')}</Button>
             )}
           </div>
         )}
@@ -137,17 +130,14 @@ function TicketHeader({ ticket }: { ticket: TicketDetail }) {
         <p
           role="status"
           className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm"
-        >
-          Merged into{' '}
+        >{t('Merged into')}{' '}
           <Link
             to="/tickets/$ticketId"
             params={{ ticketId: ticket.merged_into.id }}
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
             {ticket.merged_into.number}: {ticket.merged_into.title}
-          </Link>
-          . Its messages are there now.
-        </p>
+          </Link>{t('. Its messages are there now.')}</p>
       )}
       {!ticket.merged_into && (
         <div className="rounded-xl border bg-card px-3 py-4 sm:px-5">
@@ -173,7 +163,7 @@ function StatusActions({ ticket }: { ticket: TicketDetail }) {
     try {
       await move.mutateAsync({ path: { ticket_id: ticket.id }, body: { status } })
       await invalidate(queryClient, ...TICKET_QUERIES)
-      toast.success(`${ticket.number} is now ${STATUS_LABEL[status].toLowerCase()}.`)
+      toast.success(t('{{number}} is now {{status}}.', { number: ticket.number, status: STATUS_LABEL[status].toLowerCase() }))
     } catch (error) {
       toast.error(errorMessage(error))
       throw error
@@ -181,7 +171,7 @@ function StatusActions({ ticket }: { ticket: TicketDetail }) {
   }
 
   return (
-    <div role="group" aria-label="Change status" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t('Change status')} className="flex flex-wrap gap-2">
       {ticket.allowed_statuses.map((status) => (
         <Button
           key={status}
@@ -195,9 +185,9 @@ function StatusActions({ ticket }: { ticket: TicketDetail }) {
       <ConfirmDialog
         open={closing}
         onOpenChange={setClosing}
-        title={`Close ${ticket.number}?`}
-        description="It leaves the open lists. You can reopen it later if needed."
-        confirmLabel="Close ticket"
+        title={t('Close {{number}}?', { number: ticket.number })}
+        description={t('It leaves the open lists. You can reopen it later if needed.')}
+        confirmLabel={t('Close ticket')}
         onConfirm={() => moveTo('CLOSED')}
       />
     </div>
@@ -218,26 +208,24 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
         body: { owner_id: user.id, helper_ids: ticket.helpers.map((h) => h.id).filter((id) => id !== user.id) },
       })
       await invalidate(queryClient, ...TICKET_QUERIES)
-      toast.success(`You own ${ticket.number} now.`)
+      toast.success(t('You own {{number}} now.', { number: ticket.number }))
     } catch (error) {
       toast.error(errorMessage(error))
     }
   }
 
   return (
-    <aside aria-label="Ticket details" className="rounded-xl border bg-card p-4 sm:p-5 lg:sticky lg:top-20">
+    <aside aria-label={t('Ticket details')} className="rounded-xl border bg-card p-4 sm:p-5 lg:sticky lg:top-20">
       <dl className="grid gap-4 text-sm">
         <Item
-          label="Owner"
+          label={t('Owner')}
           action={
             editable && (
-              <Button size="sm" variant="ghost" onClick={() => setAssigning(true)}>
-                Change
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setAssigning(true)}>{t('Change')}</Button>
             )
           }
         >
-          {ticket.owner ? ticket.owner.full_name : <span className="text-muted-foreground">Nobody yet</span>}
+          {ticket.owner ? ticket.owner.full_name : <span className="text-muted-foreground">{t('Nobody yet')}</span>}
           {editable && !ticket.owner && (
             <Button
               size="sm"
@@ -245,12 +233,10 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
               className="mt-2 w-full"
               disabled={assign.isPending}
               onClick={() => void takeIt()}
-            >
-              Assign to me
-            </Button>
+            >{t('Assign to me')}</Button>
           )}
         </Item>
-        <Item label="Helpers">
+        <Item label={t('Helpers')}>
           {ticket.helpers.length > 0 ? (
             <ul className="space-y-0.5">
               {ticket.helpers.map((h) => (
@@ -258,63 +244,63 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
               ))}
             </ul>
           ) : (
-            <span className="text-muted-foreground">None</span>
+            <span className="text-muted-foreground">{t('None')}</span>
           )}
         </Item>
-        <Item label="Priority">
+        <Item label={t('Priority')}>
           <PriorityBadge priority={ticket.priority} />
         </Item>
-        <Item label="Type">{TYPE_LABEL[ticket.type]}</Item>
+        <Item label={t('Type')}>{TYPE_LABEL[ticket.type]}</Item>
         {isStaff(user) && (
-          <Item label="Tags">
+          <Item label={t('Tags')}>
             {ticket.tags.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+              <ul className="flex flex-wrap gap-1.5" aria-label={t('Tags')}>
                 {ticket.tags.map((tag) => (
-                  <li key={tag} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium">
+                  <li key={tag} className="max-w-full rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium break-all">
                     {tag}
                   </li>
                 ))}
               </ul>
             ) : (
-              <span className="text-muted-foreground">No tags</span>
+              <span className="text-muted-foreground">{t('No tags')}</span>
             )}
           </Item>
         )}
-        <Item label="Due">
+        <Item label={t('Due')}>
           {ticket.due_at ? (
             <span className="flex flex-wrap items-center gap-2">
               <time dateTime={ticket.due_at}>{formatDateTime(ticket.due_at)}</time>
               {ticket.is_overdue && <OverdueBadge />}
             </span>
           ) : (
-            <span className="text-muted-foreground">No due date</span>
+            <span className="text-muted-foreground">{t('No due date')}</span>
           )}
         </Item>
-        <Item label="Team">
+        <Item label={t('Team')}>
           {isStaff(user) && ticket.team && can(user, 'organisation', 'read') ? (
             <Link to="/organisation/teams/$teamId" params={{ teamId: ticket.team.id }} className="font-medium hover:underline">
               {ticket.team.name}
             </Link>
           ) : (
-            <NameOrNone value={ticket.team} none="No team yet" />
+            <NameOrNone value={ticket.team} none={t('No team yet')} />
           )}
         </Item>
-        <Item label="Department">
-          <NameOrNone value={ticket.department} none="Not set" />
+        <Item label={t('Department')}>
+          <NameOrNone value={ticket.department} none={t('Not set')} />
         </Item>
-        <Item label="Location">
-          <NameOrNone value={ticket.location} none="Not set" />
+        <Item label={t('Location')}>
+          <NameOrNone value={ticket.location} none={t('Not set')} />
         </Item>
-        <Item label="Raised by">
+        <Item label={t('Raised by')}>
           {ticket.created_by.full_name}
           <span className="block text-xs text-muted-foreground">
             {SOURCE_LABEL[ticket.source]} · {formatDateTime(ticket.created_at)}
           </span>
         </Item>
-        {ticket.resolved_at && <Item label="Resolved">{formatDateTime(ticket.resolved_at)}</Item>}
-        {ticket.closed_at && <Item label="Closed">{formatDateTime(ticket.closed_at)}</Item>}
+        {ticket.resolved_at && <Item label={t('Resolved')}>{formatDateTime(ticket.resolved_at)}</Item>}
+        {ticket.closed_at && <Item label={t('Closed')}>{formatDateTime(ticket.closed_at)}</Item>}
         {isStaff(user) && ticket.rating && (
-          <Item label="Requester rating">
+          <Item label={t('Requester rating')}>
             <RatingStars score={ticket.rating.score} />
             {ticket.rating.comment && (
               <span className="mt-1 block text-sm whitespace-pre-wrap">{ticket.rating.comment}</span>
@@ -347,11 +333,9 @@ function HistorySection({ ticketId }: { ticketId: string }) {
   const history = useQuery(getHistoryOptions({ path: { ticket_id: ticketId } }))
   return (
     <section aria-labelledby="history-heading" className="rounded-xl border bg-card p-4 sm:p-5">
-      <h2 id="history-heading" className="text-sm font-medium text-muted-foreground">
-        History
-      </h2>
+      <h2 id="history-heading" className="text-sm font-medium text-muted-foreground">{t('History')}</h2>
       {history.isPending ? (
-        <div className="mt-3 space-y-3" aria-busy="true" aria-label="Loading">
+        <div className="mt-3 space-y-3" aria-busy="true" aria-label={t('Loading')}>
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
@@ -360,18 +344,18 @@ function HistorySection({ ticketId }: { ticketId: string }) {
           {errorMessage(history.error)}
         </p>
       ) : history.data.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No changes yet.</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t('No changes yet.')}</p>
       ) : (
-        <ol className="mt-4 space-y-4 border-l pl-5">
+        <ol className="mt-4 space-y-4 border-s ps-5">
           {history.data.map((entry) => (
             <li key={entry.id} className="relative">
               <span
-                className="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full bg-primary ring-4 ring-card"
+                className="absolute top-1.5 -start-[1.6rem] size-2.5 rounded-full bg-primary ring-4 ring-card"
                 aria-hidden
               />
-              <p className="text-sm font-medium break-words">{entry.summary}</p>
+              <p className="text-sm font-medium break-words"><bdi>{entry.summary}</bdi></p>
               <p className="text-xs text-muted-foreground">
-                {entry.actor?.full_name ?? 'System'} ·{' '}
+                {entry.actor?.full_name ?? t('System')} ·{' '}
                 <time dateTime={entry.created_at}>{formatDateTime(entry.created_at)}</time>
               </p>
             </li>

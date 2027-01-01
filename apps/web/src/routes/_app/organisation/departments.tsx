@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { DirectoryPage } from '@/components/directory-page'
@@ -28,10 +29,18 @@ function DepartmentsPage() {
 
   return (
     <DirectoryPage
-      title="Departments"
-      description="Where people work. Tickets take the requester’s department."
-      noun="department"
-      peopleLabel="People"
+      title={t('Departments')}
+      description={t('Where people work. Tickets take the requester’s department.')}
+      text={{
+        search: t('Search departments'),
+        create: t('New department'),
+        add: t('Add department'),
+        edit: t('Edit department'),
+        empty: t('No departments yet'),
+        noMatch: t('No departments match your search'),
+        addFirst: t('Add the first one with New department.'),
+      }}
+      peopleLabel={t('People')}
       search={search}
       entries={entries}
       canCreate={can(user, 'organisation', 'create')}

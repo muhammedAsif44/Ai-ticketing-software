@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { useState } from 'react'
@@ -30,8 +31,8 @@ export function NewPasswordForm({
     } catch (e) {
       setError(
         e instanceof ApiError && e.status === 400
-          ? 'This link is invalid or has expired. Ask for a new one.'
-          : 'Something went wrong. Try again.',
+          ? t('This link is invalid or has expired. Ask for a new one.')
+          : t('Something went wrong. Try again.'),
       )
     }
   })
@@ -48,16 +49,16 @@ export function NewPasswordForm({
         <FormField
           control={form.control}
           name="password"
-          label="New password"
+          label={t('New password')}
           type="password"
           autoComplete="new-password"
-          description="At least 12 characters. A short sentence works well."
+          description={t('At least 12 characters. A short sentence works well.')}
           autoFocus
         />
         <FormField
           control={form.control}
           name="confirm"
-          label="Repeat new password"
+          label={t('Repeat new password')}
           type="password"
           autoComplete="new-password"
         />

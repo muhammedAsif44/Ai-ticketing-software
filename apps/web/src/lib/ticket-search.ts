@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { z } from 'zod'
 import type { ListTicketsData } from '@/lib/api/gen'
 
@@ -30,12 +31,12 @@ export type TicketSort = NonNullable<TicketSearch['sort']>
 export const TICKET_PAGE_SIZE = 25
 
 export const SORT_LABEL: Record<TicketSort, string> = {
-  '-updated': 'Recently updated',
-  '-created': 'Newest first',
-  created: 'Oldest first',
-  priority: 'Highest priority',
-  due: 'Due soonest',
-  '-number': 'Ticket number',
+  '-updated': t('Recently updated'),
+  '-created': t('Newest first'),
+  created: t('Oldest first'),
+  priority: t('Highest priority'),
+  due: t('Due soonest'),
+  '-number': t('Ticket number'),
 }
 
 /** The API query for these filters. */

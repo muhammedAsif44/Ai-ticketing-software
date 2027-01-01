@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { useState } from 'react'
 import { AppSidebar } from '@/components/app-sidebar'
@@ -52,10 +53,8 @@ function AppLayout() {
     <SidebarProvider open={sidebarOpen} onOpenChange={changeSidebar}>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
-      >
-        Skip to content
-      </a>
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
+      >{t('Skip to content')}</a>
       <AppSidebar user={user} />
       <SidebarInset className="bg-canvas">
         <TopBar />

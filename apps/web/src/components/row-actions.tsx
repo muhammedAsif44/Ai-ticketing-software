@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { MoreHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,7 +16,7 @@ export function RowActions({ label, actions }: { label: string; actions: RowActi
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-lg" aria-label={`Actions for ${label}`} />}
+        render={<Button variant="ghost" size="icon-lg" aria-label={t('Actions for {{name}}', { name: label })} />}
       >
         <MoreHorizontal aria-hidden />
       </DropdownMenuTrigger>
