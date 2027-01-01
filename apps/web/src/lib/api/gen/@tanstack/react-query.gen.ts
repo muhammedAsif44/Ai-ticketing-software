@@ -2,9 +2,9 @@
 
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
-import { client } from '../client.gen.js';
-import { addMessage, addProjectMember, assignTicket, changeStatus, confirmFixed, createContact, createCustomer, createProject, createRole, createSavedReply, createTicket, deleteRole, deleteSavedReply, dismissReviewEmail, fileReviewEmail, getAttachmentLink, getCustomer, getDashboard, getHistory, getProject, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listContacts, listCustomers, listMentionable, listMergeCandidates, listMessages, listNotifications, listProjects, listRaiseProjects, listReviewEmails, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTickets, listUsers, login, logout, markAllNotificationsRead, markNotificationRead, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeProjectMember, reopenTicket, updateContact, updateCustomer, updateProject, updateRole, updateSavedReply, updateTicket, updateTicketRules, updateUser } from '../sdk.gen.js';
-import type { AddMessageData, AddMessageError, AddMessageResponse, AddProjectMemberData, AddProjectMemberError, AddProjectMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateContactData, CreateContactError, CreateContactResponse, CreateCustomerData, CreateCustomerError, CreateCustomerResponse, CreateProjectData, CreateProjectError, CreateProjectResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, DismissReviewEmailData, DismissReviewEmailError, DismissReviewEmailResponse, FileReviewEmailData, FileReviewEmailError, FileReviewEmailResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCustomerData, GetCustomerError, GetCustomerResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetProjectData, GetProjectError, GetProjectResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListContactsData, ListContactsError, ListContactsResponse, ListCustomersData, ListCustomersError, ListCustomersResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListProjectsData, ListProjectsError, ListProjectsResponse, ListRaiseProjectsData, ListRaiseProjectsResponse, ListReviewEmailsData, ListReviewEmailsResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveProjectMemberData, RemoveProjectMemberError, RemoveProjectMemberResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateContactData, UpdateContactError, UpdateContactResponse, UpdateCustomerData, UpdateCustomerError, UpdateCustomerResponse, UpdateProjectData, UpdateProjectError, UpdateProjectResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen.js';
+import { client } from '../client.gen';
+import { addMessage, addTeamMember, assignTicket, changeStatus, confirmFixed, createDepartment, createLocation, createRole, createSavedReply, createTeam, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getDashboard, getHistory, getOrganisationOptions, getTeam, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listDepartments, listLocations, listMentionable, listMergeCandidates, listMessages, listNotifications, listRequesters, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTeams, listTickets, listUsers, login, logout, markAllNotificationsRead, markNotificationRead, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeTeamMember, reopenTicket, updateDepartment, updateLocation, updateRole, updateSavedReply, updateTeam, updateTicket, updateTicketRules, updateUser } from '../sdk.gen';
+import type { AddMessageData, AddMessageError, AddMessageResponse, AddTeamMemberData, AddTeamMemberError, AddTeamMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateDepartmentData, CreateDepartmentError, CreateDepartmentResponse, CreateLocationData, CreateLocationError, CreateLocationResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTeamData, CreateTeamError, CreateTeamResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetOrganisationOptionsData, GetOrganisationOptionsResponse, GetTeamData, GetTeamError, GetTeamResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListDepartmentsData, ListDepartmentsError, ListDepartmentsResponse, ListLocationsData, ListLocationsError, ListLocationsResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListRequestersData, ListRequestersResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTeamsData, ListTeamsError, ListTeamsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveTeamMemberData, RemoveTeamMemberError, RemoveTeamMemberResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateDepartmentData, UpdateDepartmentError, UpdateDepartmentResponse, UpdateLocationData, UpdateLocationError, UpdateLocationResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTeamData, UpdateTeamError, UpdateTeamResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -259,7 +259,7 @@ export const listRoleOptionsQueryKey = (options?: Options<ListRoleOptionsData>) 
 /**
  * List Role Options
  *
- * Roles a staff account can have: Admin, Support staff, custom roles.
+ * Roles an account can have: Admin, Support engineer, Requester, custom.
  */
 export const listRoleOptionsOptions = (options?: Options<ListRoleOptionsData>) => queryOptions<ListRoleOptionsResponse, DefaultError, ListRoleOptionsResponse, ReturnType<typeof listRoleOptionsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -379,14 +379,14 @@ export const updateRoleMutation = (options?: Partial<Options<UpdateRoleData>>): 
     return mutationOptions;
 };
 
-export const listCustomersQueryKey = (options?: Options<ListCustomersData>) => createQueryKey('listCustomers', options);
+export const listDepartmentsQueryKey = (options?: Options<ListDepartmentsData>) => createQueryKey('listDepartments', options);
 
 /**
- * List Customers
+ * List Departments
  */
-export const listCustomersOptions = (options?: Options<ListCustomersData>) => queryOptions<ListCustomersResponse, ListCustomersError, ListCustomersResponse, ReturnType<typeof listCustomersQueryKey>>({
+export const listDepartmentsOptions = (options?: Options<ListDepartmentsData>) => queryOptions<ListDepartmentsResponse, ListDepartmentsError, ListDepartmentsResponse, ReturnType<typeof listDepartmentsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listCustomers({
+        const { data } = await listDepartments({
             ...options,
             ...queryKey[0],
             signal,
@@ -394,27 +394,27 @@ export const listCustomersOptions = (options?: Options<ListCustomersData>) => qu
         });
         return data;
     },
-    queryKey: listCustomersQueryKey(options)
+    queryKey: listDepartmentsQueryKey(options)
 });
 
-export const listCustomersInfiniteQueryKey = (options?: Options<ListCustomersData>): QueryKey<Options<ListCustomersData>> => createQueryKey('listCustomers', options, true);
+export const listDepartmentsInfiniteQueryKey = (options?: Options<ListDepartmentsData>): QueryKey<Options<ListDepartmentsData>> => createQueryKey('listDepartments', options, true);
 
 /**
- * List Customers
+ * List Departments
  */
-export const listCustomersInfiniteOptions = (options?: Options<ListCustomersData>) => {
-    const opts = infiniteQueryOptions<ListCustomersResponse, ListCustomersError, InfiniteData<ListCustomersResponse>, QueryKey<Options<ListCustomersData>>, number | Pick<QueryKey<Options<ListCustomersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+export const listDepartmentsInfiniteOptions = (options?: Options<ListDepartmentsData>) => {
+    const opts = infiniteQueryOptions<ListDepartmentsResponse, ListDepartmentsError, InfiniteData<ListDepartmentsResponse>, QueryKey<Options<ListDepartmentsData>>, number | Pick<QueryKey<Options<ListDepartmentsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
             // @ts-ignore
-            const page: Pick<QueryKey<Options<ListCustomersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            const page: Pick<QueryKey<Options<ListDepartmentsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
                 query: {
                     page: pageParam
                 }
             };
             const params = createInfiniteParams(queryKey, page);
-            const { data } = await listCustomers({
+            const { data } = await listDepartments({
                 ...options,
                 ...params,
                 signal,
@@ -422,18 +422,18 @@ export const listCustomersInfiniteOptions = (options?: Options<ListCustomersData
             });
             return data;
         },
-        queryKey: listCustomersInfiniteQueryKey(options)
+        queryKey: listDepartmentsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
 /**
- * Create Customer
+ * Create Department
  */
-export const createCustomerMutation = (options?: Partial<Options<CreateCustomerData>>): UseMutationOptions<CreateCustomerResponse, CreateCustomerError, Options<CreateCustomerData>> => {
-    const mutationOptions: UseMutationOptions<CreateCustomerResponse, CreateCustomerError, Options<CreateCustomerData>> = {
+export const createDepartmentMutation = (options?: Partial<Options<CreateDepartmentData>>): UseMutationOptions<CreateDepartmentResponse, CreateDepartmentError, Options<CreateDepartmentData>> => {
+    const mutationOptions: UseMutationOptions<CreateDepartmentResponse, CreateDepartmentError, Options<CreateDepartmentData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createCustomer({
+            const { data } = await createDepartment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -444,31 +444,13 @@ export const createCustomerMutation = (options?: Partial<Options<CreateCustomerD
     return mutationOptions;
 };
 
-export const getCustomerQueryKey = (options: Options<GetCustomerData>) => createQueryKey('getCustomer', options);
-
 /**
- * Get Customer
+ * Update Department
  */
-export const getCustomerOptions = (options: Options<GetCustomerData>) => queryOptions<GetCustomerResponse, GetCustomerError, GetCustomerResponse, ReturnType<typeof getCustomerQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getCustomer({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getCustomerQueryKey(options)
-});
-
-/**
- * Update Customer
- */
-export const updateCustomerMutation = (options?: Partial<Options<UpdateCustomerData>>): UseMutationOptions<UpdateCustomerResponse, UpdateCustomerError, Options<UpdateCustomerData>> => {
-    const mutationOptions: UseMutationOptions<UpdateCustomerResponse, UpdateCustomerError, Options<UpdateCustomerData>> = {
+export const updateDepartmentMutation = (options?: Partial<Options<UpdateDepartmentData>>): UseMutationOptions<UpdateDepartmentResponse, UpdateDepartmentError, Options<UpdateDepartmentData>> => {
+    const mutationOptions: UseMutationOptions<UpdateDepartmentResponse, UpdateDepartmentError, Options<UpdateDepartmentData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updateCustomer({
+            const { data } = await updateDepartment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -479,14 +461,14 @@ export const updateCustomerMutation = (options?: Partial<Options<UpdateCustomerD
     return mutationOptions;
 };
 
-export const listContactsQueryKey = (options: Options<ListContactsData>) => createQueryKey('listContacts', options);
+export const listLocationsQueryKey = (options?: Options<ListLocationsData>) => createQueryKey('listLocations', options);
 
 /**
- * List Contacts
+ * List Locations
  */
-export const listContactsOptions = (options: Options<ListContactsData>) => queryOptions<ListContactsResponse, ListContactsError, ListContactsResponse, ReturnType<typeof listContactsQueryKey>>({
+export const listLocationsOptions = (options?: Options<ListLocationsData>) => queryOptions<ListLocationsResponse, ListLocationsError, ListLocationsResponse, ReturnType<typeof listLocationsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listContacts({
+        const { data } = await listLocations({
             ...options,
             ...queryKey[0],
             signal,
@@ -494,27 +476,27 @@ export const listContactsOptions = (options: Options<ListContactsData>) => query
         });
         return data;
     },
-    queryKey: listContactsQueryKey(options)
+    queryKey: listLocationsQueryKey(options)
 });
 
-export const listContactsInfiniteQueryKey = (options: Options<ListContactsData>): QueryKey<Options<ListContactsData>> => createQueryKey('listContacts', options, true);
+export const listLocationsInfiniteQueryKey = (options?: Options<ListLocationsData>): QueryKey<Options<ListLocationsData>> => createQueryKey('listLocations', options, true);
 
 /**
- * List Contacts
+ * List Locations
  */
-export const listContactsInfiniteOptions = (options: Options<ListContactsData>) => {
-    const opts = infiniteQueryOptions<ListContactsResponse, ListContactsError, InfiniteData<ListContactsResponse>, QueryKey<Options<ListContactsData>>, number | Pick<QueryKey<Options<ListContactsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+export const listLocationsInfiniteOptions = (options?: Options<ListLocationsData>) => {
+    const opts = infiniteQueryOptions<ListLocationsResponse, ListLocationsError, InfiniteData<ListLocationsResponse>, QueryKey<Options<ListLocationsData>>, number | Pick<QueryKey<Options<ListLocationsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
             // @ts-ignore
-            const page: Pick<QueryKey<Options<ListContactsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            const page: Pick<QueryKey<Options<ListLocationsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
                 query: {
                     page: pageParam
                 }
             };
             const params = createInfiniteParams(queryKey, page);
-            const { data } = await listContacts({
+            const { data } = await listLocations({
                 ...options,
                 ...params,
                 signal,
@@ -522,20 +504,18 @@ export const listContactsInfiniteOptions = (options: Options<ListContactsData>) 
             });
             return data;
         },
-        queryKey: listContactsInfiniteQueryKey(options)
+        queryKey: listLocationsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
 /**
- * Create Contact
- *
- * Adds the person and emails them an invite link to set a password.
+ * Create Location
  */
-export const createContactMutation = (options?: Partial<Options<CreateContactData>>): UseMutationOptions<CreateContactResponse, CreateContactError, Options<CreateContactData>> => {
-    const mutationOptions: UseMutationOptions<CreateContactResponse, CreateContactError, Options<CreateContactData>> = {
+export const createLocationMutation = (options?: Partial<Options<CreateLocationData>>): UseMutationOptions<CreateLocationResponse, CreateLocationError, Options<CreateLocationData>> => {
+    const mutationOptions: UseMutationOptions<CreateLocationResponse, CreateLocationError, Options<CreateLocationData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createContact({
+            const { data } = await createLocation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -547,14 +527,12 @@ export const createContactMutation = (options?: Partial<Options<CreateContactDat
 };
 
 /**
- * Update Contact
- *
- * Edit a contact. is_active: false stops them signing in.
+ * Update Location
  */
-export const updateContactMutation = (options?: Partial<Options<UpdateContactData>>): UseMutationOptions<UpdateContactResponse, UpdateContactError, Options<UpdateContactData>> => {
-    const mutationOptions: UseMutationOptions<UpdateContactResponse, UpdateContactError, Options<UpdateContactData>> = {
+export const updateLocationMutation = (options?: Partial<Options<UpdateLocationData>>): UseMutationOptions<UpdateLocationResponse, UpdateLocationError, Options<UpdateLocationData>> => {
+    const mutationOptions: UseMutationOptions<UpdateLocationResponse, UpdateLocationError, Options<UpdateLocationData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updateContact({
+            const { data } = await updateLocation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -565,14 +543,14 @@ export const updateContactMutation = (options?: Partial<Options<UpdateContactDat
     return mutationOptions;
 };
 
-export const listProjectsQueryKey = (options?: Options<ListProjectsData>) => createQueryKey('listProjects', options);
+export const listTeamsQueryKey = (options?: Options<ListTeamsData>) => createQueryKey('listTeams', options);
 
 /**
- * List Projects
+ * List Teams
  */
-export const listProjectsOptions = (options?: Options<ListProjectsData>) => queryOptions<ListProjectsResponse, ListProjectsError, ListProjectsResponse, ReturnType<typeof listProjectsQueryKey>>({
+export const listTeamsOptions = (options?: Options<ListTeamsData>) => queryOptions<ListTeamsResponse, ListTeamsError, ListTeamsResponse, ReturnType<typeof listTeamsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listProjects({
+        const { data } = await listTeams({
             ...options,
             ...queryKey[0],
             signal,
@@ -580,27 +558,27 @@ export const listProjectsOptions = (options?: Options<ListProjectsData>) => quer
         });
         return data;
     },
-    queryKey: listProjectsQueryKey(options)
+    queryKey: listTeamsQueryKey(options)
 });
 
-export const listProjectsInfiniteQueryKey = (options?: Options<ListProjectsData>): QueryKey<Options<ListProjectsData>> => createQueryKey('listProjects', options, true);
+export const listTeamsInfiniteQueryKey = (options?: Options<ListTeamsData>): QueryKey<Options<ListTeamsData>> => createQueryKey('listTeams', options, true);
 
 /**
- * List Projects
+ * List Teams
  */
-export const listProjectsInfiniteOptions = (options?: Options<ListProjectsData>) => {
-    const opts = infiniteQueryOptions<ListProjectsResponse, ListProjectsError, InfiniteData<ListProjectsResponse>, QueryKey<Options<ListProjectsData>>, number | Pick<QueryKey<Options<ListProjectsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+export const listTeamsInfiniteOptions = (options?: Options<ListTeamsData>) => {
+    const opts = infiniteQueryOptions<ListTeamsResponse, ListTeamsError, InfiniteData<ListTeamsResponse>, QueryKey<Options<ListTeamsData>>, number | Pick<QueryKey<Options<ListTeamsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
             // @ts-ignore
-            const page: Pick<QueryKey<Options<ListProjectsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            const page: Pick<QueryKey<Options<ListTeamsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
                 query: {
                     page: pageParam
                 }
             };
             const params = createInfiniteParams(queryKey, page);
-            const { data } = await listProjects({
+            const { data } = await listTeams({
                 ...options,
                 ...params,
                 signal,
@@ -608,18 +586,18 @@ export const listProjectsInfiniteOptions = (options?: Options<ListProjectsData>)
             });
             return data;
         },
-        queryKey: listProjectsInfiniteQueryKey(options)
+        queryKey: listTeamsInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
 /**
- * Create Project
+ * Create Team
  */
-export const createProjectMutation = (options?: Partial<Options<CreateProjectData>>): UseMutationOptions<CreateProjectResponse, CreateProjectError, Options<CreateProjectData>> => {
-    const mutationOptions: UseMutationOptions<CreateProjectResponse, CreateProjectError, Options<CreateProjectData>> = {
+export const createTeamMutation = (options?: Partial<Options<CreateTeamData>>): UseMutationOptions<CreateTeamResponse, CreateTeamError, Options<CreateTeamData>> => {
+    const mutationOptions: UseMutationOptions<CreateTeamResponse, CreateTeamError, Options<CreateTeamData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createProject({
+            const { data } = await createTeam({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -630,14 +608,14 @@ export const createProjectMutation = (options?: Partial<Options<CreateProjectDat
     return mutationOptions;
 };
 
-export const getProjectQueryKey = (options: Options<GetProjectData>) => createQueryKey('getProject', options);
+export const getTeamQueryKey = (options: Options<GetTeamData>) => createQueryKey('getTeam', options);
 
 /**
- * Get Project
+ * Get Team
  */
-export const getProjectOptions = (options: Options<GetProjectData>) => queryOptions<GetProjectResponse, GetProjectError, GetProjectResponse, ReturnType<typeof getProjectQueryKey>>({
+export const getTeamOptions = (options: Options<GetTeamData>) => queryOptions<GetTeamResponse, GetTeamError, GetTeamResponse, ReturnType<typeof getTeamQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getProject({
+        const { data } = await getTeam({
             ...options,
             ...queryKey[0],
             signal,
@@ -645,16 +623,16 @@ export const getProjectOptions = (options: Options<GetProjectData>) => queryOpti
         });
         return data;
     },
-    queryKey: getProjectQueryKey(options)
+    queryKey: getTeamQueryKey(options)
 });
 
 /**
- * Update Project
+ * Update Team
  */
-export const updateProjectMutation = (options?: Partial<Options<UpdateProjectData>>): UseMutationOptions<UpdateProjectResponse, UpdateProjectError, Options<UpdateProjectData>> => {
-    const mutationOptions: UseMutationOptions<UpdateProjectResponse, UpdateProjectError, Options<UpdateProjectData>> = {
+export const updateTeamMutation = (options?: Partial<Options<UpdateTeamData>>): UseMutationOptions<UpdateTeamResponse, UpdateTeamError, Options<UpdateTeamData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTeamResponse, UpdateTeamError, Options<UpdateTeamData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updateProject({
+            const { data } = await updateTeam({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -666,14 +644,14 @@ export const updateProjectMutation = (options?: Partial<Options<UpdateProjectDat
 };
 
 /**
- * Add Project Member
+ * Add Team Member
  *
- * Put a staff member (not a customer contact) on the project's team.
+ * Put a staff member on the team.
  */
-export const addProjectMemberMutation = (options?: Partial<Options<AddProjectMemberData>>): UseMutationOptions<AddProjectMemberResponse, AddProjectMemberError, Options<AddProjectMemberData>> => {
-    const mutationOptions: UseMutationOptions<AddProjectMemberResponse, AddProjectMemberError, Options<AddProjectMemberData>> = {
+export const addTeamMemberMutation = (options?: Partial<Options<AddTeamMemberData>>): UseMutationOptions<AddTeamMemberResponse, AddTeamMemberError, Options<AddTeamMemberData>> => {
+    const mutationOptions: UseMutationOptions<AddTeamMemberResponse, AddTeamMemberError, Options<AddTeamMemberData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await addProjectMember({
+            const { data } = await addTeamMember({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -685,12 +663,12 @@ export const addProjectMemberMutation = (options?: Partial<Options<AddProjectMem
 };
 
 /**
- * Remove Project Member
+ * Remove Team Member
  */
-export const removeProjectMemberMutation = (options?: Partial<Options<RemoveProjectMemberData>>): UseMutationOptions<RemoveProjectMemberResponse, RemoveProjectMemberError, Options<RemoveProjectMemberData>> => {
-    const mutationOptions: UseMutationOptions<RemoveProjectMemberResponse, RemoveProjectMemberError, Options<RemoveProjectMemberData>> = {
+export const removeTeamMemberMutation = (options?: Partial<Options<RemoveTeamMemberData>>): UseMutationOptions<RemoveTeamMemberResponse, RemoveTeamMemberError, Options<RemoveTeamMemberData>> => {
+    const mutationOptions: UseMutationOptions<RemoveTeamMemberResponse, RemoveTeamMemberError, Options<RemoveTeamMemberData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await removeProjectMember({
+            const { data } = await removeTeamMember({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -700,6 +678,26 @@ export const removeProjectMemberMutation = (options?: Partial<Options<RemoveProj
     };
     return mutationOptions;
 };
+
+export const getOrganisationOptionsQueryKey = (options?: Options<GetOrganisationOptionsData>) => createQueryKey('getOrganisationOptions', options);
+
+/**
+ * Get Organisation Options
+ *
+ * Departments, locations and (for staff) teams to choose from.
+ */
+export const getOrganisationOptionsOptions = (options?: Options<GetOrganisationOptionsData>) => queryOptions<GetOrganisationOptionsResponse, DefaultError, GetOrganisationOptionsResponse, ReturnType<typeof getOrganisationOptionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getOrganisationOptions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getOrganisationOptionsQueryKey(options)
+});
 
 export const listTicketsQueryKey = (options?: Options<ListTicketsData>) => createQueryKey('listTickets', options);
 
@@ -709,7 +707,7 @@ export const listTicketsQueryKey = (options?: Options<ListTicketsData>) => creat
  * One page of the tickets this person may see.
  *
  * search: a ticket number (1234 or TKT-1234), words, or part of a title.
- * view: mine (I own or help; for customers, ones I raised), unassigned or
+ * view: mine (I own or help; for requesters, their own), unassigned or
  * overdue, each counting open tickets only.
  */
 export const listTicketsOptions = (options?: Options<ListTicketsData>) => queryOptions<ListTicketsResponse, ListTicketsError, ListTicketsResponse, ReturnType<typeof listTicketsQueryKey>>({
@@ -733,7 +731,7 @@ export const listTicketsInfiniteQueryKey = (options?: Options<ListTicketsData>):
  * One page of the tickets this person may see.
  *
  * search: a ticket number (1234 or TKT-1234), words, or part of a title.
- * view: mine (I own or help; for customers, ones I raised), unassigned or
+ * view: mine (I own or help; for requesters, their own), unassigned or
  * overdue, each counting open tickets only.
  */
 export const listTicketsInfiniteOptions = (options?: Options<ListTicketsData>) => {
@@ -798,16 +796,16 @@ export const listStaffOptions = (options?: Options<ListStaffData>) => queryOptio
     queryKey: listStaffQueryKey(options)
 });
 
-export const listRaiseProjectsQueryKey = (options?: Options<ListRaiseProjectsData>) => createQueryKey('listRaiseProjects', options);
+export const listRequestersQueryKey = (options?: Options<ListRequestersData>) => createQueryKey('listRequesters', options);
 
 /**
- * List Raise Projects
+ * List Requesters
  *
- * Projects this person may raise a ticket in.
+ * People a ticket can be raised for. Staff only.
  */
-export const listRaiseProjectsOptions = (options?: Options<ListRaiseProjectsData>) => queryOptions<ListRaiseProjectsResponse, DefaultError, ListRaiseProjectsResponse, ReturnType<typeof listRaiseProjectsQueryKey>>({
+export const listRequestersOptions = (options?: Options<ListRequestersData>) => queryOptions<ListRequestersResponse, DefaultError, ListRequestersResponse, ReturnType<typeof listRequestersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listRaiseProjects({
+        const { data } = await listRequesters({
             ...options,
             ...queryKey[0],
             signal,
@@ -815,7 +813,7 @@ export const listRaiseProjectsOptions = (options?: Options<ListRaiseProjectsData
         });
         return data;
     },
-    queryKey: listRaiseProjectsQueryKey(options)
+    queryKey: listRequestersQueryKey(options)
 });
 
 export const getTicketQueryKey = (options: Options<GetTicketData>) => createQueryKey('getTicket', options);
@@ -949,7 +947,8 @@ export const listAssignableQueryKey = (options: Options<ListAssignableData>) => 
 /**
  * List Assignable
  *
- * Staff who may own or help on this ticket.
+ * Staff who may own or help on this ticket, or would after moving it to
+ * team_id.
  */
 export const listAssignableOptions = (options: Options<ListAssignableData>) => queryOptions<ListAssignableResponse, ListAssignableError, ListAssignableResponse, ReturnType<typeof listAssignableQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -967,7 +966,7 @@ export const listAssignableOptions = (options: Options<ListAssignableData>) => q
 /**
  * Confirm Fixed
  *
- * The customer confirms the fix: Resolved becomes Closed.
+ * The requester confirms the fix: Resolved becomes Closed.
  */
 export const confirmFixedMutation = (options?: Partial<Options<ConfirmFixedData>>): UseMutationOptions<ConfirmFixedResponse, ConfirmFixedError, Options<ConfirmFixedData>> => {
     const mutationOptions: UseMutationOptions<ConfirmFixedResponse, ConfirmFixedError, Options<ConfirmFixedData>> = {
@@ -1220,62 +1219,6 @@ export const markNotificationReadMutation = (options?: Partial<Options<MarkNotif
     const mutationOptions: UseMutationOptions<MarkNotificationReadResponse, MarkNotificationReadError, Options<MarkNotificationReadData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await markNotificationRead({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const listReviewEmailsQueryKey = (options?: Options<ListReviewEmailsData>) => createQueryKey('listReviewEmails', options);
-
-/**
- * List Review Emails
- *
- * Emails from customer contacts that wait for staff to choose the project.
- */
-export const listReviewEmailsOptions = (options?: Options<ListReviewEmailsData>) => queryOptions<ListReviewEmailsResponse, DefaultError, ListReviewEmailsResponse, ReturnType<typeof listReviewEmailsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listReviewEmails({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listReviewEmailsQueryKey(options)
-});
-
-/**
- * File Review Email
- *
- * Make a ticket from the email, in the chosen project.
- */
-export const fileReviewEmailMutation = (options?: Partial<Options<FileReviewEmailData>>): UseMutationOptions<FileReviewEmailResponse, FileReviewEmailError, Options<FileReviewEmailData>> => {
-    const mutationOptions: UseMutationOptions<FileReviewEmailResponse, FileReviewEmailError, Options<FileReviewEmailData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await fileReviewEmail({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-/**
- * Dismiss Review Email
- */
-export const dismissReviewEmailMutation = (options?: Partial<Options<DismissReviewEmailData>>): UseMutationOptions<DismissReviewEmailResponse, DismissReviewEmailError, Options<DismissReviewEmailData>> => {
-    const mutationOptions: UseMutationOptions<DismissReviewEmailResponse, DismissReviewEmailError, Options<DismissReviewEmailData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await dismissReviewEmail({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

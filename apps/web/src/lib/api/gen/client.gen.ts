@@ -2,8 +2,8 @@
 
 import { createClientConfig } from '../runtime.ts';
 
-import { type Client, type ClientOptions, type Config, createClient, createConfig } from './client/index.js';
-import type { ClientOptions as ClientOptions2 } from './types.gen.js';
+import { type Client, type ClientOptions, type Config, createClient, createConfig } from './client';
+import type { ClientOptions as ClientOptions2 } from './types.gen';
 
 /**
  * The `createClientConfig()` function will be called on client initialization

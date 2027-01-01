@@ -1,3 +1,6 @@
+"""Unused since the move to one organisation; kept so the tables stay
+until a later release drops them (project rule 6)."""
+
 import uuid
 
 from sqlalchemy import ForeignKey, Index, String, func, text

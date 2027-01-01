@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { Eye, EyeOff } from 'lucide-react'
 import { type ComponentProps, useState } from 'react'
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form'
@@ -49,7 +50,7 @@ export function FormField<T extends FieldValues>({
                 {...inputProps}
                 {...field}
                 type={isPassword && revealed ? 'text' : inputProps.type}
-                className={cn(inputProps.className, isPassword && 'pr-11')}
+                className={cn(inputProps.className, isPassword && 'pe-11')}
                 value={(field.value as string | undefined) ?? ''}
                 id={id}
                 aria-invalid={fieldState.invalid || undefined}
@@ -60,8 +61,8 @@ export function FormField<T extends FieldValues>({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="absolute top-1/2 right-0.5 size-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="Show password"
+                  className="absolute top-1/2 end-0.5 size-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={t('Show password')}
                   aria-pressed={revealed}
                   aria-controls={id}
                   onClick={() => setRevealed((shown) => !shown)}
@@ -141,7 +142,7 @@ export function SelectField<T extends FieldValues>({
   name,
   label,
   items,
-  placeholder = 'Choose...',
+  placeholder = t('Choose...'),
   description,
   disabled,
 }: SelectFieldProps<T>) {

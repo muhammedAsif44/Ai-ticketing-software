@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { Search } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
@@ -39,7 +40,7 @@ export function SearchInput({
   return (
     <div className="relative w-full sm:max-w-xs">
       <Search
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 start-2.5 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden
       />
       <Input
@@ -48,16 +49,16 @@ export function SearchInput({
         onChange={(e) => setText(e.target.value)}
         placeholder={label}
         aria-label={label}
-        className="pl-8"
+        className="ps-8"
       />
     </div>
   )
 }
 
 const STATUS_ITEMS: Record<ListStatus, string> = {
-  active: 'Active',
-  inactive: 'Deactivated',
-  all: 'All',
+  active: t('Active'),
+  inactive: t('Deactivated'),
+  all: t('All'),
 }
 
 export function StatusFilter({
@@ -69,7 +70,7 @@ export function StatusFilter({
 }) {
   return (
     <FilterSelect
-      label="Status"
+      label={t('Status')}
       items={STATUS_ITEMS}
       value={value}
       onChange={(v) => onChange(v as ListStatus)}

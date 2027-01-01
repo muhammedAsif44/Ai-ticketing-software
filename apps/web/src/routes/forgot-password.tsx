@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Loader2, MailCheck } from 'lucide-react'
@@ -13,7 +14,7 @@ import { passwordResetRequest } from '@/lib/api/gen'
 
 export const Route = createFileRoute('/forgot-password')({ component: ForgotPasswordPage })
 
-const schema = z.object({ email: z.email('Enter a valid email address.') })
+const schema = z.object({ email: z.email(t('Enter a valid email address.')) })
 
 function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
@@ -34,20 +35,17 @@ function ForgotPasswordPage() {
   })
 
   const backToLogin = (
-    <Link to="/login" className="text-primary underline-offset-4 hover:underline">
-      Back to sign in
-    </Link>
+    <Link to="/login" className="text-primary underline-offset-4 hover:underline">{t('Back to sign in')}</Link>
   )
 
   if (sent) {
     return (
-      <AuthLayout title="Check your email" footer={backToLogin}>
+      <AuthLayout title={t('Check your email')} footer={backToLogin}>
         <Alert>
           <MailCheck aria-hidden />
-          <AlertTitle>Reset link sent</AlertTitle>
+          <AlertTitle>{t('Reset link sent')}</AlertTitle>
           <AlertDescription>
-            If {form.getValues('email')} has an account, a link is on its way. It works for 30
-            minutes.
+            {t('If {{email}} has an account, a link is on its way. It works for 30 minutes.', { email: form.getValues('email') })}
           </AlertDescription>
         </Alert>
       </AuthLayout>
@@ -56,29 +54,27 @@ function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Reset your password"
-      description="We will email you a link to choose a new password."
+      title={t('Reset your password')}
+      description={t('We will email you a link to choose a new password.')}
       footer={backToLogin}
     >
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           {failed && (
             <Alert variant="destructive" role="alert">
-              <AlertDescription>Could not send the request. Try again.</AlertDescription>
+              <AlertDescription>{t('Could not send the request. Try again.')}</AlertDescription>
             </Alert>
           )}
           <FormField
             control={form.control}
             name="email"
-            label="Email"
+            label={t('Email')}
             type="email"
             autoComplete="email"
             autoFocus
           />
           <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
-            Send reset link
-          </Button>
+            {form.formState.isSubmitting && <Loader2 className="animate-spin" aria-hidden />}{t('Send reset link')}</Button>
         </FieldGroup>
       </form>
     </AuthLayout>

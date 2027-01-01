@@ -24,6 +24,12 @@ class User(UUIDPrimaryKey, Timestamps, Base):
     staff_role_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("staff_roles.id", ondelete="RESTRICT"), index=True
     )
+    department_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("departments.id", ondelete="RESTRICT"), index=True
+    )
+    location_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("locations.id", ondelete="RESTRICT"), index=True
+    )
     # Users are never deleted, only disabled, so history stays intact.
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
     last_login_at: Mapped[datetime | None]

@@ -44,14 +44,16 @@ def test_list_filters_by_role_and_status(client: TestClient, world: World) -> No
     assert _emails(client, {"status": "inactive"}) == ["gone@t.example"]
 
 
-def test_list_shows_company_and_invite_state(client: TestClient, world: World) -> None:
+def test_list_shows_department_and_invite_state(
+    client: TestClient, world: World
+) -> None:
     login(client, "admin@t.example")
     items = client.get("/api/users", params={"role": "CUSTOMER"}).json()["items"]
-    company_a = next(u for u in items if u["email"] == "a@company-a.example")
-    assert company_a["customer_name"] == "Company A"
-    assert company_a["has_password"] is True
+    requester = next(u for u in items if u["email"] == "a@company-a.example")
+    assert requester["department_name"] is None
+    assert requester["has_password"] is True
     admin = client.get("/api/users", params={"role": "ADMIN"}).json()["items"][0]
-    assert admin["customer_name"] is None
+    assert admin["location_name"] is None
 
 
 def test_agent_cannot_edit_users(client: TestClient, world: World) -> None:
@@ -77,18 +79,17 @@ def test_unknown_user_is_404(client: TestClient, world: World) -> None:
     assert _patch(client, uuid.uuid4(), {"full_name": "X"}).status_code == 404
 
 
-def test_role_changes_only_between_staff_roles(
+def test_role_changes_and_requesters_leave_teams(
     client: TestClient, world: World
 ) -> None:
     login(client, "admin@t.example")
     promoted = _patch(client, world.agent_a.id, {"role": "ADMIN"})
     assert promoted.status_code == 200 and promoted.json()["role"] == "ADMIN"
 
-    to_customer = _patch(client, world.agent_a.id, {"role": "CUSTOMER"})
-    assert to_customer.status_code == 400
-    assert to_customer.json()["detail"] == "Role can only change between staff roles."
-    from_customer = _patch(client, world.customer_a.id, {"role": "AGENT"})
-    assert from_customer.status_code == 400
+    demoted = _patch(client, world.agent_a.id, {"role": "CUSTOMER"})
+    assert demoted.status_code == 200 and demoted.json()["role_label"] == "Requester"
+    team = client.get(f"/api/teams/{world.team_a.id}").json()
+    assert team["members"] == []
 
 
 def test_admin_cannot_lock_themself_out(client: TestClient, world: World) -> None:

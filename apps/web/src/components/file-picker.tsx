@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { Paperclip, X } from 'lucide-react'
 import { type ChangeEvent, useId, useRef } from 'react'
 import { Button } from '@/components/ui/button'
@@ -7,7 +8,7 @@ import { addPickedFiles, FILE_ACCEPT, formatSize, MAX_FILES } from '@/lib/ticket
 export function FileChips({
   files,
   onRemove,
-  label = 'Files to send',
+  label = t('Files to send'),
 }: {
   files: File[]
   onRemove: (index: number) => void
@@ -19,16 +20,16 @@ export function FileChips({
       {files.map((file, index) => (
         <li
           key={`${file.name}-${index}`}
-          className="inline-flex max-w-full items-center gap-1 rounded-lg border bg-background py-1 pr-1 pl-2.5 text-xs"
+          className="inline-flex max-w-full items-center gap-1 rounded-lg border bg-background py-1 pe-1 ps-2.5 text-xs"
         >
           <Paperclip className="size-3.5 shrink-0" aria-hidden />
           <span className="max-w-40 truncate">{file.name}</span>
-          <span className="shrink-0 text-muted-foreground">{formatSize(file.size)}</span>
+          <span className="shrink-0 text-muted-foreground"><bdi dir="ltr">{formatSize(file.size)}</bdi></span>
           <button
             type="button"
             onClick={() => onRemove(index)}
             className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`Remove ${file.name}`}
+            aria-label={t('Remove {{name}}', { name: file.name })}
           >
             <X className="size-3.5" aria-hidden />
           </button>
@@ -59,7 +60,7 @@ export function FilePicker({
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">Files (optional)</p>
+      <p className="text-sm font-medium">{t('Files (optional)')}</p>
       <input
         ref={inputRef}
         type="file"
@@ -67,7 +68,7 @@ export function FilePicker({
         accept={FILE_ACCEPT}
         className="hidden"
         onChange={add}
-        aria-label="Attach files"
+        aria-label={t('Attach files')}
       />
       <FileChips files={files} onRemove={(index) => onChange(files.filter((_, i) => i !== index))} />
       <Button
@@ -78,11 +79,9 @@ export function FilePicker({
         aria-describedby={hintId}
         onClick={() => inputRef.current?.click()}
       >
-        <Paperclip aria-hidden />
-        Attach files
-      </Button>
+        <Paperclip aria-hidden />{t('Attach files')}</Button>
       <p id={hintId} className="text-xs text-muted-foreground">
-        Screenshots, PDF, Office files, zip or text. Up to {MAX_FILES} files, 10 MB each.
+        {t('Screenshots, PDF, Office files, zip or text. Up to {{max}} files, 10 MB each.', { max: MAX_FILES })}
       </p>
     </div>
   )

@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.models import Contact, Customer, Project, Ticket, User
+from app.models import Team, Ticket, User
 from app.models.enums import TicketPriority, TicketSource, TicketType, UserRole
 from app.routers.deps import CSRF_COOKIE
 
@@ -15,16 +15,17 @@ PASSWORD = "Correct-Horse-42"
 
 @dataclass
 class World:
-    """Two companies with one project and one ticket each, plus staff."""
+    """Two teams with one ticket each, two requesters, plus staff."""
 
     admin: User
-    agent_a: User  # team member on company A's project only
+    agent_a: User  # member of team A only
     customer_a: User
     customer_b: User
     disabled: User
     ticket_a: Ticket
     ticket_b: Ticket
-    customer_a_company: Customer
+    team_a: Team
+    team_b: Team
 
 
 def _user(db: Session, email: str, role: UserRole, active: bool = True) -> User:
@@ -46,30 +47,23 @@ def build_world(db: Session) -> World:
     customer_b = _user(db, "b@company-b.example", UserRole.CUSTOMER)
     disabled = _user(db, "gone@t.example", UserRole.AGENT, active=False)
 
-    company_a, company_b = Customer(name="Company A"), Customer(name="Company B")
-    db.add_all(
-        [
-            Contact(customer=company_a, user=customer_a),
-            Contact(customer=company_b, user=customer_b),
-        ]
-    )
-    project_a = Project(customer=company_a, name="A App", members=[agent_a])
-    project_b = Project(customer=company_b, name="B App")
+    team_a = Team(name="Team A", members=[agent_a])
+    team_b = Team(name="Team B")
 
-    def ticket(project: Project, creator: User, title: str) -> Ticket:
+    def ticket(team: Team, creator: User, title: str) -> Ticket:
         return Ticket(
             title=title,
             description="details",
             type=TicketType.BUG,
             priority=TicketPriority.HIGH,
             source=TicketSource.PORTAL,
-            project=project,
+            team=team,
             created_by=creator,
         )
 
-    ticket_a = ticket(project_a, customer_a, "A problem")
-    ticket_b = ticket(project_b, customer_b, "B secret problem")
-    db.add_all([project_a, project_b, ticket_a, ticket_b])
+    ticket_a = ticket(team_a, customer_a, "A problem")
+    ticket_b = ticket(team_b, customer_b, "B secret problem")
+    db.add_all([team_a, team_b, ticket_a, ticket_b])
     db.flush()
     return World(
         admin=admin,
@@ -79,7 +73,8 @@ def build_world(db: Session) -> World:
         disabled=disabled,
         ticket_a=ticket_a,
         ticket_b=ticket_b,
-        customer_a_company=company_a,
+        team_a=team_a,
+        team_b=team_b,
     )
 
 

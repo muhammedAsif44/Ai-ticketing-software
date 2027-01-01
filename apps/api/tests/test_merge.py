@@ -1,4 +1,4 @@
-"""Merging duplicate tickets: only inside one project, keeps every message."""
+"""Merging duplicate tickets: only tickets of one requester, keeps every message."""
 
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
@@ -71,11 +71,11 @@ def test_merge_keeps_messages_and_shows_in_both_histories(
     assert detail["merged_into"]["number"] == target.display_number
 
 
-def test_merge_only_inside_one_project(client: TestClient, world: World) -> None:
+def test_merge_only_tickets_of_one_requester(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
     response = _merge(client, world.ticket_a, world.ticket_b)
     assert response.status_code == 400
-    assert "same project" in response.json()["detail"]
+    assert "same requester" in response.json()["detail"]
 
 
 def test_cannot_merge_into_itself(client: TestClient, world: World) -> None:
@@ -102,7 +102,7 @@ def test_merge_needs_the_merge_right(
     assert _merge(client, source, world.ticket_a).status_code == 403
 
 
-def test_merge_candidates_are_open_tickets_in_the_same_project(
+def test_merge_candidates_are_open_tickets_of_the_same_requester(
     client: TestClient, db: Session, world: World
 ) -> None:
     other = make_ticket(db, world, title="Other A ticket")

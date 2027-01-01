@@ -51,6 +51,8 @@ def _updated(changes: dict[str, Any]) -> str:
                 parts.append(f"Type: {_TYPE[old]} → {_TYPE[new]}")
             case "title":
                 parts.append(f'Title: "{new}"')
+            case "department" | "location":
+                parts.append(f"{field.title()}: {old or 'none'} → {new or 'none'}")
             case "description":
                 parts.append("Changed the description")
             case _:
@@ -70,9 +72,12 @@ def summary(action: str, details: dict[str, Any]) -> str:
             return _updated(details.get("changes", {}))
         case "ticket.assigned":
             parts: list[str] = []
+            if "team" in details:
+                old, new = details["team"]
+                parts.append(f"Team: {old or 'none'} → {new}")
             if "owner" in details:
                 old, new = details["owner"]
-                parts.append(f"Owner: {old or 'nobody'} → {new}")
+                parts.append(f"Owner: {old or 'nobody'} → {new or 'nobody'}")
             if details.get("helpers_added"):
                 parts.append(f"Added helper {_names(details['helpers_added'])}")
             if details.get("helpers_removed"):

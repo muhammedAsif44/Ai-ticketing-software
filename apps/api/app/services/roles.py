@@ -1,6 +1,6 @@
 """Custom staff roles (admin work). No HTTP code here.
 
-The built-in roles (Admin, Support staff, Customer) live in code, in
+The built-in roles (Admin, Support engineer, Requester) live in code, in
 app/services/permissions.py, and are only shown here.
 """
 
@@ -26,9 +26,9 @@ from app.services.unique import unique_or_raise
 
 NAME_TAKEN = "A role with this name already exists."
 NAME_RESERVED = "This name belongs to a built-in role. Choose another name."
-ADMIN_TEXT = "Everything, in every project. Cannot be changed."
-SUPPORT_TEXT = "The default for staff: works on tickets in their team's projects."
-CUSTOMER_TEXT = "Contacts at customer companies: raise tickets and reply. Fixed."
+ADMIN_TEXT = "Everything. Cannot be changed."
+SUPPORT_TEXT = "The default for staff: works on their teams' tickets."
+CUSTOMER_TEXT = "Employees who ask for help: raise tickets and reply. Fixed."
 
 
 def _modules() -> list[ModuleOut]:
@@ -124,7 +124,7 @@ def overview(db: Session) -> RolesOverview:
 
 
 def role_options(db: Session) -> list[RoleOption]:
-    """Roles a staff account can have, for the user form."""
+    """Roles an account can have, for the user form."""
     return [
         RoleOption(
             role=UserRole.ADMIN,
@@ -137,6 +137,12 @@ def role_options(db: Session) -> list[RoleOption]:
             staff_role_id=None,
             name=permissions.SUPPORT_NAME,
             description=SUPPORT_TEXT,
+        ),
+        RoleOption(
+            role=UserRole.CUSTOMER,
+            staff_role_id=None,
+            name=permissions.CUSTOMER_NAME,
+            description=CUSTOMER_TEXT,
         ),
     ] + [
         RoleOption(

@@ -7,19 +7,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.models import StaffRole, User
+from app.models import StaffRole
 from app.models.email import OutboundEmail
 from app.models.enums import InboundStatus, TicketScope
 from app.services import email_in
 from app.services.storage import MemoryStorage
-from tests.auth_helpers import SentEmail, World, csrf, login
+from tests.auth_helpers import World, csrf, login
 from tests.email_helpers import raw_email
 
 SERVER = "mx.provider.example"
 
 
 def _custom_role(db: Session, world: World, rights: dict[str, list[str]]) -> None:
-    """Give agent A a custom role that only reaches their team's projects."""
+    """Give agent A a custom role that only reaches their team's tickets."""
     role = StaffRole(
         name="Limited",
         description="",
@@ -29,80 +29,6 @@ def _custom_role(db: Session, world: World, rights: dict[str, list[str]]) -> Non
     db.add(role)
     world.agent_a.staff_role = role
     db.flush()
-
-
-USER_ADMIN = {
-    "tickets": ["read", "create"],
-    "users": ["read", "create", "update"],
-}
-
-
-def _invite(client: TestClient, email: str, customer_id: object):
-    return client.post(
-        "/api/users/invite",
-        json={
-            "email": email,
-            "full_name": "New Person",
-            "role": "CUSTOMER",
-            "customer_id": str(customer_id),
-        },
-        headers=csrf(client),
-    )
-
-
-# --- Custom roles and other companies ---
-
-
-def test_team_role_cannot_invite_into_an_unseen_company(
-    client: TestClient, db: Session, world: World, outbox: list[SentEmail]
-) -> None:
-    _custom_role(db, world, USER_ADMIN)
-    login(client, world.agent_a.email)
-
-    other = _invite(client, "x@evil.example", world.ticket_b.project.customer_id)
-    assert other.status_code == 404
-    assert db.scalar(select(User).where(User.email == "x@evil.example")) is None
-    assert outbox == []
-
-    own = _invite(client, "y@company-a.example", world.customer_a_company.id)
-    assert own.status_code == 201, own.text
-
-
-def test_team_role_cannot_change_an_unseen_contact(
-    client: TestClient, db: Session, world: World
-) -> None:
-    _custom_role(db, world, USER_ADMIN)
-    login(client, world.agent_a.email)
-
-    other = client.patch(
-        f"/api/users/{world.customer_b.id}",
-        json={"is_active": False, "full_name": "Changed"},
-        headers=csrf(client),
-    )
-    assert other.status_code == 404
-    db.refresh(world.customer_b)
-    assert world.customer_b.is_active and world.customer_b.full_name != "Changed"
-
-    own = client.patch(
-        f"/api/users/{world.customer_a.id}",
-        json={"full_name": "Renamed"},
-        headers=csrf(client),
-    )
-    assert own.status_code == 200, own.text
-
-
-def test_team_role_does_not_list_unseen_contacts(
-    client: TestClient, db: Session, world: World
-) -> None:
-    _custom_role(db, world, USER_ADMIN)
-    login(client, world.agent_a.email)
-
-    body = client.get("/api/users?page_size=100").json()
-    emails = {item["email"] for item in body["items"]}
-    assert world.customer_a.email in emails
-    assert world.admin.email in emails
-    assert world.customer_b.email not in emails
-    assert body["total"] == len(emails)
 
 
 # --- Internal notes and staff without the right ---

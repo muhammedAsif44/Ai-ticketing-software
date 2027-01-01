@@ -3,7 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { AccountMenu } from '@/components/account-menu'
-import { APP_NAME, BrandMark } from '@/components/brand'
+import { Logo } from '@/components/brand'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +30,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import type { CurrentUser } from '@/lib/api/gen'
+import { direction, t } from '@/lib/i18n'
 import { isActivePath, isNavGroup, type NavGroup, type NavLink, navFor } from '@/lib/auth'
 
 // Active row: green icon. Same height for every row so the menu lines up.
@@ -37,7 +38,7 @@ const ROW = 'h-9 data-active:[&>svg]:text-sidebar-primary'
 
 /**
  * Left menu, in labelled sections (Workspace, Administration). Shows only the
- * pages this user's role may open. Groups such as Customers, Users & access
+ * pages this user's role may open. Groups such as Organisation, Users & access
  * and Settings open and close; the one holding the current page
  * opens by itself. When the menu is shrunk to icons, a section shows its
  * pages in a small pop-out menu instead. The signed-in account sits at the
@@ -49,19 +50,19 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
   const sections = navFor(user)
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={direction === 'rtl' ? 'right' : 'left'}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link to="/" onClick={closeOnPhone} />}>
-              <BrandMark />
-              <span className="truncate font-semibold text-white">{APP_NAME}</span>
+              <Logo className="group-data-[collapsible=icon]:hidden" />
+              <Logo compact className="hidden group-data-[collapsible=icon]:block" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <nav aria-label="Main" className="flex flex-col">
+        <nav aria-label={t('Main')} className="flex flex-col">
           {sections.map((section) => (
             <SidebarGroup key={section.id} role="group" aria-labelledby={`nav-${section.id}`}>
               <SidebarGroupLabel id={`nav-${section.id}`} className="text-sidebar-foreground/60">
@@ -139,7 +140,7 @@ function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) 
         <span className="truncate">{group.label}</span>
         <ChevronRight
           aria-hidden
-          className="ml-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90 motion-reduce:transition-none"
+          className="ms-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90 motion-reduce:transition-none"
         />
       </Collapsible.Trigger>
       <Collapsible.Panel className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none">
@@ -189,7 +190,7 @@ function IconSection({
           <group.icon aria-hidden />
           <span>{group.label}</span>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" sideOffset={10} className="w-auto min-w-48">
+        <DropdownMenuContent side="inline-end" align="start" sideOffset={10} className="w-auto min-w-48">
           <DropdownMenuGroup>
             <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
             {group.children.map((child) => {

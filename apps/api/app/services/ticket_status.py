@@ -15,7 +15,7 @@ LABELS: dict[S, str] = {
     S.NEW: "New",
     S.ASSIGNED: "Assigned",
     S.IN_PROGRESS: "In progress",
-    S.WAITING_CUSTOMER: "Waiting on customer",
+    S.WAITING_CUSTOMER: "Pending user",
     S.RESOLVED: "Resolved",
     S.CLOSED: "Closed",
 }

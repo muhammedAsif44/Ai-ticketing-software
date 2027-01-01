@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { z } from 'zod'
 import type { ListTicketsData } from '@/lib/api/gen'
 
@@ -16,7 +17,8 @@ export const ticketSearchSchema = z.object({
     .catch(undefined),
   priority: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']).optional().catch(undefined),
   type: z.enum(['BUG', 'FEATURE_REQUEST', 'SUPPORT_QUESTION']).optional().catch(undefined),
-  project_id: z.uuid().optional().catch(undefined),
+  team_id: z.uuid().optional().catch(undefined),
+  department_id: z.uuid().optional().catch(undefined),
   owner_id: z.uuid().optional().catch(undefined),
   tag: z.string().max(50).optional().catch(undefined),
   sort: z.enum(['-updated', '-created', 'created', 'priority', 'due', '-number']).optional().catch(undefined),
@@ -29,12 +31,12 @@ export type TicketSort = NonNullable<TicketSearch['sort']>
 export const TICKET_PAGE_SIZE = 25
 
 export const SORT_LABEL: Record<TicketSort, string> = {
-  '-updated': 'Recently updated',
-  '-created': 'Newest first',
-  created: 'Oldest first',
-  priority: 'Highest priority',
-  due: 'Due soonest',
-  '-number': 'Ticket number',
+  '-updated': t('Recently updated'),
+  '-created': t('Newest first'),
+  created: t('Oldest first'),
+  priority: t('Highest priority'),
+  due: t('Due soonest'),
+  '-number': t('Ticket number'),
 }
 
 /** The API query for these filters. */
@@ -47,7 +49,8 @@ export function ticketQuery(search: TicketSearch): NonNullable<ListTicketsData['
     status: search.status ? [search.status] : undefined,
     priority: search.priority ? [search.priority] : undefined,
     type: search.type ? [search.type] : undefined,
-    project_id: search.project_id,
+    team_id: search.team_id,
+    department_id: search.department_id,
     owner_id: search.owner_id,
     tag: search.tag ?? '',
     sort: search.sort ?? '-updated',

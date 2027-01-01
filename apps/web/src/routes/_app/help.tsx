@@ -1,7 +1,9 @@
+import { t } from '@/lib/i18n'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { PageHeader } from '@/components/page'
+import { RichText } from '@/components/rich-text'
 import { TicketProgress } from '@/components/ticket-progress'
 import { buttonVariants } from '@/components/ui/button'
 import type { CurrentUser } from '@/lib/api/gen'
@@ -27,162 +29,150 @@ const staff = (user: CurrentUser) => user.role !== 'CUSTOMER'
 const STAFF_TOPICS: Topic[] = [
   {
     id: 'life',
-    title: 'How a ticket moves',
+    title: t('How a ticket moves'),
     show: staff,
-    link: { to: '/tickets', label: 'Open tickets' },
+    link: { to: '/tickets', label: t('Open tickets') },
     body: (
       <>
         <TicketProgress status="IN_PROGRESS" customer={false} />
-        <ol className="list-decimal space-y-1 pl-5">
+        <ol className="list-decimal space-y-1 ps-5">
           <li>
-            <b>New</b>: a customer raised it on the portal or by email. Nobody owns it yet.
+            <RichText text={t('<b>New</b>: someone raised it on the portal or by email. Nobody owns it yet.')} />
           </li>
           <li>
-            <b>Assigned</b>: someone owns it. Press <i>Assign to me</i> or <i>Change</i> on the ticket.
+            <RichText text={t('<b>Assigned</b>: someone owns it. Press <i>Assign to me</i> or <i>Change</i> on the ticket.')} />
           </li>
           <li>
-            <b>In progress</b>: the owner pressed <i>Start work</i>. Use <i>Wait for customer</i> when you need an
-            answer from them. Their reply moves it back to In progress by itself.
+            <RichText text={t('<b>In progress</b>: the owner pressed <i>Start work</i>. Use <i>Wait for user</i> when you need an answer from them. Their reply moves it back to In progress by itself.')} />
           </li>
           <li>
-            <b>Resolved</b>: you pressed <i>Resolve</i>. The customer is asked to confirm the fix.
+            <RichText text={t('<b>Resolved</b>: you pressed <i>Resolve</i>. The requester is asked to confirm the fix.')} />
           </li>
           <li>
-            <b>Closed</b>: the customer confirmed. They can rate the help, or reopen it if the problem comes back.
+            <RichText text={t('<b>Closed</b>: the requester confirmed. They can rate the help, or reopen it if the problem comes back.')} />
           </li>
         </ol>
-        <p>Every ticket page shows this bar and a green Next step box that says what to do now.</p>
+        <p>{t('Every ticket page shows this bar and a green Next step box that says what to do now.')}</p>
       </>
     ),
   },
   {
     id: 'work',
-    title: 'Working on a ticket',
+    title: t('Working on a ticket'),
     show: (user) => staff(user) && can(user, 'tickets', 'update'),
     body: (
-      <ul className="list-disc space-y-1 pl-5">
+      <ul className="list-disc space-y-1 ps-5">
         <li>
-          <b>Reply</b> goes to the customer by email and on the portal.
-        </li>
+            <RichText text={t('<b>Reply</b> goes to the requester by email and on the portal.')} />
+          </li>
         <li>
-          <b>Internal note</b> is for the team only. Customers never see it.
-        </li>
+            <RichText text={t('<b>Internal note</b> is for staff only. Requesters never see it.')} />
+          </li>
         <li>
-          <b>Saved replies</b>: insert a ready answer from the reply box.
-        </li>
+            <RichText text={t('<b>Saved replies</b>: insert a ready answer from the reply box.')} />
+          </li>
         <li>
-          <b>Edit</b> changes title, priority, type and tags. <b>Merge</b> folds a duplicate into another ticket.
-        </li>
-        <li>The tabs on the Tickets page show how many tickets wait in each view. Start with Overdue.</li>
+            <RichText text={t('<b>Edit</b> changes title, priority, type, department, location and tags. <b>Merge</b> folds a duplicate into another ticket.')} />
+          </li>
+        <li>{t('The tabs on the Tickets page show how many tickets wait in each view. Start with Overdue.')}</li>
       </ul>
     ),
   },
   {
     id: 'email',
-    title: 'Customer emails',
+    title: t('Email'),
     show: (user) => staff(user) && can(user, 'tickets', 'update'),
-    link: { to: '/email-review', label: 'Open Email review' },
     body: (
-      <ul className="list-disc space-y-1 pl-5">
-        <li>Customers write to your support address. Only saved customer contacts are read.</li>
-        <li>If their company has one active project, a ticket is made right away.</li>
-        <li>A reply to one of our ticket emails is added to that ticket.</li>
-        <li>
-          If the company has several projects, or none, the email waits in <b>Email review</b>. Choose the project and
-          press <i>Create ticket</i>, or <i>Dismiss</i> it.
-        </li>
+      <ul className="list-disc space-y-1 ps-5">
+        <li>{t('People write to your support address. Only registered, active users are read.')}</li>
+        <li>{t('A new email becomes a ticket raised by the sender.')}</li>
+        <li>{t('A reply to one of our ticket emails is added to that ticket.')}</li>
       </ul>
     ),
   },
   {
-    id: 'customers',
-    title: 'Customers and projects',
-    show: (user) => staff(user) && can(user, 'customers', 'read'),
-    link: { to: '/customers', label: 'Open customers' },
+    id: 'organisation',
+    title: t('Teams, departments and locations'),
+    show: (user) => staff(user) && can(user, 'organisation', 'read'),
+    link: { to: '/organisation/teams', label: t('Open teams') },
     body: (
-      <ul className="list-disc space-y-1 pl-5">
-        <li>A customer is a client company. Its contacts are the people who sign in and raise tickets.</li>
-        <li>Each ticket belongs to one project. Add staff to a project team so they can work on its tickets.</li>
-        <li>Deactivating a company or contact stops sign-in but keeps every ticket and message.</li>
+      <ul className="list-disc space-y-1 ps-5">
+        <li>{t('A team is a support group. Add staff to it so they can work on its tickets.')}</li>
+        <li>
+          <RichText text={t('Move a ticket to a team with <i>Change</i> next to the owner on the ticket page.')} />
+        </li>
+        <li>{t('Departments and locations describe the person who raised the ticket.')}</li>
+        <li>{t('Deactivating one removes it from the choices but keeps every ticket.')}</li>
       </ul>
     ),
   },
   {
     id: 'access',
-    title: 'Users, roles and permissions',
+    title: t('Users, roles and permissions'),
     show: (user) => can(user, 'users', 'read') || can(user, 'roles', 'read'),
-    link: { to: '/settings/roles', label: 'Open roles' },
+    link: { to: '/settings/roles', label: t('Open roles') },
     body: (
-      <ul className="list-disc space-y-1 pl-5">
-        <li>A role is a set of rights: View, Add, Edit and Delete for each area, like a door-access list.</li>
+      <ul className="list-disc space-y-1 ps-5">
+        <li>{t('A role is a set of rights: View, Add, Edit and Delete for each area, like a door-access list.')}</li>
         <li>
-          <i>Tickets they see</i> decides whether a role sees every ticket or only tickets in projects they are on.
+          <RichText text={t('<i>Tickets they see</i> decides whether a role sees every ticket or only its teams\' tickets.')} />
         </li>
-        <li>Built-in roles cannot change. Press Make a copy to start a custom role from one.</li>
-        <li>Give a person a role on the Users page.</li>
+        <li>{t('Built-in roles cannot change. Press Make a copy to start a custom role from one.')}</li>
+        <li>{t('Give a person a role on the Users page.')}</li>
       </ul>
     ),
   },
   {
     id: 'rules',
-    title: 'Ticket rules and due times',
+    title: t('Ticket rules and due times'),
     show: (user) => staff(user) && can(user, 'settings', 'read'),
-    link: { to: '/settings/ticket-rules', label: 'Open ticket rules' },
+    link: { to: '/settings/ticket-rules', label: t('Open ticket rules') },
     body: (
-      <p>
-        Set working hours and how long each priority may take. Due times count working time only. A ticket past its due
-        time shows in the Overdue tab and on the dashboard.
-      </p>
+      <p>{t('Set working hours and how long each priority may take. Due times count working time only. A ticket past its due time shows in the Overdue tab and on the dashboard.')}</p>
     ),
   },
   {
     id: 'notify',
-    title: 'Notifications',
+    title: t('Notifications'),
     show: staff,
     body: (
-      <p>
-        The bell at the top right lists what changed on your tickets: new tickets, new replies, assignments, fixes and
-        reopened tickets. The important ones are also sent by email.
-      </p>
+      <p>{t('The bell at the top right lists what changed on your tickets: new tickets, new replies, assignments, fixes and reopened tickets. The important ones are also sent by email.')}</p>
     ),
   },
 ]
 
-const CUSTOMER_TOPICS: Topic[] = [
+const REQUESTER_TOPICS: Topic[] = [
   {
     id: 'raise',
-    title: 'Ask for help',
+    title: t('Ask for help'),
     show: (user) => can(user, 'tickets', 'create'),
-    link: { to: '/tickets', label: 'Open my tickets' },
+    link: { to: '/tickets', label: t('Open my tickets') },
     body: (
       <p>
-        Press <i>New ticket</i>, choose the project, and describe the problem. You can add screenshots. You can also
-        send an email to our support address and it becomes a ticket.
+        <RichText text={t('Press <i>New ticket</i> and describe the problem. You can add screenshots. You can also send an email to our support address and it becomes a ticket.')} />
       </p>
     ),
   },
   {
     id: 'follow',
-    title: 'Follow your ticket',
+    title: t('Follow your ticket'),
     show: () => true,
     body: (
       <>
         <TicketProgress status="IN_PROGRESS" customer />
         <p>
-          Each ticket shows where it is. When it says <b>Waiting for you</b>, the team needs an answer: reply on the
-          ticket or to our email.
+          <RichText text={t('Each ticket shows where it is. When it says <b>Waiting for you</b>, the team needs an answer: reply on the ticket or to our email.')} />
         </p>
       </>
     ),
   },
   {
     id: 'finish',
-    title: 'Confirm the fix',
+    title: t('Confirm the fix'),
     show: () => true,
     body: (
       <p>
-        When the team marks it fixed, press <i>Yes, it's fixed</i> to close it, or <i>Still not fixed</i> to send it
-        back. After it closes you can rate the help, or reopen it if the problem returns.
+        <RichText text={t('When the team marks it fixed, press <i>Yes, it\'s fixed</i> to close it, or <i>Still not fixed</i> to send it back. After it closes you can rate the help, or reopen it if the problem returns.')} />
       </p>
     ),
   },
@@ -190,18 +180,18 @@ const CUSTOMER_TOPICS: Topic[] = [
 
 function HelpPage() {
   const { user } = Route.useRouteContext()
-  const topics = (staff(user) ? STAFF_TOPICS : CUSTOMER_TOPICS).filter((topic) => topic.show(user))
+  const topics = (staff(user) ? STAFF_TOPICS : REQUESTER_TOPICS).filter((topic) => topic.show(user))
   return (
     <>
       <PageHeader
-        title="Help & guide"
+        title={t('Help & guide')}
         description={
           staff(user)
-            ? 'How tickets, email and settings work, in short. Each part links to its page.'
-            : 'How to ask for help and follow your tickets.'
+            ? t('How tickets, email and settings work, in short. Each part links to its page.')
+            : t('How to ask for help and follow your tickets.')
         }
       />
-      <nav aria-label="On this page" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <nav aria-label={t('On this page')} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
         {topics.map((topic) => (
           <a
             key={topic.id}

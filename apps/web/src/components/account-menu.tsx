@@ -1,6 +1,7 @@
+import { t, translateName, LANGUAGES, otherLanguage, setLanguage } from '@/lib/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { ChevronsUpDown, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { ChevronsUpDown, Languages, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -33,7 +34,7 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
     try {
       await logout()
     } catch {
-      toast.error('Could not reach the server. You are signed out on this device.')
+      toast.error(t('Could not reach the server. You are signed out on this device.'))
     }
     queryClient.clear() // forget every cached answer from this user
     await navigate({ to: '/login', replace: true })
@@ -47,7 +48,7 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             render={
               <SidebarMenuButton
                 size="lg"
-                aria-label="Account menu"
+                aria-label={t('Account menu')}
                 className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
               />
             }
@@ -57,14 +58,14 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
                 {initials(user.full_name)}
               </AvatarFallback>
             </Avatar>
-            <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate text-sm font-medium text-white">{user.full_name}</span>
-              <span className="truncate text-xs text-sidebar-foreground/75">{user.role_label}</span>
+            <span className="grid min-w-0 flex-1 text-start leading-tight">
+              <span className="truncate text-sm font-medium">{user.full_name}</span>
+              <span className="truncate text-xs text-sidebar-foreground/75">{translateName(user.role_label)}</span>
             </span>
-            <ChevronsUpDown className="ml-auto size-4 text-sidebar-foreground/75" aria-hidden />
+            <ChevronsUpDown className="ms-auto size-4 text-sidebar-foreground/75" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            side={isMobile ? 'top' : 'right'}
+            side={isMobile ? 'top' : 'inline-end'}
             align="end"
             sideOffset={8}
             className="w-64"
@@ -77,23 +78,22 @@ export function AccountMenu({ user }: { user: CurrentUser }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Theme</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('Theme')}</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(String(value))}>
                 <DropdownMenuRadioItem value="light">
-                  <Sun aria-hidden /> Light
-                </DropdownMenuRadioItem>
+                  <Sun aria-hidden />{' '}{t('Light')}</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="dark">
-                  <Moon aria-hidden /> Dark
-                </DropdownMenuRadioItem>
+                  <Moon aria-hidden />{' '}{t('Dark')}</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="system">
-                  <Monitor aria-hidden /> System
-                </DropdownMenuRadioItem>
+                  <Monitor aria-hidden />{' '}{t('System')}</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => void signOut()}>
-              <LogOut aria-hidden /> Sign out
+            <DropdownMenuItem lang={otherLanguage} onClick={() => setLanguage(otherLanguage)}>
+              <Languages aria-hidden /> {LANGUAGES[otherLanguage]}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => void signOut()}>
+              <LogOut aria-hidden />{' '}{t('Sign out')}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

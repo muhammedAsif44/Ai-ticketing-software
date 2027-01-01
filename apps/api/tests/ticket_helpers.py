@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.models import Project, Ticket, User
+from app.models import Team, Ticket, User
 from app.models.enums import (
     TicketPriority,
     TicketSource,
@@ -24,7 +24,7 @@ def make_ticket(
     *,
     status: TicketStatus = TicketStatus.NEW,
     owner: User | None = None,
-    project: Project | None = None,
+    team: Team | None = None,
     priority: TicketPriority = TicketPriority.HIGH,
     title: str = "Problem",
 ) -> Ticket:
@@ -35,7 +35,7 @@ def make_ticket(
         priority=priority,
         source=TicketSource.PORTAL,
         status=status,
-        project=project or world.ticket_a.project,
+        team=team or world.team_a,
         owner=owner,
         created_by=world.customer_a,
         created_at=FIXED_NOW,

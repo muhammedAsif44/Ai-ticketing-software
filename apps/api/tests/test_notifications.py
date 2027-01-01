@@ -46,7 +46,7 @@ def post(client: TestClient, ticket_id: object, body: str, **form: object):
     )
 
 
-def test_new_ticket_tells_the_team_and_sends_a_receipt(
+def test_new_ticket_without_a_team_tells_managers_and_sends_a_receipt(
     client: TestClient, db: Session, world: World, queued_emails: list[uuid.UUID]
 ) -> None:
     login(client, "a@company-a.example")
@@ -54,7 +54,6 @@ def test_new_ticket_tells_the_team_and_sends_a_receipt(
         "/api/tickets",
         headers=csrf(client),
         json={
-            "project_id": str(world.ticket_a.project_id),
             "title": "Export is empty",
             "description": "The CSV has no rows.",
             "type": "BUG",
@@ -64,16 +63,16 @@ def test_new_ticket_tells_the_team_and_sends_a_receipt(
     ticket_id = uuid.UUID(response.json()["id"])
     created = db.get(Ticket, ticket_id)
     assert created is not None
-    [note] = notes_of(db, world.agent_a)
+    [note] = notes_of(db, world.admin)
     assert note.kind == "ticket.created"
     assert note.title == f"{created.display_number}: new ticket"
-    [to_agent] = emails_to(db, world.agent_a, created)
+    [to_admin] = emails_to(db, world.admin, created)
     [receipt] = emails_to(db, world.customer_a, created)
-    assert to_agent.subject == f"[{created.display_number}] New ticket: Export is empty"
+    assert to_admin.subject == f"[{created.display_number}] New ticket: Export is empty"
     assert "We received your ticket" in receipt.subject
     assert notes_of(db, world.customer_a) == []  # they did it themselves
     # Handed to the worker only after the commit, once each.
-    assert sorted(queued_emails) == sorted([to_agent.id, receipt.id])
+    assert sorted(queued_emails) == sorted([to_admin.id, receipt.id])
 
 
 def test_emails_wait_for_the_commit_and_a_rollback_drops_them(
@@ -126,7 +125,7 @@ def test_internal_note_never_reaches_the_customer(
     assert mention.visibility == MessageVisibility.INTERNAL
     assert "internal note (staff only)" in mention.body
     [note] = notes_of(db, world.agent_a)
-    assert note.kind == "message.mention"  # told once, not twice as owner
+    assert note.kind == "message.note_mention"  # told once, not twice as owner
 
 
 def test_internal_email_to_a_customer_is_refused_twice(

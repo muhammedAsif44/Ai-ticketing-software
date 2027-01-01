@@ -7,11 +7,13 @@ which could include a password. This handler keeps the same shape
 the message for people and never returns the input.
 """
 
+import logging
 from typing import Any
 
 from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from app.services.errors import (
     ConflictError,
@@ -19,6 +21,8 @@ from app.services.errors import (
     ServiceError,
     TooLargeError,
 )
+
+logger = logging.getLogger(__name__)
 
 # Where FastAPI found the value. Not part of the field name.
 _SOURCES = {"body", "query", "path", "header", "cookie"}
@@ -79,3 +83,15 @@ async def service_error_handler(request: Request, exc: Exception) -> JSONRespons
     """A rule broken in a service becomes 400, 404 or 409 with its message."""
     assert isinstance(exc, ServiceError)
     return JSONResponse({"detail": str(exc)}, _service_status(exc))
+
+
+async def data_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """A value the database cannot store, such as a NUL character in text or a
+    number too large: the caller's mistake (400), not a server error."""
+    assert isinstance(exc, DataError)
+    # The driver's message only. The full error would put user input in the log.
+    logger.warning("Rejected a value the database cannot store: %s", exc.orig)
+    return JSONResponse(
+        {"detail": "Some of the text or numbers sent are not valid."},
+        status.HTTP_400_BAD_REQUEST,
+    )

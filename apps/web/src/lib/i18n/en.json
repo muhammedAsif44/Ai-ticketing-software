@@ -1,0 +1,14 @@
+{
+  "Reopened {{count}} times_one": "Reopened once",
+  "Reopened {{count}} times_other": "Reopened {{count}} times",
+  "{{count}} people_one": "1 person",
+  "{{count}} people_other": "{{count}} people",
+  "{{count}} stars_one": "1 star",
+  "{{count}} stars_other": "{{count}} stars",
+  "{{count}} tickets_one": "{{count}} ticket",
+  "{{count}} tickets_other": "{{count}} tickets",
+  "{{names}} also viewing this ticket._one": "{{names}} is also viewing this ticket.",
+  "{{names}} also viewing this ticket._other": "{{names}} are also viewing this ticket.",
+  "{{names}} replying to this ticket right now._one": "{{names}} is replying to this ticket right now.",
+  "{{names}} replying to this ticket right now._other": "{{names}} are replying to this ticket right now."
+}

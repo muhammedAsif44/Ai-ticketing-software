@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Customer, Message, Ticket, User
+from app.models import Message, Team, Ticket, User
 from app.models.enums import MessageVisibility, UserRole
 from app.seed import seed
 
@@ -17,7 +17,7 @@ def test_seed_adds_sample_data_once(db: Session) -> None:
         db.execute(select(User.role, func.count()).group_by(User.role)).tuples().all()
     )
     assert roles == {UserRole.ADMIN: 1, UserRole.AGENT: 2, UserRole.CUSTOMER: 2}
-    assert _count(db, Customer) == 2
+    assert _count(db, Team) == 2
     assert _count(db, Ticket) == 10
     internal = db.scalar(
         select(func.count())

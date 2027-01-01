@@ -2,7 +2,7 @@
 
 Rules for every event:
 - The person who made the change is not told about it.
-- Customers never hear about internal notes (email_out.queue refuses too).
+- Requesters never hear about internal notes (email_out.queue refuses too).
 - Emails are only written here; they are sent after the commit.
 """
 
@@ -17,10 +17,13 @@ from app.models.enums import MessageVisibility, UserRole
 from app.models.ticket import Ticket
 from app.models.user import User
 from app.services import email_out, permissions
+from app.services.access import can_open
 
 PUBLIC = MessageVisibility.PUBLIC
 INTERNAL = MessageVisibility.INTERNAL
 SNIPPET = 300
+# Kinds that quote an internal note. Only people who read notes may see them.
+NOTE_KINDS = ("message.note", "message.note_mention")
 
 
 def _is_staff(user: User) -> bool:
@@ -39,20 +42,28 @@ def _people(users: Iterable[User], actor: User | None) -> list[User]:
 
 
 def _team(db: Session, ticket: Ticket) -> list[User]:
-    """The project team; admins if the project has no team yet."""
-    members = [u for u in ticket.project.members if _is_staff(u)]
-    if members:
-        return members
-    return list(db.scalars(select(User).where(User.role == UserRole.ADMIN)))
+    """The ticket's team. Without one (or with an empty one), the people who
+    see every ticket, so someone can give it a team."""
+    if ticket.team is not None:
+        members = [u for u in ticket.team.members if _is_staff(u)]
+        if members:
+            return members
+    staff = db.scalars(select(User).where(User.role != UserRole.CUSTOMER))
+    return [
+        u
+        for u in staff
+        if permissions.sees_every_ticket(u)
+        and permissions.allows(u, "tickets", "update")
+    ]
 
 
 def _workers(db: Session, ticket: Ticket) -> list[User]:
-    """Owner and helpers; the team when nobody owns the ticket yet."""
+    """Owner and helpers; the team when none of them can open the ticket."""
     people = ([ticket.owner] if ticket.owner else []) + list(ticket.assignees)
-    return people or _team(db, ticket)
+    return [u for u in people if can_open(db, u, ticket)] or _team(db, ticket)
 
 
-def _customer(ticket: Ticket) -> list[User]:
+def _requester(ticket: Ticket) -> list[User]:
     creator = ticket.created_by
     return [creator] if creator.role == UserRole.CUSTOMER else []
 
@@ -68,7 +79,12 @@ def _tell(
     email: tuple[str, str] | None = None,
     visibility: MessageVisibility = PUBLIC,
 ) -> None:
-    """One in-app notification, plus an email when `email` (subject, body) is given."""
+    """One in-app notification, plus an email when `email` (subject, body) is given.
+
+    Nothing for someone who cannot open the ticket.
+    """
+    if not can_open(db, user, ticket):
+        return
     if visibility == INTERNAL and not permissions.reads_notes(user):
         return
     db.add(
@@ -95,7 +111,7 @@ def _tell(
 def ticket_created(db: Session, ticket: Ticket, actor: User) -> None:
     number = ticket.display_number
     body = (
-        f"{actor.full_name} raised a new ticket on {ticket.project.name}.\n\n"
+        f"{ticket.created_by.full_name} has a new ticket.\n\n"
         f"{ticket.title}\n\n{ticket.description}"
     )
     for user in _people(_team(db, ticket), actor):
@@ -108,11 +124,11 @@ def ticket_created(db: Session, ticket: Ticket, actor: User) -> None:
             ticket.title,
             email=(f"New ticket: {ticket.title}", body),
         )
-    for customer in _customer(ticket):
-        # A receipt the customer can reply to. No in-app line: they did it.
+    for requester in _requester(ticket):
+        # A receipt they can reply to. No in-app line for their own ticket.
         email_out.queue(
             db,
-            to=customer,
+            to=requester,
             ticket=ticket,
             subject=f"We received your ticket: {ticket.title}",
             body=(
@@ -155,6 +171,24 @@ def ticket_assigned(
         )
 
 
+def ticket_moved(db: Session, ticket: Ticket, actor: User) -> None:
+    """Moved to a team with no owner yet: tell that team."""
+    number = ticket.display_number
+    for user in _people(_team(db, ticket), actor):
+        _tell(
+            db,
+            user,
+            ticket,
+            "ticket.moved",
+            f"{number}: moved to your team",
+            ticket.title,
+            email=(
+                f"Moved to your team: {ticket.title}",
+                f"{actor.full_name} moved {number} to your team.\n\n{ticket.title}",
+            ),
+        )
+
+
 def message_added(
     db: Session, ticket: Ticket, message: Message, actor: User, mentioned: list[User]
 ) -> None:
@@ -170,7 +204,7 @@ def message_added(
             db,
             user,
             ticket,
-            "message.mention",
+            "message.note_mention" if internal else "message.mention",
             f"{number}: {actor.full_name} mentioned you",
             message.body,
             email=(
@@ -197,7 +231,7 @@ def message_added(
             )
         return
     if _is_staff(actor):
-        recipients, title = _customer(ticket), f"{number}: new reply from support"
+        recipients, title = _requester(ticket), f"{number}: new reply from support"
     else:
         recipients, title = _workers(db, ticket), f"{number}: {actor.full_name} replied"
     for user in _people(recipients, actor):
@@ -220,7 +254,7 @@ def message_added(
 
 def ticket_resolved(db: Session, ticket: Ticket, actor: User | None) -> None:
     number = ticket.display_number
-    for user in _people(_customer(ticket), actor):
+    for user in _people(_requester(ticket), actor):
         _tell(
             db,
             user,

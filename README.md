@@ -49,10 +49,16 @@ After `pnpm --filter api db:seed`, every sample user has the password `password1
 | Email | Role | Sees |
 |-------|------|------|
 | admin@ticketing.example | Admin | Everything, plus Users and Settings |
-| rahul@ticketing.example | Support staff | Acme and Globex projects |
-| sara@ticketing.example | Support staff | Globex project only |
-| john@acme.example | Customer | Acme Corp tickets only |
-| mary@globex.example | Customer | Globex Ltd tickets only |
+| rahul@ticketing.example | Support engineer | IT Helpdesk and Network Team tickets |
+| sara@ticketing.example | Support engineer | Network Team tickets |
+| john@acme.example | Requester (Finance) | Only tickets they raised |
+| mary@globex.example | Requester (Events) | Only tickets they raised |
+
+The sample data also has departments, locations, teams and a **Helpdesk manager**
+role (sees every ticket). A new portal or email ticket has no team yet: an Admin
+or Helpdesk manager picks one with **Change** on the ticket page. If your local
+database was seeded before departments and teams existed, add them under
+**Organisation** in the app.
 
 Open the app at http://localhost:5180 (not 127.0.0.1). Locally
 `apps/api/.env` sets `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none`: Chrome and
@@ -66,6 +72,18 @@ Password-reset and invite emails arrive in Mailpit: http://localhost:8035
 
 PostgreSQL listens on `localhost:5442` and Redis on `localhost:6389`. These are not the
 default ports, so this project can run next to others. Change them in `.env` if needed.
+
+## Languages and branding
+
+The web app is in English and Arabic (right to left). Every screen text goes
+through `t()` from `apps/web/src/lib/i18n`: the English sentence is the key and
+`ar.json` holds the Arabic, so a missing translation is a type error. Use
+`start`/`end` classes (`ms-2`, `text-end`), not left/right, and wrap text that
+people typed in `<bdi>`. Emails, notifications and API error messages are still
+English only.
+
+`apps/web/public/adsc-logo.png` and `adsc-mark.png` are temporary copies cut
+from the proposal mock-ups. Replace them with the official artwork.
 
 ## Checks
 

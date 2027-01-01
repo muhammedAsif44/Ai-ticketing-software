@@ -3,7 +3,6 @@
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,12 +14,11 @@ from app.models.enums import (
     TicketSource,
     TicketStatus,
 )
-from app.models.project import Project
 from app.models.ticket import Ticket
 from app.services import email_in, email_out, notify
 from app.services.email_text import html_to_text, reply_part
 from app.services.storage import MemoryStorage
-from tests.auth_helpers import World, csrf, login
+from tests.auth_helpers import World
 from tests.email_helpers import SUPPORT, bodies, emails_to, raw_email
 from tests.ticket_helpers import make_ticket
 
@@ -135,7 +133,7 @@ def test_machine_mail_is_ignored(
     assert row.ticket_id is None
 
 
-def test_new_email_from_a_contact_makes_a_ticket(
+def test_new_email_from_a_requester_makes_a_ticket(
     db: Session, world: World, queued_emails: list[uuid.UUID]
 ) -> None:
     raw = raw_email(
@@ -151,57 +149,11 @@ def test_new_email_from_a_contact_makes_a_ticket(
     assert ticket.source == TicketSource.EMAIL
     assert ticket.created_by_id == world.customer_a.id
     assert ticket.description == "Since this morning the login page is blank."
-    assert emails_to(db, world.agent_a, ticket)  # the team hears about it
+    assert emails_to(db, world.admin, ticket)  # no team yet: managers hear
     # The receipt is a thread: a reply to it lands on the same ticket.
     [receipt] = emails_to(db, world.customer_a, ticket)
     assert handle(db, reply_to(receipt, "One more detail: it is Chrome."))
     assert bodies(db, ticket) == ["One more detail: it is Chrome."]
-
-
-def test_unclear_project_waits_for_review(
-    client: TestClient, db: Session, world: World
-) -> None:
-    second = Project(customer=world.customer_a_company, name="A Shop")
-    db.add(second)
-    db.flush()
-    row = handle(
-        db, raw_email(sender="a@company-a.example", subject="Where is my order")
-    )
-    assert row is not None and row.status == S.NEEDS_REVIEW
-
-    login(client, "admin@t.example")
-    [item] = client.get("/api/inbound-emails").json()
-    assert item["subject"] == "Where is my order"
-    assert {p["name"] for p in item["projects"]} == {"A App", "A Shop"}
-    url = f"/api/inbound-emails/{row.id}/ticket"
-    response = client.post(
-        url, headers=csrf(client), json={"project_id": str(second.id)}
-    )
-    assert response.status_code == 200
-    ticket = db.get(Ticket, uuid.UUID(response.json()["ticket_id"]))
-    assert ticket is not None and ticket.project_id == second.id
-    assert client.get("/api/inbound-emails").json() == []
-    again = client.post(url, headers=csrf(client), json={"project_id": str(second.id)})
-    assert again.status_code == 409
-
-
-def test_review_list_is_for_staff_who_can_raise_tickets(
-    client: TestClient, db: Session, world: World
-) -> None:
-    login(client, "a@company-a.example")
-    assert client.get("/api/inbound-emails").status_code == 403
-
-
-def test_dismiss_from_review(client: TestClient, db: Session, world: World) -> None:
-    db.add(Project(customer=world.customer_a_company, name="A Shop"))
-    db.flush()
-    row = handle(db, raw_email(sender="a@company-a.example", subject="Spam?"))
-    assert row is not None
-    login(client, "admin@t.example")
-    url = f"/api/inbound-emails/{row.id}/dismiss"
-    assert client.post(url, headers=csrf(client)).status_code == 204
-    db.refresh(row)
-    assert row.status == S.DISMISSED
 
 
 def test_unknown_sender_is_ignored(db: Session, world: World) -> None:

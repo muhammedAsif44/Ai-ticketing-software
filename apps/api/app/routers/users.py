@@ -29,12 +29,12 @@ def list_users(
     db: DbSession,
     role: UserRole | None = None,
 ) -> Page[UserListItem]:
-    return users_service.list_users(db, user, params, role)
+    return users_service.list_users(db, params, role)
 
 
 @router.get("/role-options")
 def list_role_options(user: CanRead, db: DbSession) -> list[RoleOption]:
-    """Roles a staff account can have: Admin, Support staff, custom roles."""
+    """Roles an account can have: Admin, Support engineer, Requester, custom."""
     return roles_service.role_options(db)
 
 
@@ -51,7 +51,7 @@ def update_user(
 @router.post(
     "/invite",
     status_code=status.HTTP_201_CREATED,
-    responses={409: {}, 404: {}, 429: {}},
+    responses={400: {}, 404: {}, 409: {}, 429: {}},
     dependencies=[Depends(limit_invites)],
 )
 def invite(
@@ -61,9 +61,7 @@ def invite(
         user, token = users_service.invite(db, actor, data)
     except auth_service.EmailTakenError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from None
-    except auth_service.CustomerNotFoundError as error:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from None
     db.commit()
     subject, body = auth_service.invite_email(user, token)
     background.add_task(send_email, user.email, subject, body)
-    return users_service.current_user_out(db, user)
+    return users_service.current_user_out(user)

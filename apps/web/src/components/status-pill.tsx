@@ -1,8 +1,9 @@
+import { t } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /** Active / Deactivated / Invite sent, as text plus colour (never colour alone). */
 export function StatusPill({ active, invited = false }: { active: boolean; invited?: boolean }) {
-  const label = !active ? 'Deactivated' : invited ? 'Invite sent' : 'Active'
+  const label = !active ? t('Deactivated') : invited ? t('Invite sent') : t('Active')
   return (
     <span
       className={cn(

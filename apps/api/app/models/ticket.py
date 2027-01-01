@@ -19,7 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enum
 from app.models.enums import TicketPriority, TicketSource, TicketStatus, TicketType
-from app.models.project import Project
+from app.models.organisation import Department, Location, Team
 from app.models.user import User
 
 if TYPE_CHECKING:
@@ -56,8 +56,20 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
     source: Mapped[TicketSource] = mapped_column(
         str_enum(TicketSource, "ticket_source")
     )
-    project_id: Mapped[uuid.UUID] = mapped_column(
+    # Unused since the move to one organisation. Drop in a later release,
+    # with the customer and project tables.
+    project_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("projects.id", ondelete="RESTRICT")
+    )
+    team_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("teams.id", ondelete="RESTRICT")
+    )
+    # Where the request comes from. Defaults to the requester's own.
+    department_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("departments.id", ondelete="RESTRICT"), index=True
+    )
+    location_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("locations.id", ondelete="RESTRICT"), index=True
     )
     # The one person responsible. Helpers go in ticket_assignees.
     owner_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -89,8 +101,11 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
         deferred=True,
     )
 
-    project: Mapped[Project] = relationship()
+    team: Mapped[Team | None] = relationship()
+    department: Mapped[Department | None] = relationship()
+    location: Mapped[Location | None] = relationship()
     owner: Mapped[User | None] = relationship(foreign_keys=[owner_id])
+    # The requester: who the ticket is for, even when staff typed it in.
     created_by: Mapped[User] = relationship(foreign_keys=[created_by_id])
     # Points at another ticket in the same table. remote_side says "the other
     # end is that ticket's id", so SQLAlchemy knows which side is the parent.
@@ -106,6 +121,7 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
         CheckConstraint("reopen_count >= 0", name="reopen_count_not_negative"),
         CheckConstraint("merged_into_id <> id", name="not_merged_into_self"),
         Index(None, "project_id", "status"),
+        Index(None, "team_id", "status"),
         Index(None, "owner_id", "status"),
         Index(None, "created_by_id"),
         Index(None, "search_vector", postgresql_using="gin"),

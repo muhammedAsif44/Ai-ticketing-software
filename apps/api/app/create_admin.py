@@ -17,7 +17,7 @@ from app.core.security import hash_password
 from app.models import User
 from app.models.enums import UserRole
 from app.schemas.auth import Password
-from app.schemas.customer import Name
+from app.schemas.text import Name
 
 
 def create_admin(db: Session, email: str, full_name: str, password: str) -> User:

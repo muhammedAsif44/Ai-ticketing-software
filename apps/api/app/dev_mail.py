@@ -5,8 +5,8 @@
     uv run python -m app.dev_mail auto-reply TKT-1001
 
 `new` sends a brand-new email from that address to the support mailbox, as
-if a customer wrote to support for the first time. A contact whose company
-has one active project gets a ticket; otherwise it waits in Email review.
+if a person wrote to support for the first time. A known, active user gets a
+ticket.
 
 `reply` answers the latest ticket email we sent on that ticket, the way a
 mail app does (In-Reply-To, quoted text), and delivers it to the local

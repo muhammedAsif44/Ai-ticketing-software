@@ -7,7 +7,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.models import Project, User
+from app.models import Department, Location, User
 from app.models.enums import TicketPriority, TicketStatus, UserRole
 from tests.auth_helpers import World, csrf, login
 from tests.ticket_helpers import history, make_ticket, when
@@ -43,7 +43,7 @@ def _move(client: TestClient, ticket_id: object, status: str):
 
 
 def _outsider(db: Session) -> User:
-    """Support staff who is on no project team."""
+    """Support engineer who is on no team."""
     user = User(email="out@t.example", full_name="Out Sider", role=UserRole.AGENT)
     db.add(user)
     db.flush()
@@ -57,9 +57,7 @@ def test_customer_raises_a_ticket(
     client: TestClient, world: World, frozen_clock: datetime
 ) -> None:
     login(client, "a@company-a.example")
-    response = _create(
-        client, project_id=str(world.ticket_a.project_id), priority="CRITICAL"
-    )
+    response = _create(client, priority="CRITICAL")
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["number"].startswith("TKT-")
@@ -71,22 +69,48 @@ def test_customer_raises_a_ticket(
     assert body["is_overdue"] is False
 
 
-def test_customer_cannot_raise_in_another_company(
+def test_requester_cannot_raise_for_someone_else(
     client: TestClient, world: World
 ) -> None:
     login(client, "a@company-a.example")
-    response = _create(client, project_id=str(world.ticket_b.project_id))
-    assert response.status_code == 404
+    response = _create(client, requester_id=str(world.customer_b.id))
+    assert response.status_code == 400
 
 
-def test_closed_project_takes_no_new_tickets(
+def test_staff_raise_for_a_requester_who_then_sees_it(
+    client: TestClient, world: World
+) -> None:
+    login(client, "agent@t.example")
+    created = _create(client, requester_id=str(world.customer_b.id))
+    assert created.status_code == 201, created.text
+    assert created.json()["created_by"]["id"] == str(world.customer_b.id)
+    login(client, "b@company-b.example")
+    assert client.get(f"/api/tickets/{created.json()['id']}").status_code == 200
+
+
+def test_ticket_takes_the_requesters_department_and_location(
     client: TestClient, db: Session, world: World
 ) -> None:
-    world.ticket_a.project.is_active = False
+    finance, office = Department(name="Finance"), Location(name="Head Office")
+    db.add_all([finance, office])
+    db.flush()
+    world.customer_a.department_id = finance.id
+    world.customer_a.location_id = office.id
     db.flush()
     login(client, "a@company-a.example")
-    response = _create(client, project_id=str(world.ticket_a.project_id))
-    assert response.status_code == 400
+    body = _create(client).json()
+    assert body["department"] == {"id": str(finance.id), "name": "Finance"}
+    assert body["location"] == {"id": str(office.id), "name": "Head Office"}
+
+
+def test_deactivated_department_cannot_be_picked(
+    client: TestClient, db: Session, world: World
+) -> None:
+    old = Department(name="Old", is_active=False)
+    db.add(old)
+    db.flush()
+    login(client, "a@company-a.example")
+    assert _create(client, department_id=str(old.id)).status_code == 400
 
 
 def test_staff_choose_priority_and_tags(
@@ -95,7 +119,6 @@ def test_staff_choose_priority_and_tags(
     login(client, "agent@t.example")
     response = _create(
         client,
-        project_id=str(world.ticket_a.project_id),
         priority="CRITICAL",
         tags=["Payment", " login ", "payment"],
     )
@@ -110,29 +133,8 @@ def test_staff_choose_priority_and_tags(
 
 def test_low_priority_has_no_due_date(client: TestClient, world: World) -> None:
     login(client, "agent@t.example")
-    response = _create(
-        client, project_id=str(world.ticket_a.project_id), priority="LOW"
-    )
+    response = _create(client, priority="LOW")
     assert response.json()["due_at"] is None
-
-
-def test_agent_cannot_raise_in_a_project_off_their_team(
-    client: TestClient, world: World
-) -> None:
-    login(client, "agent@t.example")
-    response = _create(client, project_id=str(world.ticket_b.project_id))
-    assert response.status_code == 404
-
-
-def test_raise_options_list_own_active_projects(
-    client: TestClient, db: Session, world: World
-) -> None:
-    db.add(Project(customer=world.customer_a_company, name="Old App", is_active=False))
-    db.flush()
-    login(client, "a@company-a.example")
-    response = client.get("/api/tickets/projects")
-    assert response.status_code == 200
-    assert [p["name"] for p in response.json()] == ["A App"]
 
 
 # --- Edit ---
@@ -192,7 +194,7 @@ def test_assigning_a_new_ticket_marks_it_assigned(
     assert actions[-2:] == ["ticket.assigned", "ticket.status_changed"]
 
 
-def test_owner_must_work_on_the_project(
+def test_owner_must_be_on_the_team(
     client: TestClient, db: Session, world: World
 ) -> None:
     ticket = make_ticket(db, world)
@@ -200,7 +202,7 @@ def test_owner_must_work_on_the_project(
     login(client, "admin@t.example")
     response = _assign(client, ticket.id, outsider.id)
     assert response.status_code == 400
-    assert "project team" in response.json()["detail"]
+    assert "not on this team" in response.json()["detail"]
     assert _assign(client, ticket.id, world.customer_a.id).status_code == 400
 
 
@@ -254,7 +256,9 @@ def test_assignable_people_are_admins_and_the_team(
 
 def test_journey_from_new_to_closed(client: TestClient, world: World) -> None:
     login(client, "admin@t.example")
-    created = _create(client, project_id=str(world.ticket_a.project_id)).json()
+    created = _create(
+        client,
+    ).json()
     ticket_id = created["id"]
     assert _assign(client, ticket_id, world.agent_a.id).status_code == 200
     for status in ("IN_PROGRESS", "RESOLVED", "CLOSED"):
@@ -318,3 +322,21 @@ def test_customers_cannot_see_history(client: TestClient, world: World) -> None:
     login(client, "a@company-a.example")
     response = client.get(f"/api/tickets/{world.ticket_a.id}/history")
     assert response.status_code == 403
+
+
+def test_move_to_another_team(client: TestClient, db: Session, world: World) -> None:
+    ticket = make_ticket(db, world, status=TicketStatus.ASSIGNED, owner=world.agent_a)
+    login(client, "admin@t.example")
+    url = f"/api/tickets/{ticket.id}/assign"
+    body = {"team_id": str(world.team_b.id), "owner_id": str(world.agent_a.id)}
+    refused = client.post(url, headers=csrf(client), json=body)
+    assert refused.status_code == 400  # the owner is not on the new team
+
+    moved = client.post(url, headers=csrf(client), json={**body, "owner_id": None})
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["team"]["name"] == "Team B"
+    assert moved.json()["owner"] is None
+    summary = [h["summary"] for h in history(client, ticket.id)][-1]
+    assert summary == "Team: Team A → Team B; Owner: Agent → nobody"
+    login(client, "agent@t.example")  # no longer theirs
+    assert client.get(f"/api/tickets/{ticket.id}").status_code == 404

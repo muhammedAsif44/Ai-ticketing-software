@@ -1,9 +1,10 @@
+import { t, locale, translateName } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useCallback, useState } from 'react'
+import { type Control, type FieldPath, type FieldValues, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -21,6 +22,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { errorMessage } from '@/lib/api/client'
 import type { CurrentUser, UserListItem, UserRole } from '@/lib/api/gen'
 import {
+  getOrganisationOptionsOptions,
   inviteMutation,
   listRoleOptionsOptions,
   listUsersOptions,
@@ -31,6 +33,7 @@ import { can, initials } from '@/lib/auth'
 import { showFormError } from '@/lib/forms'
 import { guardPage } from '@/lib/guards'
 import { type ListSearch, listQuery, listSearchSchema, PAGE_SIZE } from '@/lib/list-search'
+import { idOrNull, NONE, optionItems, ORGANISATION_QUERIES } from '@/lib/organisation'
 import { cn } from '@/lib/utils'
 import { emailField, fullNameField } from '@/lib/validation'
 
@@ -44,10 +47,12 @@ export const Route = createFileRoute('/_app/settings/users')({
   component: UsersPage,
 })
 
-const ROLE_FILTER = { all: 'Everyone', ADMIN: 'Admins', AGENT: 'Other staff', CUSTOMER: 'Customers' }
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+type Placement = { department_id: string; location_id: string }
 
-/** Avatar colour per account kind, so admins and customers stand out in the list. */
+const ROLE_FILTER = { all: t('Everyone'), ADMIN: t('Admins'), AGENT: t('Other staff'), CUSTOMER: t('Requesters') }
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
+
+/** Avatar colour per account kind, so admins and requesters stand out in the list. */
 const AVATAR_TONE: Record<UserRole, string> = {
   ADMIN: 'bg-primary text-primary-foreground',
   AGENT: 'bg-primary/10 text-primary',
@@ -61,7 +66,7 @@ function RoleBadge({ user }: { user: UserListItem }) {
       variant={user.role === 'CUSTOMER' ? 'outline' : 'secondary'}
       className={cn(user.role === 'ADMIN' && 'bg-primary/10 text-primary')}
     >
-      {user.role_label}
+      {translateName(user.role_label)}
     </Badge>
   )
 }
@@ -88,8 +93,8 @@ function UsersPage() {
   async function setActive(user: UserListItem, isActive: boolean) {
     try {
       await update.mutateAsync({ path: { user_id: user.id }, body: { is_active: isActive } })
-      await invalidate(queryClient, 'listUsers', 'listContacts', 'getProject')
-      toast.success(isActive ? `${user.full_name} can sign in again.` : `${user.full_name} deactivated.`)
+      await invalidate(queryClient, 'listUsers', ...ORGANISATION_QUERIES)
+      toast.success(isActive ? t('{{name}} can sign in again.', { name: user.full_name }) : t('{{name}} deactivated.', { name: user.full_name }))
     } catch (error) {
       toast.error(errorMessage(error))
       throw error
@@ -99,21 +104,19 @@ function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Users"
-        description="Everyone who can sign in. Customer contacts are added from their company's page."
+        title={t('Users')}
+        description={t('Everyone who can sign in.')}
         actions={
           can(me, 'users', 'create') && (
             <Button onClick={() => setInviting(true)}>
-              <UserPlus aria-hidden />
-              Invite staff
-            </Button>
+              <UserPlus aria-hidden />{t('Invite user')}</Button>
           )
         }
       />
       <ListToolbar>
-        <SearchInput label="Search by name or email" value={query.search} onChange={onSearch} />
+        <SearchInput label={t('Search by name or email')} value={query.search} onChange={onSearch} />
         <FilterSelect
-          label="Account type"
+          label={t('Account type')}
           items={ROLE_FILTER}
           value={search.role ?? 'all'}
           onChange={(role) => setSearch({ role: role === 'all' ? undefined : (role as UserRole) })}
@@ -129,18 +132,18 @@ function UsersPage() {
       ) : users.isError ? (
         <ErrorState message={errorMessage(users.error)} onRetry={() => void users.refetch()} />
       ) : users.data.items.length === 0 ? (
-        <EmptyState title="No users match" description="Try another search or change the filters." />
+        <EmptyState title={t('No users match')} description={t('Try another search or change the filters.')} />
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead className="hidden sm:table-cell">Role</TableHead>
-                <TableHead className="hidden lg:table-cell">Last sign-in</TableHead>
-                <TableHead className="w-0">Status</TableHead>
+                <TableHead>{t('Name')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('Role')}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t('Last sign-in')}</TableHead>
+                <TableHead className="w-0">{t('Status')}</TableHead>
                 <TableHead className="w-0">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t('Actions')}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -159,7 +162,7 @@ function UsersPage() {
                         <div className="min-w-0">
                           <p className="truncate font-medium">
                             {u.full_name}
-                            {isMe && <span className="font-normal text-muted-foreground"> (you)</span>}
+                            {isMe && <span className="font-normal text-muted-foreground">{' '}{t('(you)')}</span>}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">{u.email}</p>
                           <div className="mt-1 sm:hidden">
@@ -170,12 +173,14 @@ function UsersPage() {
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <RoleBadge user={u} />
-                      {u.customer_name && (
-                        <span className="mt-1 block text-xs text-muted-foreground">{u.customer_name}</span>
+                      {(u.department_name || u.location_name) && (
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {[u.department_name, u.location_name].filter(Boolean).join(' · ')}
+                        </span>
                       )}
                     </TableCell>
                     <TableCell className="hidden whitespace-nowrap lg:table-cell">
-                      {u.last_login_at ? dateFormat.format(new Date(u.last_login_at)) : 'Never'}
+                      {u.last_login_at ? dateFormat.format(new Date(u.last_login_at)) : t('Never')}
                     </TableCell>
                     <TableCell>
                       <StatusPill active={u.is_active} invited={!u.has_password} />
@@ -187,13 +192,13 @@ function UsersPage() {
                           !can(me, 'users', 'update')
                             ? []
                             : [
-                          { label: 'Edit', onSelect: () => setEditing(u) },
+                          { label: t('Edit'), onSelect: () => setEditing(u) },
                           ...(isMe
                             ? []
                             : [
                                 u.is_active
-                                  ? { label: 'Deactivate', destructive: true, onSelect: () => setDeactivating(u) }
-                                  : { label: 'Reactivate', onSelect: () => void setActive(u, true).catch(() => {}) },
+                                  ? { label: t('Deactivate'), destructive: true, onSelect: () => setDeactivating(u) }
+                                  : { label: t('Reactivate'), onSelect: () => void setActive(u, true).catch(() => {}) },
                               ]),
                               ]
                         }
@@ -226,9 +231,9 @@ function UsersPage() {
       <ConfirmDialog
         open={deactivating !== null}
         onOpenChange={(open) => !open && setDeactivating(null)}
-        title={`Deactivate ${deactivating?.full_name ?? ''}?`}
-        description="They are signed out now and cannot sign in again until reactivated. Their tickets and history stay."
-        confirmLabel="Deactivate"
+        title={t('Deactivate {{name}}?', { name: deactivating?.full_name ?? '' })}
+        description={t('They are signed out now and cannot sign in again until reactivated. Their tickets and history stay.')}
+        confirmLabel={t('Deactivate')}
         destructive
         onConfirm={() => (deactivating ? setActive(deactivating, false) : Promise.resolve())}
       />
@@ -237,8 +242,8 @@ function UsersPage() {
 }
 
 /**
- * A staff role as one select value: "ADMIN", "AGENT" (Support staff) or
- * "role:<id>" for a custom role.
+ * A role as one select value: "ADMIN", "AGENT" (Support engineer),
+ * "CUSTOMER" (Requester) or "role:<id>" for a custom role.
  */
 function accessKey(role: UserRole, staffRoleId: string | null | undefined): string {
   return role === 'AGENT' && staffRoleId ? `role:${staffRoleId}` : role
@@ -267,7 +272,9 @@ function useRoleChoices(me: CurrentUser) {
 const inviteSchema = z.object({
   email: emailField,
   full_name: fullNameField,
-  access: z.string().min(1, 'Choose a role.'),
+  access: z.string().min(1, t('Choose a role.')),
+  department_id: z.string(),
+  location_id: z.string(),
 })
 type InviteValues = z.infer<typeof inviteSchema>
 
@@ -281,17 +288,24 @@ function InviteDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const queryClient = useQueryClient()
-  const empty: InviteValues = { email: '', full_name: '', access: 'AGENT' }
+  const empty: InviteValues = { email: '', full_name: '', access: 'CUSTOMER', department_id: NONE, location_id: NONE }
   const form = useForm<InviteValues>({ resolver: zodResolver(inviteSchema), defaultValues: empty })
   const invite = useMutation(inviteMutation())
   const choices = useRoleChoices(me)
   const access = useWatch({ control: form.control, name: 'access' })
 
-  const submit = form.handleSubmit(async ({ access: key, ...values }) => {
+  const submit = form.handleSubmit(async ({ access: key, department_id, location_id, ...values }) => {
     try {
-      await invite.mutateAsync({ body: { ...values, ...fromAccessKey(key) } })
-      await invalidate(queryClient, 'listUsers', 'listRoles')
-      toast.success(`Invite sent to ${values.email}.`)
+      await invite.mutateAsync({
+        body: {
+          ...values,
+          ...fromAccessKey(key),
+          department_id: idOrNull(department_id),
+          location_id: idOrNull(location_id),
+        },
+      })
+      await invalidate(queryClient, 'listUsers', 'listRoles', ...ORGANISATION_QUERIES)
+      toast.success(t('Invite sent to {{email}}.', { email: values.email }))
       form.reset(empty)
       onOpenChange(false)
     } catch (error) {
@@ -306,27 +320,70 @@ function InviteDialog({
         onOpenChange(next)
         if (!next) form.reset(empty)
       }}
-      title="Invite staff"
-      description="They get an email with a link to set their password."
-      submitLabel="Send invite"
+      title={t('Invite user')}
+      description={t('They get an email with a link to set their password.')}
+      submitLabel={t('Send invite')}
       pending={invite.isPending}
       onSubmit={() => void submit()}
     >
-      <FormField control={form.control} name="email" label="Email" type="email" autoComplete="off" />
-      <FormField control={form.control} name="full_name" label="Full name" autoComplete="off" />
+      <FormField control={form.control} name="email" label={t('Email')} type="email" autoComplete="off" />
+      <FormField control={form.control} name="full_name" label={t('Full name')} autoComplete="off" />
       <SelectField
         control={form.control}
         name="access"
-        label="Role"
+        label={t('Role')}
         items={choices.items}
         disabled={choices.isPending}
         description={choices.descriptions[access]}
       />
+      <PlacementFields control={form.control} />
     </FormDialog>
   )
 }
 
-const editSchema = z.object({ full_name: fullNameField, access: z.string() })
+/** Department and location drop-downs, the same when inviting and editing. */
+function PlacementFields<T extends FieldValues & Placement>({
+  control,
+  current,
+}: {
+  control: Control<T>
+  current?: UserListItem
+}) {
+  const organisation = useQuery(getOrganisationOptionsOptions())
+  const saved = (id: string | null | undefined, name: string | null | undefined) =>
+    id && name ? { id, name } : null
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <SelectField
+        control={control}
+        name={'department_id' as FieldPath<T>}
+        label={t('Department')}
+        items={optionItems(
+          organisation.data?.departments,
+          t('Not set'),
+          saved(current?.department_id, current?.department_name),
+        )}
+      />
+      <SelectField
+        control={control}
+        name={'location_id' as FieldPath<T>}
+        label={t('Location')}
+        items={optionItems(
+          organisation.data?.locations,
+          t('Not set'),
+          saved(current?.location_id, current?.location_name),
+        )}
+      />
+    </div>
+  )
+}
+
+const editSchema = z.object({
+  full_name: fullNameField,
+  access: z.string(),
+  department_id: z.string(),
+  location_id: z.string(),
+})
 type EditValues = z.infer<typeof editSchema>
 
 function EditUserDialog({
@@ -342,32 +399,39 @@ function EditUserDialog({
 }) {
   const queryClient = useQueryClient()
   const startAccess = accessKey(user.role, user.staff_role_id)
+  const saved: EditValues = {
+    full_name: user.full_name,
+    access: startAccess,
+    department_id: user.department_id ?? NONE,
+    location_id: user.location_id ?? NONE,
+  }
   const form = useForm<EditValues>({
     resolver: zodResolver(editSchema),
-    defaultValues: { full_name: user.full_name, access: startAccess },
+    defaultValues: saved,
   })
   const update = useMutation(updateUserMutation())
   const choices = useRoleChoices(me)
-  // Customers keep their role; nobody changes their own; only admins change admins.
-  const canChangeRole = !isMe && user.role !== 'CUSTOMER' && (user.role !== 'ADMIN' || me.role === 'ADMIN')
+  // Nobody changes their own role; only admins change admins.
+  const canChangeRole = !isMe && (user.role !== 'ADMIN' || me.role === 'ADMIN')
   const access = useWatch({ control: form.control, name: 'access' })
-
-  useEffect(
-    () => form.reset({ full_name: user.full_name, access: accessKey(user.role, user.staff_role_id) }),
-    [user, form],
-  )
 
   const submit = form.handleSubmit(async (values) => {
     const roleChanged = canChangeRole && values.access !== startAccess
     try {
       await update.mutateAsync({
         path: { user_id: user.id },
-        body: roleChanged
-          ? { full_name: values.full_name, ...fromAccessKey(values.access) }
-          : { full_name: values.full_name },
+        body: {
+          full_name: values.full_name,
+          ...(roleChanged ? fromAccessKey(values.access) : {}),
+          // Only what changed: a deactivated department may stay, but not be picked again.
+          ...(values.department_id !== saved.department_id
+            ? { department_id: idOrNull(values.department_id) }
+            : {}),
+          ...(values.location_id !== saved.location_id ? { location_id: idOrNull(values.location_id) } : {}),
+        },
       })
-      await invalidate(queryClient, 'listUsers', 'listContacts', 'getProject', 'listRoles')
-      toast.success('User saved.')
+      await invalidate(queryClient, 'listUsers', 'listRoles', ...ORGANISATION_QUERIES)
+      toast.success(t('User saved.'))
       onOpenChange(false)
     } catch (error) {
       showFormError(form, error)
@@ -378,28 +442,29 @@ function EditUserDialog({
     <FormDialog
       open
       onOpenChange={onOpenChange}
-      title="Edit user"
+      title={t('Edit user')}
       description={user.email}
-      submitLabel="Save"
+      submitLabel={t('Save')}
       pending={update.isPending}
       onSubmit={() => void submit()}
     >
-      <FormField control={form.control} name="full_name" label="Full name" autoComplete="off" />
+      <FormField control={form.control} name="full_name" label={t('Full name')} autoComplete="off" />
       {canChangeRole ? (
         <SelectField
           control={form.control}
           name="access"
-          label="Role"
+          label={t('Role')}
           items={choices.items}
           disabled={choices.isPending}
           description={choices.descriptions[access]}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Role: {user.role_label}
-          {isMe ? ' (you cannot change your own role)' : ''}
+          {t('Role: {{role}}', { role: translateName(user.role_label) })}
+          {isMe ? t(' (you cannot change your own role)') : ''}
         </p>
       )}
+      <PlacementFields control={form.control} current={user} />
     </FormDialog>
   )
 }

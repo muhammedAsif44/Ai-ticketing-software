@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { AlertTriangle, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
@@ -41,12 +42,10 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-10 text-center"
     >
       <AlertTriangle className="size-8 text-destructive" aria-hidden />
-      <p className="font-medium">Could not load this page</p>
+      <p className="font-medium">{t('Could not load this page')}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       {onRetry && (
-        <Button variant="outline" onClick={onRetry}>
-          Try again
-        </Button>
+        <Button variant="outline" onClick={onRetry}>{t('Try again')}</Button>
       )}
     </div>
   )
@@ -54,7 +53,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="space-y-2" aria-busy="true" aria-label="Loading">
+    <div className="space-y-2" aria-busy="true" aria-label={t('Loading')}>
       {Array.from({ length: rows }, (_, i) => (
         <Skeleton key={i} className="h-14 w-full rounded-lg" />
       ))}

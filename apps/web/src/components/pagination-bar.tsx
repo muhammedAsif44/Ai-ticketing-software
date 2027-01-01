@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -18,18 +19,14 @@ export function PaginationBar({
   const first = (page - 1) * pageSize + 1
   const last = Math.min(page * pageSize, total)
   return (
-    <nav aria-label="Pages" className="flex items-center justify-between gap-2 text-sm">
+    <nav aria-label={t('Pages')} className="flex items-center justify-between gap-2 text-sm">
       <p className="text-muted-foreground tabular-nums">
-        {first}-{last} of {total}
+        {t('{{first}}-{{last}} of {{total}}', { first, last, total })}
       </p>
       <div className="flex gap-2">
         <Button variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          <ChevronLeft aria-hidden />
-          Previous
-        </Button>
-        <Button variant="outline" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-          Next
-          <ChevronRight aria-hidden />
+          <ChevronLeft aria-hidden />{t('Previous')}</Button>
+        <Button variant="outline" disabled={page >= pages} onClick={() => onPage(page + 1)}>{t('Next')}<ChevronRight aria-hidden />
         </Button>
       </div>
     </nav>

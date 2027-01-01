@@ -159,12 +159,10 @@ def test_admin_can_list_users(client: TestClient, world: World) -> None:
     assert "admin@t.example" in {u["email"] for u in response.json()["items"]}
 
 
-def test_customer_a_cannot_read_customer_b_data(
+def test_requester_sees_only_their_own_tickets(
     client: TestClient, world: World
 ) -> None:
-    me = login(client, "a@company-a.example").json()
-    assert me["customer_id"] == str(world.customer_a_company.id)
-
+    login(client, "a@company-a.example")
     listed = {t["id"] for t in client.get("/api/tickets").json()["items"]}
     assert listed == {str(world.ticket_a.id)}
     assert client.get(f"/api/tickets/{world.ticket_a.id}").status_code == 200
@@ -172,7 +170,9 @@ def test_customer_a_cannot_read_customer_b_data(
     assert client.get(f"/api/tickets/{world.ticket_b.id}").status_code == 404
 
 
-def test_agent_sees_only_own_projects(client: TestClient, world: World) -> None:
+def test_engineer_sees_only_their_teams_tickets(
+    client: TestClient, world: World
+) -> None:
     login(client, "agent@t.example")
     listed = {t["id"] for t in client.get("/api/tickets").json()["items"]}
     assert listed == {str(world.ticket_a.id)}
@@ -259,11 +259,10 @@ def test_admin_invites_customer_who_sets_password(
             "email": "new@company-a.example",
             "full_name": "New Person",
             "role": "CUSTOMER",
-            "customer_id": str(world.customer_a_company.id),
         },
     )
     assert invite.status_code == 201
-    assert invite.json()["customer_id"] == str(world.customer_a_company.id)
+    assert invite.json()["role_label"] == "Requester"
     token = token_from(outbox[0][2])
 
     accept = client.post(
@@ -303,12 +302,6 @@ def test_invite_rejects_duplicate_email_and_bad_role_data(
         json={"email": "AGENT@t.example", "full_name": "Copy", "role": "AGENT"},
     )
     assert duplicate.status_code == 409
-    customer_without_company = client.post(
-        "/api/users/invite",
-        headers=csrf(client),
-        json={"email": "c@t.example", "full_name": "C", "role": "CUSTOMER"},
-    )
-    assert customer_without_company.status_code == 422
     assert outbox == []
 
 

@@ -1,3 +1,4 @@
+import { t, translateName } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
@@ -41,22 +42,22 @@ export const Route = createFileRoute('/_app/settings/roles')({
 
 const ACTIONS = ['read', 'create', 'update', 'delete'] as const
 /** Column names, as in attendance and access-control software. */
-const ACTION_LABEL: Record<Action, string> = { read: 'View', create: 'Add', update: 'Edit', delete: 'Delete' }
+const ACTION_LABEL: Record<Action, string> = { read: t('View'), create: t('Add'), update: t('Edit'), delete: t('Delete') }
 const SCOPES: Record<TicketScope, string> = {
-  TEAM: 'Only projects they are on',
-  ALL: 'Every project',
+  TEAM: t("Their teams' tickets"),
+  ALL: t('All tickets'),
 }
 type Rights = Record<string, Action[]>
 
 const roleKey = (role: RoleOut) => role.id ?? role.kind
 
 function scopeText(role: RoleOut): string {
-  return role.ticket_scope ? SCOPES[role.ticket_scope] : 'Their own company'
+  return role.ticket_scope ? SCOPES[role.ticket_scope] : t('Their own tickets')
 }
 
 function peopleText(count: number): string {
-  if (count === 0) return 'Nobody yet'
-  return count === 1 ? '1 person' : `${count} people`
+  if (count === 0) return t('Nobody yet')
+  return t('{{count}} people', { count })
 }
 
 /** Mode of the right-hand panel. */
@@ -91,7 +92,7 @@ function RolesPage() {
     try {
       await remove.mutateAsync({ path: { role_id: role.id } })
       await invalidate(queryClient, 'listRoles', 'listRoleOptions')
-      toast.success(`${role.name} deleted.`)
+      toast.success(t('{{name}} deleted.', { name: role.name }))
       void navigate({ search: {}, replace: true })
     } catch (error) {
       toast.error(errorMessage(error))
@@ -102,14 +103,12 @@ function RolesPage() {
   return (
     <>
       <PageHeader
-        title="Roles & permissions"
-        description="Pick a role to see what it may do. Built-in roles are fixed; copy one to make your own staff role."
+        title={t('Roles & permissions')}
+        description={t('Pick a role to see what it may do. Built-in roles are fixed; copy one to make your own staff role.')}
         actions={
           canCreate && (
             <Button onClick={() => open({ kind: 'create' })}>
-              <Plus aria-hidden />
-              New role
-            </Button>
+              <Plus aria-hidden />{t('New role')}</Button>
           )
         }
       />
@@ -121,7 +120,7 @@ function RolesPage() {
       ) : roles.isError ? (
         <ErrorState message={errorMessage(roles.error)} onRetry={() => void roles.refetch()} />
       ) : list.length === 0 || !selected ? (
-        <EmptyState title="No roles" />
+        <EmptyState title={t('No roles')} />
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
           <RoleList
@@ -156,9 +155,9 @@ function RolesPage() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(isOpen) => !isOpen && setDeleting(null)}
-        title={`Delete ${deleting?.name ?? ''}?`}
-        description="The role is removed for good. A role that people still have cannot be deleted."
-        confirmLabel="Delete role"
+        title={t('Delete {{name}}?', { name: deleting?.name ?? '' })}
+        description={t('The role is removed for good. A role that people still have cannot be deleted.')}
+        confirmLabel={t('Delete role')}
         destructive
         onConfirm={() => (deleting ? deleteRole(deleting) : Promise.resolve())}
       />
@@ -185,10 +184,10 @@ function RoleList({
   const builtIn = roles.filter((r) => r.kind !== 'custom')
   const custom = roles.filter((r) => r.kind === 'custom')
   return (
-    <nav aria-label="Roles" className="overflow-hidden rounded-xl border bg-card lg:sticky lg:top-20">
+    <nav aria-label={t('Roles')} className="overflow-hidden rounded-xl border bg-card lg:sticky lg:top-20">
       {[
-        ['Built-in', builtIn],
-        ['Your staff roles', custom],
+        [t('Built-in'), builtIn],
+        [t('Your staff roles'), custom],
       ].map(([title, items]) =>
         (items as RoleOut[]).length === 0 ? null : (
           <div key={title as string} className="border-b last:border-b-0">
@@ -203,7 +202,7 @@ function RoleList({
                       onClick={() => onSelect(role)}
                       aria-current={active ? 'true' : undefined}
                       className={cn(
-                        'flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                        'flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                         active ? 'bg-primary/10 text-foreground' : 'hover:bg-muted',
                       )}
                     >
@@ -217,8 +216,8 @@ function RoleList({
                       </span>
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate font-medium">
-                          {role.name}
-                          {isMine(role, me) && <span className="font-normal text-muted-foreground"> (yours)</span>}
+                          {translateName(role.name)}
+                          {isMine(role, me) && <span className="font-normal text-muted-foreground">{' '}{t('(yours)')}</span>}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">{peopleText(role.people)}</span>
                       </span>
@@ -258,9 +257,9 @@ function RoleDetail({
   const canEdit = !builtIn && !mine && can(me, 'roles', 'update')
   const canDelete = !builtIn && !mine && can(me, 'roles', 'delete')
   const note = builtIn
-    ? 'Built-in roles cannot change. Make a copy to start a new staff role from it.'
+    ? t('Built-in roles cannot change. Make a copy to start a new staff role from it.')
     : mine
-      ? 'This is your own role. Another admin has to change it.'
+      ? t('This is your own role. Another admin has to change it.')
       : null
 
   return (
@@ -269,80 +268,64 @@ function RoleDetail({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="role-title" className="text-lg font-semibold tracking-tight">
-              {role.name}
+              {translateName(role.name)}
             </h2>
             {builtIn ? (
               <Badge variant="secondary">
-                <Lock aria-hidden />
-                Built-in
-              </Badge>
+                <Lock aria-hidden />{t('Built-in')}</Badge>
             ) : (
-              <Badge variant="outline">Custom</Badge>
+              <Badge variant="outline">{t('Custom')}</Badge>
             )}
           </div>
-          {role.description && <p className="max-w-[65ch] text-sm text-muted-foreground">{role.description}</p>}
+          {role.description && <p className="max-w-[65ch] text-sm text-muted-foreground">{translateName(role.description)}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {can(me, 'roles', 'create') && role.kind !== 'customer' && (
             <Button variant="outline" onClick={onCopy}>
-              <Copy aria-hidden />
-              Make a copy
-            </Button>
+              <Copy aria-hidden />{t('Make a copy')}</Button>
           )}
           {canEdit && (
             <Button onClick={onEdit}>
-              <Pencil aria-hidden />
-              Edit
-            </Button>
+              <Pencil aria-hidden />{t('Edit')}</Button>
           )}
           {canDelete && (
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={onDelete}>
-              <Trash2 aria-hidden />
-              Delete
-            </Button>
+              <Trash2 aria-hidden />{t('Delete')}</Button>
           )}
         </div>
       </header>
       <dl className="grid grid-cols-2 gap-4 border-b p-4 sm:grid-cols-3 sm:p-6">
-        <Fact label="Tickets they see">{scopeText(role)}</Fact>
-        <Fact label="People with this role">
+        <Fact label={t('Tickets they see')}>{scopeText(role)}</Fact>
+        <Fact label={t('People with this role')}>
           <span className="inline-flex items-center gap-1.5">
             <Users className="size-4 text-muted-foreground" aria-hidden />
             {peopleText(role.people)}
           </span>
         </Fact>
-        <Fact label="Rights turned on">
-          {countRights(role.permissions)} of {countAll(modules)}
+        <Fact label={t('Rights turned on')}>
+          {t('{{on}} of {{total}}', { on: countRights(role.permissions), total: countAll(modules) })}
         </Fact>
       </dl>
       <div className="space-y-3 p-4 sm:p-6">
-        <h3 className="text-sm font-medium">Permissions</h3>
+        <h3 className="text-sm font-medium">{t('Permissions')}</h3>
         <PermissionMatrix modules={modules} value={role.permissions} readOnly />
-        <ul aria-label="What the marks mean" className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+        <ul aria-label={t('What the marks mean')} className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Check className="size-3" aria-hidden />
-            </span>
-            Allowed
-          </li>
+            </span>{t('Allowed')}</li>
           <li className="flex items-center gap-1.5">
             <span className="flex size-4 items-center justify-center">
               <span className="size-1.5 rounded-full bg-muted-foreground/40" aria-hidden />
-            </span>
-            Not allowed
-          </li>
+            </span>{t('Not allowed')}</li>
           <li className="flex items-center gap-1.5">
             <span className="w-4 text-center" aria-hidden>
               -
-            </span>
-            Not used in that area
-          </li>
+            </span>{t('Not used in that area')}</li>
         </ul>
         {note && <p className="text-sm text-muted-foreground">{note}</p>}
         {role.people > 0 && can(me, 'users', 'read') && (
-          <Link to="/settings/users" className="inline-block text-sm font-medium text-primary hover:underline">
-            Change who has which role on the Users page
-          </Link>
+          <Link to="/settings/users" className="inline-block text-sm font-medium text-primary hover:underline">{t('Change who has which role on the Users page')}</Link>
         )}
       </div>
     </section>
@@ -409,12 +392,10 @@ function PermissionMatrix({
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full min-w-[19rem] border-collapse text-sm">
-        <caption className="sr-only">Rights of this role, per area</caption>
+        <caption className="sr-only">{t('Rights of this role, per area')}</caption>
         <thead className="bg-muted/60">
           <tr>
-            <th scope="col" className="px-3 py-2.5 text-left font-medium sm:px-4">
-              Area
-            </th>
+            <th scope="col" className="px-3 py-2.5 text-start font-medium sm:px-4">{t('Area')}</th>
             {ACTIONS.map((action) => {
               const able = modules.filter((m) => supports(m, action))
               const on = able.filter((m) => has(value, m, action)).length
@@ -424,7 +405,7 @@ function PermissionMatrix({
                     {ACTION_LABEL[action]}
                     {!readOnly && (
                       <Checkbox
-                        aria-label={`${ACTION_LABEL[action]} in every area`}
+                        aria-label={t('{{action}} in every area', { action: ACTION_LABEL[action] })}
                         checked={on > 0 && on === able.length}
                         indeterminate={on > 0 && on < able.length}
                         onCheckedChange={(checked) => toggleColumn(action, checked)}
@@ -435,9 +416,7 @@ function PermissionMatrix({
               )
             })}
             {!readOnly && (
-              <th scope="col" className="w-11 border-l px-0.5 py-2.5 text-center text-xs font-medium sm:w-20 sm:px-1 sm:text-sm">
-                All
-              </th>
+              <th scope="col" className="w-11 border-s px-0.5 py-2.5 text-center text-xs font-medium sm:w-20 sm:px-1 sm:text-sm">{t('All')}</th>
             )}
           </tr>
         </thead>
@@ -446,38 +425,38 @@ function PermissionMatrix({
             const on = m.actions.filter((a) => has(value, m, a.action)).length
             return (
               <tr key={m.key} className="border-t transition-colors hover:bg-muted/30">
-                <th scope="row" className="px-3 py-3 text-left font-medium sm:px-4">
-                  {m.label}
+                <th scope="row" className="px-3 py-3 text-start font-medium sm:px-4">
+                  {translateName(m.label)}
                   <span className="block text-xs font-normal text-muted-foreground tabular-nums">
-                    {on === 0 ? 'No access' : `${on} of ${m.actions.length}`}
+                    {on === 0 ? t('No access') : t('{{on}} of {{total}}', { on, total: m.actions.length })}
                   </span>
                 </th>
                 {ACTIONS.map((action) => {
                   const right = m.actions.find((a) => a.action === action)
                   const checked = has(value, m, action)
                   return (
-                    <td key={action} className="px-0.5 py-3 text-center sm:px-1" title={right?.hint}>
+                    <td key={action} className="px-0.5 py-3 text-center sm:px-1" title={right && translateName(right.hint)}>
                       {!right ? (
                         <span className="text-muted-foreground/50">
                           <span aria-hidden>-</span>
-                          <span className="sr-only">Not used in this area</span>
+                          <span className="sr-only">{t('Not used in this area')}</span>
                         </span>
                       ) : readOnly ? (
                         checked ? (
                           <span className="mx-auto flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">
                             <Check className="size-3.5" aria-hidden />
-                            <span className="sr-only">{right.hint}: allowed</span>
+                            <span className="sr-only">{t('{{hint}}: allowed', { hint: translateName(right.hint) })}</span>
                           </span>
                         ) : (
                           <span className="mx-auto flex size-6 items-center justify-center">
                             <span className="size-1.5 rounded-full bg-muted-foreground/30" aria-hidden />
-                            <span className="sr-only">{right.hint}: not allowed</span>
+                            <span className="sr-only">{t('{{hint}}: not allowed', { hint: translateName(right.hint) })}</span>
                           </span>
                         )
                       ) : (
                         <span className="flex justify-center">
                           <Checkbox
-                            aria-label={right.hint}
+                            aria-label={translateName(right.hint)}
                             checked={checked}
                             onCheckedChange={(next) => toggle(m, action, next)}
                           />
@@ -487,10 +466,10 @@ function PermissionMatrix({
                   )
                 })}
                 {!readOnly && (
-                  <td className="border-l px-0.5 py-3 text-center sm:px-1">
+                  <td className="border-s px-0.5 py-3 text-center sm:px-1">
                     <span className="flex justify-center">
                       <Checkbox
-                        aria-label={`Every right in ${m.label}`}
+                        aria-label={t('Every right in {{area}}', { area: translateName(m.label) })}
                         checked={on > 0 && on === m.actions.length}
                         indeterminate={on > 0 && on < m.actions.length}
                         onCheckedChange={(next) => toggleRow(m, next)}
@@ -508,13 +487,13 @@ function PermissionMatrix({
 }
 
 const roleSchema = z.object({
-  name: z.string().trim().min(1, 'Enter a name for the role.').max(60, 'Use 60 characters or fewer.'),
-  description: z.string().trim().max(300, 'Use 300 characters or fewer.'),
+  name: z.string().trim().min(1, t('Enter a name for the role.')).max(60, t('Use 60 characters or fewer.')),
+  description: z.string().trim().max(300, t('Use 300 characters or fewer.')),
   ticket_scope: z.enum(['TEAM', 'ALL']),
   permissions: z
     .record(z.string(), z.array(z.enum(ACTIONS)))
     .refine((rights) => Object.values(rights).some((actions) => actions.length > 0), {
-      message: 'Turn on at least one right.',
+      message: t('Turn on at least one right.'),
     }),
 })
 type RoleValues = z.infer<typeof roleSchema>
@@ -531,7 +510,7 @@ function startValues(mode: Exclude<Mode, { kind: 'view' }>): RoleValues {
   }
   const from = mode.from
   return {
-    name: from ? `Copy of ${from.name}` : '',
+    name: from ? t('Copy of {{name}}', { name: from.name }) : '',
     description: from?.description ?? '',
     ticket_scope: from?.ticket_scope ?? 'TEAM',
     permissions: from?.permissions ?? { tickets: ['read'] },
@@ -565,7 +544,7 @@ function RoleEditor({
           ? await update.mutateAsync({ path: { role_id: mode.role.id }, body: values })
           : await create.mutateAsync({ body: values })
       await invalidate(queryClient, 'listRoles', 'listRoleOptions', 'listUsers')
-      toast.success(isEdit ? 'Role saved.' : `${values.name} created.`)
+      toast.success(isEdit ? t('Role saved.') : t('{{name}} created.', { name: values.name }))
       onSaved(saved)
     } catch (error) {
       showFormError(form, error, 'name')
@@ -584,36 +563,32 @@ function RoleEditor({
     >
       <header className="border-b p-4 sm:p-6">
         <h2 id="role-form-title" className="text-lg font-semibold tracking-tight">
-          {isEdit ? `Edit ${mode.role.name}` : mode.from ? `Copy of ${mode.from.name}` : 'New role'}
+          {isEdit ? t('Edit {{name}}', { name: mode.role.name }) : mode.from ? t('Copy of {{name}}', { name: mode.from.name }) : t('New role')}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          For staff accounts. Nobody can give rights they do not have themselves.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('For staff accounts. Nobody can give rights they do not have themselves.')}</p>
       </header>
       <div className="grid gap-4 border-b p-4 sm:grid-cols-2 sm:p-6">
-        <FormField control={form.control} name="name" label="Role name" autoComplete="off" />
+        <FormField control={form.control} name="name" label={t('Role name')} autoComplete="off" />
         <SelectField
           control={form.control}
           name="ticket_scope"
-          label="Tickets they see"
+          label={t('Tickets they see')}
           items={SCOPES}
-          description="Customers and projects follow the same rule."
+          description={t('Tickets they own or help on are always included.')}
         />
         <div className="sm:col-span-2">
-          <FormField control={form.control} name="description" label="Description (optional)" autoComplete="off" />
+          <FormField control={form.control} name="description" label={t('Description (optional)')} autoComplete="off" />
         </div>
       </div>
       <div className="space-y-3 p-4 sm:p-6">
-        <h3 className="text-sm font-medium">Permissions</h3>
+        <h3 className="text-sm font-medium">{t('Permissions')}</h3>
         <PermissionMatrix modules={modules} value={rights.field.value} onChange={rights.field.onChange} />
         {rights.fieldState.error && <FieldError errors={[rights.fieldState.error]} />}
       </div>
       <footer className="flex flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row sm:justify-end sm:px-6">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
-          Cancel
-        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>{t('Cancel')}</Button>
         <Button type="submit" disabled={pending}>
-          {pending ? 'Saving...' : isEdit ? 'Save changes' : 'Create role'}
+          {pending ? t('Saving...') : isEdit ? t('Save changes') : t('Create role')}
         </Button>
       </footer>
     </form>

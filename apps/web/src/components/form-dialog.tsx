@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -55,11 +56,9 @@ export function FormDialog({
         >
           <FieldGroup>{children}</FieldGroup>
           <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>
-              Cancel
-            </DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" disabled={pending} />}>{t('Cancel')}</DialogClose>
             <Button type="submit" disabled={pending}>
-              {pending ? 'Saving...' : submitLabel}
+              {pending ? t('Saving...') : submitLabel}
             </Button>
           </DialogFooter>
         </form>

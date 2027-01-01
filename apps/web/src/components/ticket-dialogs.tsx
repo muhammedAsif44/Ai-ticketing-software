@@ -1,3 +1,4 @@
+import { t, translateName } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -27,6 +28,7 @@ import { errorMessage } from '@/lib/api/client'
 import type { TicketDetail, TicketPriority, TicketRef, TicketType } from '@/lib/api/gen'
 import {
   assignTicketMutation,
+  getOrganisationOptionsOptions,
   listAssignableOptions,
   listMergeCandidatesOptions,
   mergeTicketMutation,
@@ -34,6 +36,7 @@ import {
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { showFormError } from '@/lib/forms'
+import { idOrNull, NONE, optionItems } from '@/lib/organisation'
 import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from '@/lib/tickets'
 import { ticketDescriptionField, ticketTitleField } from '@/lib/validation'
 
@@ -55,8 +58,10 @@ const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LAB
 const editSchema = z.object({
   title: ticketTitleField,
   description: ticketDescriptionField,
-  type: z.string().min(1, 'Choose a type.'),
-  priority: z.string().min(1, 'Choose a priority.'),
+  type: z.string().min(1, t('Choose a type.')),
+  priority: z.string().min(1, t('Choose a priority.')),
+  department_id: z.string(),
+  location_id: z.string(),
   tags: z.array(z.string()),
 })
 type EditValues = z.infer<typeof editSchema>
@@ -66,8 +71,8 @@ export function EditTicketDialog({ ticket, open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit {ticket.number}</DialogTitle>
-          <DialogDescription>Every change is kept in the ticket history.</DialogDescription>
+          <DialogTitle>{t('Edit {{number}}', { number: ticket.number })}</DialogTitle>
+          <DialogDescription>{t('Every change is kept in the ticket history.')}</DialogDescription>
         </DialogHeader>
         <EditForm ticket={ticket} onDone={() => onOpenChange(false)} />
       </DialogContent>
@@ -78,6 +83,7 @@ export function EditTicketDialog({ ticket, open, onOpenChange }: DialogProps) {
 function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
   const queryClient = useQueryClient()
   const update = useMutation(updateTicketMutation())
+  const organisation = useQuery(getOrganisationOptionsOptions())
   const form = useForm<EditValues>({
     resolver: zodResolver(editSchema),
     defaultValues: {
@@ -86,6 +92,8 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
       type: ticket.type,
       priority: ticket.priority,
       tags: ticket.tags,
+      department_id: ticket.department?.id ?? NONE,
+      location_id: ticket.location?.id ?? NONE,
     },
   })
 
@@ -99,10 +107,12 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
           type: values.type as TicketType,
           priority: values.priority as TicketPriority,
           tags: values.tags,
+          department_id: idOrNull(values.department_id),
+          location_id: idOrNull(values.location_id),
         },
       })
       await invalidate(queryClient, ...TICKET_QUERIES)
-      toast.success('Ticket saved.')
+      toast.success(t('Ticket saved.'))
       onDone()
     } catch (error) {
       showFormError(form, error)
@@ -119,26 +129,38 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
       className="grid gap-4"
     >
       <FieldGroup>
-        <FormField control={form.control} name="title" label="Title" maxLength={200} />
-        <TextareaField control={form.control} name="description" label="Description" rows={6} />
+        <FormField control={form.control} name="title" label={t('Title')} maxLength={200} />
+        <TextareaField control={form.control} name="description" label={t('Description')} rows={6} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField control={form.control} name="type" label="Type" items={TYPE_LABEL} />
+          <SelectField control={form.control} name="type" label={t('Type')} items={TYPE_LABEL} />
           <SelectField
             control={form.control}
             name="priority"
-            label="Priority"
+            label={t('Priority')}
             items={PRIORITY_ITEMS}
-            description="A new priority moves the due date."
+            description={t('A new priority moves the due date.')}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField
+            control={form.control}
+            name="department_id"
+            label={t('Department')}
+            items={optionItems(organisation.data?.departments, t('Not set'), ticket.department)}
+          />
+          <SelectField
+            control={form.control}
+            name="location_id"
+            label={t('Location')}
+            items={optionItems(organisation.data?.locations, t('Not set'), ticket.location)}
           />
         </div>
         <TagsField control={form.control} name="tags" />
       </FieldGroup>
       <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" disabled={update.isPending} />}>
-          Cancel
-        </DialogClose>
+        <DialogClose render={<Button type="button" variant="outline" disabled={update.isPending} />}>{t('Cancel')}</DialogClose>
         <Button type="submit" disabled={update.isPending}>
-          {update.isPending ? 'Saving...' : 'Save'}
+          {update.isPending ? t('Saving...') : t('Save')}
         </Button>
       </DialogFooter>
     </form>
@@ -150,9 +172,9 @@ export function AssignDialog({ ticket, open, onOpenChange }: DialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Owner and helpers</DialogTitle>
+          <DialogTitle>{t('Team, owner and helpers')}</DialogTitle>
           <DialogDescription>
-            The owner is responsible for {ticket.number}. Helpers work on it too.
+            {t('The owner is responsible for {{number}}. Helpers work on it too.', { number: ticket.number })}
           </DialogDescription>
         </DialogHeader>
         <AssignForm ticket={ticket} onDone={() => onOpenChange(false)} />
@@ -163,7 +185,12 @@ export function AssignDialog({ ticket, open, onOpenChange }: DialogProps) {
 
 function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
   const queryClient = useQueryClient()
-  const staff = useQuery(listAssignableOptions({ path: { ticket_id: ticket.id } }))
+  const [team, setTeam] = useState(ticket.team?.id ?? NONE)
+  const organisation = useQuery(getOrganisationOptionsOptions())
+  const staff = useQuery({
+    ...listAssignableOptions({ path: { ticket_id: ticket.id }, query: { team_id: idOrNull(team) } }),
+    placeholderData: keepPreviousData,
+  })
   const assign = useMutation(assignTicketMutation())
   const [owner, setOwner] = useState(ticket.owner?.id ?? '')
   const [helpers, setHelpers] = useState(() => ticket.helpers.map((h) => h.id))
@@ -174,10 +201,14 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
     try {
       await assign.mutateAsync({
         path: { ticket_id: ticket.id },
-        body: { owner_id: owner || null, helper_ids: helpers.filter((id) => id !== owner) },
+        body: {
+          team_id: idOrNull(team),
+          owner_id: owner || null,
+          helper_ids: helpers.filter((id) => id !== owner),
+        },
       })
       await invalidate(queryClient, ...TICKET_QUERIES)
-      toast.success('Saved.')
+      toast.success(t('Saved.'))
       onDone()
     } catch (err) {
       setError(errorMessage(err))
@@ -186,7 +217,7 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
 
   if (staff.isPending) {
     return (
-      <div className="space-y-3" aria-busy="true" aria-label="Loading">
+      <div className="space-y-3" aria-busy="true" aria-label={t('Loading')}>
         <Skeleton className="h-9 w-full" />
         <Skeleton className="h-24 w-full" />
       </div>
@@ -203,6 +234,15 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
   const people = staff.data
   const items = Object.fromEntries(people.map((p) => [p.id, p.full_name]))
   const others = people.filter((p) => p.id !== owner)
+  const teamItems = optionItems(organisation.data?.teams, t('No team'), ticket.team)
+
+  /** People belong to teams, so a new team starts with nobody chosen. */
+  function moveTo(next: string) {
+    const back = next === (ticket.team?.id ?? NONE)
+    setTeam(next)
+    setOwner(back ? (ticket.owner?.id ?? '') : '')
+    setHelpers(back ? ticket.helpers.map((h) => h.id) : [])
+  }
 
   return (
     <form
@@ -213,33 +253,46 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
       }}
       className="grid gap-4"
     >
+      <Field>
+        <FieldLabel htmlFor="assign-team">{t('Team')}</FieldLabel>
+        <Select items={teamItems} value={team} onValueChange={(value) => moveTo(value ?? NONE)}>
+          <SelectTrigger id="assign-team" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(teamItems).map(([id, name]) => (
+              <SelectItem key={id} value={id}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
       {people.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          Nobody can work on this project yet. Add staff to the project team first.
-        </p>
+        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t('Nobody is on this team yet. Add staff to the team first.')}</p>
       ) : (
         <>
           <Field>
-            <FieldLabel htmlFor="assign-owner">Owner</FieldLabel>
+            <FieldLabel htmlFor="assign-owner">{t('Owner')}</FieldLabel>
             <Select items={items} value={owner || null} onValueChange={(value) => setOwner(value ?? '')}>
               <SelectTrigger id="assign-owner" className="w-full">
-                <SelectValue placeholder="Choose the owner" />
+                <SelectValue placeholder={t('Choose the owner')} />
               </SelectTrigger>
               <SelectContent>
                 {people.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     {p.full_name}
-                    <span className="text-xs text-muted-foreground">{p.role_label}</span>
+                    <span className="text-xs text-muted-foreground">{translateName(p.role_label)}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <FieldDescription>Only staff who can work on {ticket.project.name} are listed.</FieldDescription>
+            <FieldDescription>{t('Only staff who can work for the chosen team are listed.')}</FieldDescription>
           </Field>
           <fieldset className="grid gap-1">
-            <legend className="mb-1 text-sm font-medium">Helpers (optional)</legend>
+            <legend className="mb-1 text-sm font-medium">{t('Helpers (optional)')}</legend>
             {others.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nobody else can work on this project.</p>
+              <p className="text-sm text-muted-foreground">{t('Nobody else is on this team.')}</p>
             ) : (
               others.map((p) => (
                 <label
@@ -255,7 +308,7 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
                     }
                   />
                   <span className="flex-1">{p.full_name}</span>
-                  <span className="text-xs text-muted-foreground">{p.role_label}</span>
+                  <span className="text-xs text-muted-foreground">{translateName(p.role_label)}</span>
                 </label>
               ))
             )}
@@ -268,11 +321,9 @@ function AssignForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => vo
         </p>
       )}
       <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" disabled={assign.isPending} />}>
-          Cancel
-        </DialogClose>
-        <Button type="submit" disabled={assign.isPending || people.length === 0}>
-          {assign.isPending ? 'Saving...' : 'Save'}
+        <DialogClose render={<Button type="button" variant="outline" disabled={assign.isPending} />}>{t('Cancel')}</DialogClose>
+        <Button type="submit" disabled={assign.isPending || staff.isPlaceholderData}>
+          {assign.isPending ? t('Saving...') : t('Save')}
         </Button>
       </DialogFooter>
     </form>
@@ -312,7 +363,7 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
         body: { target_id: into.id },
       })
       await invalidate(queryClient, ...TICKET_QUERIES, 'listMergeCandidates')
-      toast.success(`${ticket.number} merged into ${result.number}.`)
+      toast.success(t('{{from}} merged into {{into}}.', { from: ticket.number, into: result.number }))
       onDone()
       await navigate({ to: '/tickets/$ticketId', params: { ticketId: result.id } })
     } catch (error) {
@@ -325,19 +376,16 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
       <>
         <DialogHeader>
           <DialogTitle>
-            Merge {ticket.number} into {target.number}?
+            {t('Merge {{from}} into {{into}}?', { from: ticket.number, into: target.number })}
           </DialogTitle>
           <DialogDescription>
-            {ticket.number} will be closed. Its messages and files move to {target.number}, and both
-            histories show the merge. This cannot be undone.
+            {t('{{from}} will be closed. Its messages and files move to {{into}}, and both histories show the merge. This cannot be undone.', { from: ticket.number, into: target.number })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" disabled={merge.isPending} onClick={() => setConfirming(false)}>
-            Back
-          </Button>
+          <Button variant="outline" disabled={merge.isPending} onClick={() => setConfirming(false)}>{t('Back')}</Button>
           <Button variant="destructive" disabled={merge.isPending} onClick={() => void run(target)}>
-            {merge.isPending ? 'Merging...' : 'Merge'}
+            {merge.isPending ? t('Merging...') : t('Merge')}
           </Button>
         </DialogFooter>
       </>
@@ -347,20 +395,18 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Merge {ticket.number}</DialogTitle>
-        <DialogDescription>
-          Choose the open ticket in {ticket.project.name} that this one repeats.
-        </DialogDescription>
+        <DialogTitle>{t('Merge {{number}}', { number: ticket.number })}</DialogTitle>
+        <DialogDescription>{t('Choose the open ticket from the same requester that this one repeats.')}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-3">
         <Field>
-          <FieldLabel htmlFor="merge-search">Find a ticket</FieldLabel>
+          <FieldLabel htmlFor="merge-search">{t('Find a ticket')}</FieldLabel>
           <Input
             id="merge-search"
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Number or words from the title"
+            placeholder={t('Number or words from the title')}
             autoComplete="off"
           />
         </Field>
@@ -371,11 +417,9 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
             {errorMessage(candidates.error)}
           </p>
         ) : candidates.data.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-            No open ticket in this project matches.
-          </p>
+          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t('No open ticket from this requester matches.')}</p>
         ) : (
-          <div role="radiogroup" aria-label="Ticket to merge into" className="grid max-h-72 gap-1.5 overflow-y-auto p-0.5">
+          <div role="radiogroup" aria-label={t('Ticket to merge into')} className="grid max-h-72 gap-1.5 overflow-y-auto p-0.5">
             {candidates.data.map((c) => (
               <label
                 key={c.id}
@@ -400,10 +444,8 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
         )}
       </div>
       <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
-        <Button disabled={!target} onClick={() => setConfirming(true)}>
-          Continue
-        </Button>
+        <DialogClose render={<Button type="button" variant="outline" />}>{t('Cancel')}</DialogClose>
+        <Button disabled={!target} onClick={() => setConfirming(true)}>{t('Continue')}</Button>
       </DialogFooter>
     </>
   )

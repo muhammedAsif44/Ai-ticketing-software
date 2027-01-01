@@ -14,7 +14,6 @@ from app.schemas.ticket import (
     AssignRequest,
     HistoryEntry,
     MergeRequest,
-    ProjectOption,
     RatingIn,
     ReopenRequest,
     StaffOption,
@@ -36,7 +35,7 @@ CanRead = Annotated[User, Depends(require("tickets", "read"))]
 CanCreate = Annotated[User, Depends(require("tickets", "create"))]
 CanUpdate = Annotated[User, Depends(require("tickets", "update"))]
 CanMerge = Annotated[User, Depends(require("tickets", "delete"))]
-CustomerDep = Annotated[User, Depends(require_role(UserRole.CUSTOMER))]
+RequesterDep = Annotated[User, Depends(require_role(UserRole.CUSTOMER))]
 
 
 @router.get("")
@@ -50,7 +49,8 @@ def list_tickets(
     status: Annotated[list[TicketStatus] | None, Query()] = None,
     priority: Annotated[list[TicketPriority] | None, Query()] = None,
     ticket_type: Annotated[list[TicketType] | None, Query(alias="type")] = None,
-    project_id: uuid.UUID | None = None,
+    team_id: uuid.UUID | None = None,
+    department_id: uuid.UUID | None = None,
     owner_id: uuid.UUID | None = None,
     tag: Annotated[str, Query(max_length=50)] = "",
     sort: Sort = "-updated",
@@ -58,7 +58,7 @@ def list_tickets(
     """One page of the tickets this person may see.
 
     search: a ticket number (1234 or TKT-1234), words, or part of a title.
-    view: mine (I own or help; for customers, ones I raised), unassigned or
+    view: mine (I own or help; for requesters, their own), unassigned or
     overdue, each counting open tickets only.
     """
     filters = TicketFilters(
@@ -67,7 +67,8 @@ def list_tickets(
         status=status or [],
         priority=priority or [],
         type=ticket_type or [],
-        project_id=project_id,
+        team_id=team_id,
+        department_id=department_id,
         owner_id=owner_id,
         tag=tag,
         sort=sort,
@@ -93,11 +94,11 @@ def list_staff(user: StaffDep, db: DbSession) -> list[StaffOption]:
     return tickets_service.all_staff(db)
 
 
-# Declared before /{ticket_id}, so "projects" is never read as a ticket id.
-@router.get("/projects")
-def list_raise_projects(user: CanCreate, db: DbSession) -> list[ProjectOption]:
-    """Projects this person may raise a ticket in."""
-    return tickets_service.raise_options(db, user)
+# Declared before /{ticket_id}, so "requesters" is never read as a ticket id.
+@router.get("/requesters", responses={403: {}})
+def list_requesters(user: StaffDep, db: DbSession) -> list[StaffOption]:
+    """People a ticket can be raised for. Staff only."""
+    return tickets_service.requester_options(db)
 
 
 @router.get("/{ticket_id}", responses={404: {}})
@@ -118,7 +119,9 @@ def update_ticket(
 def assign_ticket(
     data: AssignRequest, ticket: TicketDep, user: CanUpdate, db: DbSession
 ) -> TicketDetail:
-    tickets_service.assign(db, user, ticket, data.owner_id, data.helper_ids)
+    tickets_service.assign(
+        db, user, ticket, data.owner_id, data.helper_ids, data.team_id
+    )
     db.commit()
     return tickets_service.ticket_detail(user, ticket)
 
@@ -157,18 +160,22 @@ def get_history(ticket: TicketDep, user: StaffDep, db: DbSession) -> list[Histor
 
 @router.get("/{ticket_id}/assignable", responses={404: {}})
 def list_assignable(
-    ticket: TicketDep, user: CanUpdate, db: DbSession
+    ticket: TicketDep,
+    user: CanUpdate,
+    db: DbSession,
+    team_id: uuid.UUID | None = None,
 ) -> list[StaffOption]:
-    """Staff who may own or help on this ticket."""
-    return tickets_service.assignable_staff(db, ticket)
+    """Staff who may own or help on this ticket, or would after moving it to
+    team_id."""
+    return tickets_service.assignable_staff(db, team_id or ticket.team_id)
 
 
-# --- Customer portal: confirm the fix, reopen, rate ---
+# --- Requester portal: confirm the fix, reopen, rate ---
 
 
 @router.post("/{ticket_id}/confirm", responses={400: {}, 403: {}, 404: {}})
-def confirm_fixed(ticket: TicketDep, user: CustomerDep, db: DbSession) -> TicketDetail:
-    """The customer confirms the fix: Resolved becomes Closed."""
+def confirm_fixed(ticket: TicketDep, user: RequesterDep, db: DbSession) -> TicketDetail:
+    """The requester confirms the fix: Resolved becomes Closed."""
     tickets_service.confirm_fixed(db, user, ticket)
     db.commit()
     return tickets_service.ticket_detail(user, ticket)
@@ -176,7 +183,7 @@ def confirm_fixed(ticket: TicketDep, user: CustomerDep, db: DbSession) -> Ticket
 
 @router.post("/{ticket_id}/reopen", responses={400: {}, 403: {}, 404: {}})
 def reopen_ticket(
-    data: ReopenRequest, ticket: TicketDep, user: CustomerDep, db: DbSession
+    data: ReopenRequest, ticket: TicketDep, user: RequesterDep, db: DbSession
 ) -> TicketDetail:
     """Still not fixed: back to In progress, with an optional reason."""
     tickets_service.reopen(db, user, ticket, data.reason)
@@ -186,7 +193,7 @@ def reopen_ticket(
 
 @router.post("/{ticket_id}/rating", responses={400: {}, 403: {}, 404: {}, 409: {}})
 def rate_ticket(
-    data: RatingIn, ticket: TicketDep, user: CustomerDep, db: DbSession
+    data: RatingIn, ticket: TicketDep, user: RequesterDep, db: DbSession
 ) -> TicketDetail:
     """Score 1 to 5 after the ticket is closed. Once per ticket."""
     tickets_service.rate(db, user, ticket, data.score, data.comment)

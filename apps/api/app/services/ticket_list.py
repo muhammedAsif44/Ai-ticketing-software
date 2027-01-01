@@ -14,7 +14,7 @@ from sqlalchemy import ColumnElement, Select, case, func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core import clock
-from app.models import Project, Tag, Ticket, User
+from app.models import Tag, Ticket, User
 from app.models.enums import TicketPriority, TicketStatus, TicketType, UserRole
 from app.schemas.common import Page
 from app.schemas.ticket import PersonRef, TicketCounts, TicketListItem
@@ -34,7 +34,8 @@ class TicketFilters:
     status: list[TicketStatus] = field(default_factory=list[TicketStatus])
     priority: list[TicketPriority] = field(default_factory=list[TicketPriority])
     type: list[TicketType] = field(default_factory=list[TicketType])
-    project_id: uuid.UUID | None = None
+    team_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None = None
     tag: str = ""
     sort: Sort = "-updated"
@@ -78,7 +79,7 @@ def _search(text: str) -> ColumnElement[bool]:
         matches(Ticket.title, words),
     ]
     digits = words.upper().removeprefix("TKT-").strip()
-    if digits.isdigit() and len(digits) <= 9:
+    if digits.isdecimal() and len(digits) <= 9:
         conditions.append(Ticket.number == int(digits))
     return or_(*conditions)
 
@@ -91,8 +92,10 @@ def filtered(user: User, f: TicketFilters) -> Select[tuple[Ticket]]:
         query = query.where(Ticket.priority.in_(f.priority))
     if f.type:
         query = query.where(Ticket.type.in_(f.type))
-    if f.project_id:
-        query = query.where(Ticket.project_id == f.project_id)
+    if f.team_id:
+        query = query.where(Ticket.team_id == f.team_id)
+    if f.department_id:
+        query = query.where(Ticket.department_id == f.department_id)
     if f.owner_id:
         query = query.where(Ticket.owner_id == f.owner_id)
     if f.tag.strip() and user.role != UserRole.CUSTOMER:
@@ -123,9 +126,9 @@ def _item(ticket: Ticket, now: datetime) -> TicketListItem:
         status=ticket.status,
         priority=ticket.priority,
         type=ticket.type,
-        project_id=ticket.project_id,
-        project_name=ticket.project.name,
-        customer_name=ticket.project.customer.name,
+        team_name=None if ticket.team is None else ticket.team.name,
+        department_name=None if ticket.department is None else ticket.department.name,
+        requester_name=ticket.created_by.full_name,
         owner=None
         if owner is None
         else PersonRef(id=owner.id, full_name=owner.full_name),
@@ -143,12 +146,14 @@ def _item(ticket: Ticket, now: datetime) -> TicketListItem:
 def list_tickets(
     db: Session, user: User, f: TicketFilters, page: int, page_size: int
 ) -> Page[TicketListItem]:
-    """One page. Always three queries: count, rows, owners (no N+1)."""
+    """One page. Count, rows (with their names joined), owners: no N+1."""
     query = filtered(user, f)
     total = db.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
     rows = db.scalars(
         query.options(
-            joinedload(Ticket.project).joinedload(Project.customer),
+            joinedload(Ticket.team),
+            joinedload(Ticket.department),
+            joinedload(Ticket.created_by),
             selectinload(Ticket.owner),
         )
         .order_by(*_ORDER[f.sort], Ticket.id)

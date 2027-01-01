@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 
 from app.models.enums import MessageVisibility
-from app.schemas.customer import Name
+from app.schemas.text import Name
 from app.schemas.ticket import PersonRef
 
 Body = Annotated[
