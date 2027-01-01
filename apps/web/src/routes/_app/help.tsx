@@ -72,9 +72,42 @@ const STAFF_TOPICS: Topic[] = [
             <RichText text={t('<b>Saved replies</b>: insert a ready answer from the reply box.')} />
           </li>
         <li>
-            <RichText text={t('<b>Edit</b> changes title, priority, type, department, location and tags. <b>Merge</b> folds a duplicate into another ticket.')} />
+            <RichText text={t('<b>Edit</b> changes title, category, impact, urgency, department, location and tags. <b>Merge</b> folds a duplicate into another ticket.')} />
           </li>
         <li>{t('The tabs on the Tickets page show how many tickets wait in each view. Start with Overdue.')}</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'priority',
+    title: t('Priority, impact and urgency'),
+    show: (user) => staff(user) && can(user, 'tickets', 'update'),
+    link: { to: '/settings/priority-matrix', label: t('Open the priority matrix') },
+    body: (
+      <ul className="list-disc space-y-1 ps-5">
+        <li>{t('Impact is how many people are affected. Urgency is how soon they need it. Together they set the priority.')}</li>
+        <li>{t('Tickets from requesters and from email start at Medium for both. Check them when you pick up a ticket.')}</li>
+        <li>
+          <RichText text={t('Need another priority? Press <i>Change</i> next to it and give a reason. It stays until someone goes back to the matrix.')} />
+        </li>
+        <li>{t('A change to the matrix is used for new tickets and later edits. Existing tickets keep their priority.')}</li>
+      </ul>
+    ),
+  },
+  {
+    id: 'setup',
+    title: t('Categories, services and tags'),
+    show: (user) => staff(user) && can(user, 'ticket_setup', 'read'),
+    link: { to: '/settings/categories', label: t('Open categories') },
+    body: (
+      <ul className="list-disc space-y-1 ps-5">
+        <li>{t('Categories, subcategories, services and issue types are the choices on the ticket form. Give each an English and an Arabic name.')}</li>
+        <li>{t('One that tickets use cannot be deleted. Deactivate it: new tickets cannot choose it, and old tickets still show it.')}</li>
+        <li>
+          <RichText text={t('Email tickets start as <b>Not categorised</b>. Find them with the Category filter on the Tickets page.')} />
+        </li>
+        <li>{t('Rename, merge or delete tags on the Tags page. Merging moves every ticket to the tag you keep.')}</li>
+        <li>{t('Search finds a ticket by its full number or only the last part, such as 1045.')}</li>
       </ul>
     ),
   },
@@ -149,7 +182,7 @@ const REQUESTER_TOPICS: Topic[] = [
     link: { to: '/tickets', label: t('Open my tickets') },
     body: (
       <p>
-        <RichText text={t('Press <i>New ticket</i> and describe the problem. You can add screenshots. You can also send an email to our support address and it becomes a ticket.')} />
+        <RichText text={t('Press <i>New ticket</i>, describe the problem and choose a request type and a category. You can add screenshots. You can also send an email to our support address and it becomes a ticket.')} />
       </p>
     ),
   },

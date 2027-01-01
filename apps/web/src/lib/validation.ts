@@ -3,6 +3,11 @@ import { z } from 'zod'
 
 // Same limits as the API (apps/api/app/schemas). The API checks again.
 export const nameField = z.string().trim().min(1, t('Name is required.')).max(200, t('Name must be at most 200 characters.'))
+export const arabicNameField = z
+  .string()
+  .trim()
+  .min(1, t('Arabic name is required.'))
+  .max(200, t('Name must be at most 200 characters.'))
 export const fullNameField = z
   .string()
   .trim()

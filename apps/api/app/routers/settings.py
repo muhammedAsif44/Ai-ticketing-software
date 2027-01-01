@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 
 from app.models import User
 from app.routers.deps import DbSession, require
-from app.schemas.settings import TicketRules
-from app.services import ticket_rules
+from app.schemas.settings import PriorityMatrix, TicketRules
+from app.services import ticket_priority, ticket_rules
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -26,3 +26,18 @@ def update_ticket_rules(
     rules = ticket_rules.update_rules(db, data)
     db.commit()
     return rules
+
+
+@router.get("/priority-matrix")
+def get_priority_matrix(user: CanRead, db: DbSession) -> PriorityMatrix:
+    return ticket_priority.get_matrix(db)
+
+
+@router.put("/priority-matrix")
+def update_priority_matrix(
+    data: PriorityMatrix, user: CanUpdate, db: DbSession
+) -> PriorityMatrix:
+    """Used for new tickets and later edits, never for existing tickets."""
+    matrix = ticket_priority.update_matrix(db, data)
+    db.commit()
+    return matrix

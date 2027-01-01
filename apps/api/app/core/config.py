@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     # Largest request body: 5 files of 10 MB, plus some room.
     request_max_bytes: int = 55 * 1024 * 1024
 
+    # --- Tickets ---
+    # The start of every ticket number: IT-2026-1045. Choose it before going
+    # live: changing it later changes how every ticket number is shown.
+    ticket_prefix: str = Field(default="IT", pattern=r"^[A-Z]{1,10}$")
+
     # --- Email ---
     smtp_host: str = "127.0.0.1"
     smtp_port: int = 1035

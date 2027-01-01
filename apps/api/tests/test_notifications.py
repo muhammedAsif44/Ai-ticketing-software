@@ -56,7 +56,7 @@ def test_new_ticket_without_a_team_tells_managers_and_sends_a_receipt(
         json={
             "title": "Export is empty",
             "description": "The CSV has no rows.",
-            "type": "BUG",
+            "request_type": "INCIDENT",
         },
     )
     assert response.status_code == 201

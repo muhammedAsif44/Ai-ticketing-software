@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session
 
 from app.models import Rating, Team, Ticket, User
 from app.models.enums import (
+    RequestType,
     TicketPriority,
     TicketSource,
     TicketStatus,
-    TicketType,
     UserRole,
 )
 from app.schemas.custom_fields import CustomFields
@@ -38,7 +38,7 @@ def make_ticket(db: Session, user: User) -> MakeTicket:
         ticket = Ticket(
             title="Something broke",
             description="Details",
-            type=TicketType.BUG,
+            request_type=RequestType.INCIDENT,
             priority=TicketPriority.HIGH,
             source=TicketSource.MANUAL,
             team=team,
@@ -69,7 +69,7 @@ def test_new_ticket_gets_defaults_and_number(make_ticket: MakeTicket) -> None:
 
     assert first.number >= 1001
     assert second.number == first.number + 1
-    assert first.display_number == f"TKT-{first.number}"
+    assert first.display_number == f"IT-{first.number_year}-{first.number}"
     assert first.status == TicketStatus.NEW
     assert first.reopen_count == 0
     assert first.custom_fields == {}

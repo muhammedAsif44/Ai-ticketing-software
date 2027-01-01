@@ -30,8 +30,8 @@ from app.models.email import InboundEmail, OutboundEmail
 from app.models.enums import (
     InboundStatus,
     MessageVisibility,
+    RequestType,
     TicketSource,
-    TicketType,
     UserRole,
 )
 from app.models.ticket import Ticket
@@ -254,7 +254,7 @@ def _open_ticket(db: Session, requester: User, row: InboundEmail) -> None:
         TicketCreate(
             title=ticket_title(row.subject),
             description=description[:MAX_TEXT],
-            type=TicketType.SUPPORT_QUESTION,
+            request_type=RequestType.QUESTION,
         ),
         source=TicketSource.EMAIL,
     )

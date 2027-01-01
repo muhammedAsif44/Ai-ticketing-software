@@ -16,7 +16,7 @@ from tests.ticket_helpers import history, make_ticket, when
 def _create(client: TestClient, **body: Any):
     body.setdefault("title", "Login fails")
     body.setdefault("description", "Steps to reproduce")
-    body.setdefault("type", "BUG")
+    body.setdefault("request_type", "INCIDENT")
     return client.post("/api/tickets", headers=csrf(client), json=body)
 
 
@@ -57,15 +57,15 @@ def test_customer_raises_a_ticket(
     client: TestClient, world: World, frozen_clock: datetime
 ) -> None:
     login(client, "a@company-a.example")
-    response = _create(client, priority="CRITICAL")
+    response = _create(client, priority="CRITICAL", impact="HIGH", urgency="HIGH")
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["number"].startswith("TKT-")
+    assert body["number"].startswith("IT-2027-")
     assert body["status"] == "NEW"
     assert body["source"] == "PORTAL"
-    assert body["priority"] == "MEDIUM"  # customers cannot choose priority
-    # MEDIUM is 40 business hours: Tuesday 10:00 to Monday 14:00 in Kolkata.
-    assert when(body["due_at"]) == datetime(2027, 1, 11, 8, 30, tzinfo=UTC)
+    assert body["priority"] == "MEDIUM"  # requesters cannot choose it
+    # MEDIUM is 40 business hours: Tuesday 10:00 to Monday 14:00 in Dubai.
+    assert when(body["due_at"]) == datetime(2027, 1, 11, 10, 0, tzinfo=UTC)
     assert body["is_overdue"] is False
 
 
@@ -113,13 +113,14 @@ def test_deactivated_department_cannot_be_picked(
     assert _create(client, department_id=str(old.id)).status_code == 400
 
 
-def test_staff_choose_priority_and_tags(
+def test_staff_choose_impact_urgency_and_tags(
     client: TestClient, world: World, frozen_clock: datetime
 ) -> None:
     login(client, "agent@t.example")
     response = _create(
         client,
-        priority="CRITICAL",
+        impact="HIGH",
+        urgency="HIGH",
         tags=["Payment", " login ", "payment"],
     )
     assert response.status_code == 201, response.text
@@ -127,13 +128,13 @@ def test_staff_choose_priority_and_tags(
     assert body["priority"] == "CRITICAL"
     assert body["source"] == "MANUAL"
     assert body["tags"] == ["login", "payment"]
-    # CRITICAL is 8 business hours: Tuesday 10:00 to 18:00 in Kolkata.
-    assert when(body["due_at"]) == datetime(2027, 1, 5, 12, 30, tzinfo=UTC)
+    # CRITICAL is 8 business hours: Tuesday 10:00 to 18:00 in Dubai.
+    assert when(body["due_at"]) == datetime(2027, 1, 5, 14, 0, tzinfo=UTC)
 
 
 def test_low_priority_has_no_due_date(client: TestClient, world: World) -> None:
     login(client, "agent@t.example")
-    response = _create(client, priority="LOW")
+    response = _create(client, impact="LOW", urgency="LOW")
     assert response.json()["due_at"] is None
 
 
@@ -145,11 +146,13 @@ def test_edit_logs_old_and_new_values(
 ) -> None:
     ticket = make_ticket(db, world, priority=TicketPriority.HIGH, title="Old title")
     login(client, "agent@t.example")
-    response = _patch(client, ticket.id, {"priority": "CRITICAL", "title": "New title"})
+    response = _patch(
+        client, ticket.id, {"impact": "HIGH", "urgency": "HIGH", "title": "New title"}
+    )
     assert response.status_code == 200, response.text
     assert response.json()["title"] == "New title"
     # Due date counted again from when the ticket was created.
-    assert when(response.json()["due_at"]) == datetime(2027, 1, 5, 12, 30, tzinfo=UTC)
+    assert when(response.json()["due_at"]) == datetime(2027, 1, 5, 14, 0, tzinfo=UTC)
     last = history(client, ticket.id)[-1]
     assert last["action"] == "ticket.updated"
     changes = last["details"]["changes"]  # type: ignore[index]
@@ -300,7 +303,7 @@ def test_reopen_counts_and_restarts_the_due_date(
     assert body["reopen_count"] == 1
     assert body["resolved_at"] is None
     # HIGH is 16 business hours from now: Tuesday 10:00 to Wednesday 17:00.
-    assert when(body["due_at"]) == datetime(2027, 1, 6, 11, 30, tzinfo=UTC)
+    assert when(body["due_at"]) == datetime(2027, 1, 6, 13, 0, tzinfo=UTC)
     assert (
         history(client, ticket.id)[-1]["summary"] == "Reopened: Resolved → In progress"
     )

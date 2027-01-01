@@ -7,6 +7,7 @@ const REQUESTER = 'john@acme.example'
 const ADMIN = 'admin@ticketing.example'
 const AGENT = 'rahul@ticketing.example'
 const TEAM = 'IT Helpdesk'
+const CATEGORY = 'Software'
 
 /** A fresh, signed-in phone: its own cookies, so two people can act at once. */
 async function phone(browser: Browser, email: string): Promise<Page> {
@@ -33,8 +34,10 @@ test('requester raises a ticket, engineer replies and resolves, requester confir
   await requester.goto('/tickets/new')
   await requester.getByLabel('Title').fill(title)
   await requester.getByLabel('Description').fill('I tap Pay on the checkout page and nothing happens.')
-  await requester.getByLabel('Type').click()
-  await requester.getByRole('option', { name: 'Bug' }).click()
+  await requester.getByLabel('Request type').click()
+  await requester.getByRole('option', { name: 'Incident' }).click()
+  await requester.getByLabel('Category', { exact: true }).click()
+  await requester.getByRole('option', { name: CATEGORY }).click()
   await requester.getByLabel('Attach files').setInputFiles({
     name: 'steps.txt',
     mimeType: 'text/plain',
@@ -55,7 +58,7 @@ test('requester raises a ticket, engineer replies and resolves, requester confir
   // 2. A new ticket has no team yet: the admin sends it to one.
   const admin = await phone(browser, ADMIN)
   await admin.goto(ticketUrl)
-  await admin.getByRole('button', { name: 'Change' }).click()
+  await admin.getByRole('button', { name: 'Change', exact: true }).click()
   await admin.getByRole('dialog').getByLabel('Team').click()
   await admin.getByRole('option', { name: TEAM }).click()
   await admin.getByRole('dialog').getByRole('button', { name: 'Save' }).click()

@@ -23,7 +23,13 @@ from app.models.enums import TicketScope, UserRole
 from app.services.errors import RuleError
 
 Module = Literal[
-    "tickets", "internal_notes", "organisation", "users", "roles", "settings"
+    "tickets",
+    "internal_notes",
+    "organisation",
+    "ticket_setup",
+    "users",
+    "roles",
+    "settings",
 ]
 Action = Literal["read", "create", "update", "delete"]
 # The rights someone has: area -> actions. An area with no actions is left out.
@@ -75,6 +81,16 @@ MODULES: tuple[ModuleInfo, ...] = (
         },
     ),
     ModuleInfo(
+        "ticket_setup",
+        "Ticket setup",
+        {
+            "read": "See categories, services, issue types and tags",
+            "create": "Add categories, services, issue types and tags",
+            "update": "Edit and deactivate them, rename and merge tags",
+            "delete": "Delete unused entries, and tags",
+        },
+    ),
+    ModuleInfo(
         "users",
         "Users",
         {
@@ -97,8 +113,9 @@ MODULES: tuple[ModuleInfo, ...] = (
         "settings",
         "Settings",
         {
-            "read": "See ticket rules and business hours",
-            "update": "Change ticket rules, business hours and shared saved replies",
+            "read": "See ticket rules, business hours and the priority matrix",
+            "update": "Change ticket rules, business hours, the priority matrix "
+            "and shared saved replies",
         },
     ),
 )
@@ -109,6 +126,7 @@ SUPPORT_STAFF: Perms = {
     "tickets": frozenset(("read", "create", "update", "delete")),
     "internal_notes": frozenset(("read", "create")),
     "organisation": frozenset(("read",)),
+    "ticket_setup": frozenset(("read",)),
     "settings": frozenset(("read",)),
 }
 CUSTOMER: Perms = {"tickets": frozenset(("read", "create"))}

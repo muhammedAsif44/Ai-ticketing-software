@@ -6,7 +6,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.models import User
-from app.models.enums import TicketPriority, TicketStatus, TicketType, UserRole
+from app.models.enums import (
+    Level,
+    RequestType,
+    TicketPriority,
+    TicketStatus,
+    UserRole,
+)
 from app.routers.deps import DbSession, StaffDep, TicketDep, require, require_role
 from app.routers.limits import limit_tickets
 from app.schemas.common import Page
@@ -14,6 +20,7 @@ from app.schemas.ticket import (
     AssignRequest,
     HistoryEntry,
     MergeRequest,
+    PriorityOverride,
     RatingIn,
     ReopenRequest,
     StaffOption,
@@ -48,7 +55,14 @@ def list_tickets(
     view: View = "all",
     status: Annotated[list[TicketStatus] | None, Query()] = None,
     priority: Annotated[list[TicketPriority] | None, Query()] = None,
-    ticket_type: Annotated[list[TicketType] | None, Query(alias="type")] = None,
+    request_type: Annotated[list[RequestType] | None, Query()] = None,
+    category_id: uuid.UUID | None = None,
+    uncategorised: bool = False,
+    subcategory_id: uuid.UUID | None = None,
+    service_id: uuid.UUID | None = None,
+    issue_type_id: uuid.UUID | None = None,
+    impact: Level | None = None,
+    urgency: Level | None = None,
     team_id: uuid.UUID | None = None,
     department_id: uuid.UUID | None = None,
     owner_id: uuid.UUID | None = None,
@@ -57,7 +71,9 @@ def list_tickets(
 ) -> Page[TicketListItem]:
     """One page of the tickets this person may see.
 
-    search: a ticket number (1234 or TKT-1234), words, or part of a title.
+    search: a ticket number (1045, IT-2026-1045 or the old TKT-1045), words,
+    or part of a title.
+    uncategorised: only tickets without a category.
     view: mine (I own or help; for requesters, their own), unassigned or
     overdue, each counting open tickets only.
     """
@@ -66,7 +82,14 @@ def list_tickets(
         view=view,
         status=status or [],
         priority=priority or [],
-        type=ticket_type or [],
+        request_type=request_type or [],
+        category_id=category_id,
+        uncategorised=uncategorised,
+        subcategory_id=subcategory_id,
+        service_id=service_id,
+        issue_type_id=issue_type_id,
+        impact=impact,
+        urgency=urgency,
         team_id=team_id,
         department_id=department_id,
         owner_id=owner_id,
@@ -85,7 +108,7 @@ def list_tickets(
 def create_ticket(data: TicketCreate, user: CanCreate, db: DbSession) -> TicketDetail:
     ticket = tickets_service.create_ticket(db, user, data)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.get("/staff", responses={403: {}})
@@ -102,8 +125,8 @@ def list_requesters(user: StaffDep, db: DbSession) -> list[StaffOption]:
 
 
 @router.get("/{ticket_id}", responses={404: {}})
-def get_ticket(ticket: TicketDep, user: CanRead) -> TicketDetail:
-    return tickets_service.ticket_detail(user, ticket)
+def get_ticket(ticket: TicketDep, user: CanRead, db: DbSession) -> TicketDetail:
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.patch("/{ticket_id}", responses={400: {}, 404: {}})
@@ -112,7 +135,27 @@ def update_ticket(
 ) -> TicketDetail:
     tickets_service.update_ticket(db, user, ticket, data)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
+
+
+@router.put("/{ticket_id}/priority", responses={400: {}, 404: {}})
+def override_priority(
+    data: PriorityOverride, ticket: TicketDep, user: CanUpdate, db: DbSession
+) -> TicketDetail:
+    """Set the priority by hand, with a reason. It stays until it is cleared."""
+    tickets_service.override_priority(db, user, ticket, data.priority, data.reason)
+    db.commit()
+    return tickets_service.ticket_detail(db, user, ticket)
+
+
+@router.delete("/{ticket_id}/priority", responses={400: {}, 404: {}})
+def clear_priority_override(
+    ticket: TicketDep, user: CanUpdate, db: DbSession
+) -> TicketDetail:
+    """Let impact and urgency decide the priority again."""
+    tickets_service.clear_override(db, user, ticket)
+    db.commit()
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.post("/{ticket_id}/assign", responses={400: {}, 404: {}})
@@ -123,7 +166,7 @@ def assign_ticket(
         db, user, ticket, data.owner_id, data.helper_ids, data.team_id
     )
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.post("/{ticket_id}/status", responses={400: {}, 404: {}})
@@ -132,7 +175,7 @@ def change_status(
 ) -> TicketDetail:
     tickets_service.change_status(db, user, ticket, data.status)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.post("/{ticket_id}/merge", responses={400: {}, 404: {}})
@@ -142,7 +185,7 @@ def merge_ticket(
     """Merge this ticket into another one. Returns the ticket it went into."""
     target = tickets_service.merge(db, user, ticket, data.target_id)
     db.commit()
-    return tickets_service.ticket_detail(user, target)
+    return tickets_service.ticket_detail(db, user, target)
 
 
 @router.get("/{ticket_id}/merge-candidates", responses={404: {}})
@@ -178,7 +221,7 @@ def confirm_fixed(ticket: TicketDep, user: RequesterDep, db: DbSession) -> Ticke
     """The requester confirms the fix: Resolved becomes Closed."""
     tickets_service.confirm_fixed(db, user, ticket)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.post("/{ticket_id}/reopen", responses={400: {}, 403: {}, 404: {}})
@@ -188,7 +231,7 @@ def reopen_ticket(
     """Still not fixed: back to In progress, with an optional reason."""
     tickets_service.reopen(db, user, ticket, data.reason)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)
 
 
 @router.post("/{ticket_id}/rating", responses={400: {}, 403: {}, 404: {}, 409: {}})
@@ -198,4 +241,4 @@ def rate_ticket(
     """Score 1 to 5 after the ticket is closed. Once per ticket."""
     tickets_service.rate(db, user, ticket, data.score, data.comment)
     db.commit()
-    return tickets_service.ticket_detail(user, ticket)
+    return tickets_service.ticket_detail(db, user, ticket)

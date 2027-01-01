@@ -7,10 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.models.catalogue import Category
 from app.models.email import InboundEmail, OutboundEmail
 from app.models.enums import (
     InboundStatus,
     MessageVisibility,
+    RequestType,
+    TicketPriority,
     TicketSource,
     TicketStatus,
 )
@@ -154,6 +157,35 @@ def test_new_email_from_a_requester_makes_a_ticket(
     [receipt] = emails_to(db, world.customer_a, ticket)
     assert handle(db, reply_to(receipt, "One more detail: it is Chrome."))
     assert bodies(db, ticket) == ["One more detail: it is Chrome."]
+
+
+def test_reply_to_an_email_with_an_old_number(db: Session, world: World) -> None:
+    """Sent before the numbers changed: the subject still says TKT-."""
+    ticket = world.ticket_a
+    sent = staff_reply(db, world, ticket)
+    sent.subject = f"[TKT-{ticket.number}] Re: {ticket.title}"
+    db.commit()
+    row = handle(db, reply_to(sent, "Still broken."))
+    assert row is not None and row.status == S.REPLY_ADDED
+    assert row.ticket_id == ticket.id
+
+
+def test_email_ticket_starts_uncategorised(db: Session, world: World) -> None:
+    """Also when the portal form would ask for a category."""
+    db.add(Category(name="Hardware", name_ar="الأجهزة"))
+    db.commit()
+    row = handle(
+        db,
+        raw_email(
+            sender=world.customer_a.email, to=SUPPORT, subject="Help", text="Broken"
+        ),
+    )
+    assert row is not None and row.status == S.TICKET_CREATED
+    ticket = db.get_one(Ticket, row.ticket_id)
+    assert ticket.category is None
+    assert ticket.request_type == RequestType.QUESTION
+    assert ticket.priority == TicketPriority.MEDIUM
+    assert ticket.priority_overridden is False
 
 
 def test_unknown_sender_is_ignored(db: Session, world: World) -> None:

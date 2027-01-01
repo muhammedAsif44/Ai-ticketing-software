@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { addMessage, addTeamMember, assignTicket, changeStatus, confirmFixed, createDepartment, createLocation, createRole, createSavedReply, createTeam, createTicket, deleteRole, deleteSavedReply, getAttachmentLink, getDashboard, getHistory, getOrganisationOptions, getTeam, getTicket, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listDepartments, listLocations, listMentionable, listMergeCandidates, listMessages, listNotifications, listRequesters, listRoleOptions, listRoles, listSavedReplies, listStaff, listTags, listTeams, listTickets, listUsers, login, logout, markAllNotificationsRead, markNotificationRead, me, mergeTicket, type Options, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeTeamMember, reopenTicket, updateDepartment, updateLocation, updateRole, updateSavedReply, updateTeam, updateTicket, updateTicketRules, updateUser } from '../sdk.gen';
-import type { AddMessageData, AddMessageError, AddMessageResponse, AddTeamMemberData, AddTeamMemberError, AddTeamMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateDepartmentData, CreateDepartmentError, CreateDepartmentResponse, CreateLocationData, CreateLocationError, CreateLocationResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateTeamData, CreateTeamError, CreateTeamResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetOrganisationOptionsData, GetOrganisationOptionsResponse, GetTeamData, GetTeamError, GetTeamResponse, GetTicketData, GetTicketError, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListDepartmentsData, ListDepartmentsError, ListDepartmentsResponse, ListLocationsData, ListLocationsError, ListLocationsResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListRequestersData, ListRequestersResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListStaffData, ListStaffResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTeamsData, ListTeamsError, ListTeamsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MeData, MeResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveTeamMemberData, RemoveTeamMemberError, RemoveTeamMemberResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateDepartmentData, UpdateDepartmentError, UpdateDepartmentResponse, UpdateLocationData, UpdateLocationError, UpdateLocationResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateTeamData, UpdateTeamError, UpdateTeamResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
+import { addMessage, addTeamMember, assignTicket, changeStatus, clearPriorityOverride, confirmFixed, createCategory, createDepartment, createIssueType, createLocation, createRole, createSavedReply, createService, createSubcategory, createTag, createTeam, createTicket, deleteCategory, deleteIssueType, deleteRole, deleteSavedReply, deleteService, deleteSubcategory, deleteTag, getAttachmentLink, getCategory, getDashboard, getHistory, getIssueType, getOrganisationOptions, getPriorityMatrix, getService, getSubcategory, getTeam, getTicket, getTicketOptions as getTicketOptions2, getTicketRules, health, heartbeat, invite, inviteAccept, leaveTicket, listAssignable, listCategories, listDepartments, listIssueTypes, listLocations, listMentionable, listMergeCandidates, listMessages, listNotifications, listRequesters, listRoleOptions, listRoles, listSavedReplies, listServices, listStaff, listSubcategories, listTags, listTagUsage, listTeams, listTickets, listUsers, login, logout, markAllNotificationsRead, markNotificationRead, me, mergeTag, mergeTicket, type Options, overridePriority, passwordResetConfirm, passwordResetRequest, rateTicket, refresh, removeTeamMember, renameTag, reopenTicket, updateCategory, updateDepartment, updateIssueType, updateLocation, updatePriorityMatrix, updateRole, updateSavedReply, updateService, updateSubcategory, updateTeam, updateTicket, updateTicketRules, updateUser } from '../sdk.gen';
+import type { AddMessageData, AddMessageError, AddMessageResponse, AddTeamMemberData, AddTeamMemberError, AddTeamMemberResponse, AssignTicketData, AssignTicketError, AssignTicketResponse, ChangeStatusData, ChangeStatusError, ChangeStatusResponse, ClearPriorityOverrideData, ClearPriorityOverrideError, ClearPriorityOverrideResponse, ConfirmFixedData, ConfirmFixedError, ConfirmFixedResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateDepartmentData, CreateDepartmentError, CreateDepartmentResponse, CreateIssueTypeData, CreateIssueTypeError, CreateIssueTypeResponse, CreateLocationData, CreateLocationError, CreateLocationResponse, CreateRoleData, CreateRoleError, CreateRoleResponse, CreateSavedReplyData, CreateSavedReplyError, CreateSavedReplyResponse, CreateServiceData, CreateServiceError, CreateServiceResponse, CreateSubcategoryData, CreateSubcategoryError, CreateSubcategoryResponse, CreateTagData, CreateTagError, CreateTagResponse, CreateTeamData, CreateTeamError, CreateTeamResponse, CreateTicketData, CreateTicketError, CreateTicketResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteIssueTypeData, DeleteIssueTypeError, DeleteIssueTypeResponse, DeleteRoleData, DeleteRoleError, DeleteRoleResponse, DeleteSavedReplyData, DeleteSavedReplyError, DeleteSavedReplyResponse, DeleteServiceData, DeleteServiceError, DeleteServiceResponse, DeleteSubcategoryData, DeleteSubcategoryError, DeleteSubcategoryResponse, DeleteTagData, DeleteTagError, DeleteTagResponse, GetAttachmentLinkData, GetAttachmentLinkError, GetAttachmentLinkResponse, GetCategoryData, GetCategoryError, GetCategoryResponse, GetDashboardData, GetDashboardResponse, GetHistoryData, GetHistoryError, GetHistoryResponse, GetIssueTypeData, GetIssueTypeError, GetIssueTypeResponse, GetOrganisationOptionsData, GetOrganisationOptionsResponse, GetPriorityMatrixData, GetPriorityMatrixResponse, GetServiceData, GetServiceError, GetServiceResponse, GetSubcategoryData, GetSubcategoryError, GetSubcategoryResponse, GetTeamData, GetTeamError, GetTeamResponse, GetTicketData, GetTicketError, GetTicketOptionsData, GetTicketOptionsResponse, GetTicketResponse, GetTicketRulesData, GetTicketRulesResponse, HealthData, HealthError, HealthResponse2, HeartbeatData, HeartbeatError, HeartbeatResponse, InviteAcceptData, InviteAcceptError, InviteAcceptResponse, InviteData, InviteError, InviteResponse, LeaveTicketData, LeaveTicketError, LeaveTicketResponse, ListAssignableData, ListAssignableError, ListAssignableResponse, ListCategoriesData, ListCategoriesError, ListCategoriesResponse, ListDepartmentsData, ListDepartmentsError, ListDepartmentsResponse, ListIssueTypesData, ListIssueTypesError, ListIssueTypesResponse, ListLocationsData, ListLocationsError, ListLocationsResponse, ListMentionableData, ListMentionableError, ListMentionableResponse, ListMergeCandidatesData, ListMergeCandidatesError, ListMergeCandidatesResponse, ListMessagesData, ListMessagesError, ListMessagesResponse, ListNotificationsData, ListNotificationsError, ListNotificationsResponse, ListRequestersData, ListRequestersResponse, ListRoleOptionsData, ListRoleOptionsResponse, ListRolesData, ListRolesResponse, ListSavedRepliesData, ListSavedRepliesError, ListSavedRepliesResponse, ListServicesData, ListServicesError, ListServicesResponse, ListStaffData, ListStaffResponse, ListSubcategoriesData, ListSubcategoriesError, ListSubcategoriesResponse, ListTagsData, ListTagsError, ListTagsResponse, ListTagUsageData, ListTagUsageError, ListTagUsageResponse, ListTeamsData, ListTeamsError, ListTeamsResponse, ListTicketsData, ListTicketsError, ListTicketsResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MarkAllNotificationsReadData, MarkAllNotificationsReadResponse, MarkNotificationReadData, MarkNotificationReadError, MarkNotificationReadResponse, MeData, MeResponse, MergeTagData, MergeTagError, MergeTagResponse, MergeTicketData, MergeTicketError, MergeTicketResponse, OverridePriorityData, OverridePriorityError, OverridePriorityResponse, PasswordResetConfirmData, PasswordResetConfirmError, PasswordResetConfirmResponse, PasswordResetRequestData, PasswordResetRequestError, PasswordResetRequestResponse, RateTicketData, RateTicketError, RateTicketResponse, RefreshData, RefreshResponse, RemoveTeamMemberData, RemoveTeamMemberError, RemoveTeamMemberResponse, RenameTagData, RenameTagError, RenameTagResponse, ReopenTicketData, ReopenTicketError, ReopenTicketResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateDepartmentData, UpdateDepartmentError, UpdateDepartmentResponse, UpdateIssueTypeData, UpdateIssueTypeError, UpdateIssueTypeResponse, UpdateLocationData, UpdateLocationError, UpdateLocationResponse, UpdatePriorityMatrixData, UpdatePriorityMatrixError, UpdatePriorityMatrixResponse, UpdateRoleData, UpdateRoleError, UpdateRoleResponse, UpdateSavedReplyData, UpdateSavedReplyError, UpdateSavedReplyResponse, UpdateServiceData, UpdateServiceError, UpdateServiceResponse, UpdateSubcategoryData, UpdateSubcategoryError, UpdateSubcategoryResponse, UpdateTeamData, UpdateTeamError, UpdateTeamResponse, UpdateTicketData, UpdateTicketError, UpdateTicketResponse, UpdateTicketRulesData, UpdateTicketRulesError, UpdateTicketRulesResponse, UpdateUserData, UpdateUserError, UpdateUserResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -706,7 +706,9 @@ export const listTicketsQueryKey = (options?: Options<ListTicketsData>) => creat
  *
  * One page of the tickets this person may see.
  *
- * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * search: a ticket number (1045, IT-2026-1045 or the old TKT-1045), words,
+ * or part of a title.
+ * uncategorised: only tickets without a category.
  * view: mine (I own or help; for requesters, their own), unassigned or
  * overdue, each counting open tickets only.
  */
@@ -730,7 +732,9 @@ export const listTicketsInfiniteQueryKey = (options?: Options<ListTicketsData>):
  *
  * One page of the tickets this person may see.
  *
- * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * search: a ticket number (1045, IT-2026-1045 or the old TKT-1045), words,
+ * or part of a title.
+ * uncategorised: only tickets without a category.
  * view: mine (I own or help; for requesters, their own), unassigned or
  * overdue, each counting open tickets only.
  */
@@ -841,6 +845,44 @@ export const updateTicketMutation = (options?: Partial<Options<UpdateTicketData>
     const mutationOptions: UseMutationOptions<UpdateTicketResponse, UpdateTicketError, Options<UpdateTicketData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateTicket({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Clear Priority Override
+ *
+ * Let impact and urgency decide the priority again.
+ */
+export const clearPriorityOverrideMutation = (options?: Partial<Options<ClearPriorityOverrideData>>): UseMutationOptions<ClearPriorityOverrideResponse, ClearPriorityOverrideError, Options<ClearPriorityOverrideData>> => {
+    const mutationOptions: UseMutationOptions<ClearPriorityOverrideResponse, ClearPriorityOverrideError, Options<ClearPriorityOverrideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearPriorityOverride({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Override Priority
+ *
+ * Set the priority by hand, with a reason. It stays until it is cleared.
+ */
+export const overridePriorityMutation = (options?: Partial<Options<OverridePriorityData>>): UseMutationOptions<OverridePriorityResponse, OverridePriorityError, Options<OverridePriorityData>> => {
+    const mutationOptions: UseMutationOptions<OverridePriorityResponse, OverridePriorityError, Options<OverridePriorityData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await overridePriority({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1020,6 +1062,494 @@ export const rateTicketMutation = (options?: Partial<Options<RateTicketData>>): 
     return mutationOptions;
 };
 
+/**
+ * Delete Category
+ */
+export const deleteCategoryMutation = (options?: Partial<Options<DeleteCategoryData>>): UseMutationOptions<DeleteCategoryResponse, DeleteCategoryError, Options<DeleteCategoryData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCategoryResponse, DeleteCategoryError, Options<DeleteCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getCategoryQueryKey = (options: Options<GetCategoryData>) => createQueryKey('getCategory', options);
+
+/**
+ * Get Category
+ */
+export const getCategoryOptions = (options: Options<GetCategoryData>) => queryOptions<GetCategoryResponse, GetCategoryError, GetCategoryResponse, ReturnType<typeof getCategoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getCategory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getCategoryQueryKey(options)
+});
+
+/**
+ * Update Category
+ */
+export const updateCategoryMutation = (options?: Partial<Options<UpdateCategoryData>>): UseMutationOptions<UpdateCategoryResponse, UpdateCategoryError, Options<UpdateCategoryData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCategoryResponse, UpdateCategoryError, Options<UpdateCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listCategoriesQueryKey = (options?: Options<ListCategoriesData>) => createQueryKey('listCategories', options);
+
+/**
+ * List Categories
+ */
+export const listCategoriesOptions = (options?: Options<ListCategoriesData>) => queryOptions<ListCategoriesResponse, ListCategoriesError, ListCategoriesResponse, ReturnType<typeof listCategoriesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listCategories({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCategoriesQueryKey(options)
+});
+
+export const listCategoriesInfiniteQueryKey = (options?: Options<ListCategoriesData>): QueryKey<Options<ListCategoriesData>> => createQueryKey('listCategories', options, true);
+
+/**
+ * List Categories
+ */
+export const listCategoriesInfiniteOptions = (options?: Options<ListCategoriesData>) => {
+    const opts = infiniteQueryOptions<ListCategoriesResponse, ListCategoriesError, InfiniteData<ListCategoriesResponse>, QueryKey<Options<ListCategoriesData>>, number | Pick<QueryKey<Options<ListCategoriesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListCategoriesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listCategories({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listCategoriesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create Category
+ */
+export const createCategoryMutation = (options?: Partial<Options<CreateCategoryData>>): UseMutationOptions<CreateCategoryResponse, CreateCategoryError, Options<CreateCategoryData>> => {
+    const mutationOptions: UseMutationOptions<CreateCategoryResponse, CreateCategoryError, Options<CreateCategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createCategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listSubcategoriesQueryKey = (options: Options<ListSubcategoriesData>) => createQueryKey('listSubcategories', options);
+
+/**
+ * List Subcategories
+ */
+export const listSubcategoriesOptions = (options: Options<ListSubcategoriesData>) => queryOptions<ListSubcategoriesResponse, ListSubcategoriesError, ListSubcategoriesResponse, ReturnType<typeof listSubcategoriesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSubcategories({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSubcategoriesQueryKey(options)
+});
+
+export const listSubcategoriesInfiniteQueryKey = (options: Options<ListSubcategoriesData>): QueryKey<Options<ListSubcategoriesData>> => createQueryKey('listSubcategories', options, true);
+
+/**
+ * List Subcategories
+ */
+export const listSubcategoriesInfiniteOptions = (options: Options<ListSubcategoriesData>) => {
+    const opts = infiniteQueryOptions<ListSubcategoriesResponse, ListSubcategoriesError, InfiniteData<ListSubcategoriesResponse>, QueryKey<Options<ListSubcategoriesData>>, number | Pick<QueryKey<Options<ListSubcategoriesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListSubcategoriesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listSubcategories({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listSubcategoriesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create Subcategory
+ */
+export const createSubcategoryMutation = (options?: Partial<Options<CreateSubcategoryData>>): UseMutationOptions<CreateSubcategoryResponse, CreateSubcategoryError, Options<CreateSubcategoryData>> => {
+    const mutationOptions: UseMutationOptions<CreateSubcategoryResponse, CreateSubcategoryError, Options<CreateSubcategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createSubcategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Subcategory
+ */
+export const deleteSubcategoryMutation = (options?: Partial<Options<DeleteSubcategoryData>>): UseMutationOptions<DeleteSubcategoryResponse, DeleteSubcategoryError, Options<DeleteSubcategoryData>> => {
+    const mutationOptions: UseMutationOptions<DeleteSubcategoryResponse, DeleteSubcategoryError, Options<DeleteSubcategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteSubcategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getSubcategoryQueryKey = (options: Options<GetSubcategoryData>) => createQueryKey('getSubcategory', options);
+
+/**
+ * Get Subcategory
+ */
+export const getSubcategoryOptions = (options: Options<GetSubcategoryData>) => queryOptions<GetSubcategoryResponse, GetSubcategoryError, GetSubcategoryResponse, ReturnType<typeof getSubcategoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSubcategory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSubcategoryQueryKey(options)
+});
+
+/**
+ * Update Subcategory
+ */
+export const updateSubcategoryMutation = (options?: Partial<Options<UpdateSubcategoryData>>): UseMutationOptions<UpdateSubcategoryResponse, UpdateSubcategoryError, Options<UpdateSubcategoryData>> => {
+    const mutationOptions: UseMutationOptions<UpdateSubcategoryResponse, UpdateSubcategoryError, Options<UpdateSubcategoryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateSubcategory({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Service
+ */
+export const deleteServiceMutation = (options?: Partial<Options<DeleteServiceData>>): UseMutationOptions<DeleteServiceResponse, DeleteServiceError, Options<DeleteServiceData>> => {
+    const mutationOptions: UseMutationOptions<DeleteServiceResponse, DeleteServiceError, Options<DeleteServiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteService({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getServiceQueryKey = (options: Options<GetServiceData>) => createQueryKey('getService', options);
+
+/**
+ * Get Service
+ */
+export const getServiceOptions = (options: Options<GetServiceData>) => queryOptions<GetServiceResponse, GetServiceError, GetServiceResponse, ReturnType<typeof getServiceQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getService({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getServiceQueryKey(options)
+});
+
+/**
+ * Update Service
+ */
+export const updateServiceMutation = (options?: Partial<Options<UpdateServiceData>>): UseMutationOptions<UpdateServiceResponse, UpdateServiceError, Options<UpdateServiceData>> => {
+    const mutationOptions: UseMutationOptions<UpdateServiceResponse, UpdateServiceError, Options<UpdateServiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateService({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listServicesQueryKey = (options?: Options<ListServicesData>) => createQueryKey('listServices', options);
+
+/**
+ * List Services
+ */
+export const listServicesOptions = (options?: Options<ListServicesData>) => queryOptions<ListServicesResponse, ListServicesError, ListServicesResponse, ReturnType<typeof listServicesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listServices({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listServicesQueryKey(options)
+});
+
+export const listServicesInfiniteQueryKey = (options?: Options<ListServicesData>): QueryKey<Options<ListServicesData>> => createQueryKey('listServices', options, true);
+
+/**
+ * List Services
+ */
+export const listServicesInfiniteOptions = (options?: Options<ListServicesData>) => {
+    const opts = infiniteQueryOptions<ListServicesResponse, ListServicesError, InfiniteData<ListServicesResponse>, QueryKey<Options<ListServicesData>>, number | Pick<QueryKey<Options<ListServicesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListServicesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listServices({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listServicesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create Service
+ */
+export const createServiceMutation = (options?: Partial<Options<CreateServiceData>>): UseMutationOptions<CreateServiceResponse, CreateServiceError, Options<CreateServiceData>> => {
+    const mutationOptions: UseMutationOptions<CreateServiceResponse, CreateServiceError, Options<CreateServiceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createService({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete Issue Type
+ */
+export const deleteIssueTypeMutation = (options?: Partial<Options<DeleteIssueTypeData>>): UseMutationOptions<DeleteIssueTypeResponse, DeleteIssueTypeError, Options<DeleteIssueTypeData>> => {
+    const mutationOptions: UseMutationOptions<DeleteIssueTypeResponse, DeleteIssueTypeError, Options<DeleteIssueTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteIssueType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getIssueTypeQueryKey = (options: Options<GetIssueTypeData>) => createQueryKey('getIssueType', options);
+
+/**
+ * Get Issue Type
+ */
+export const getIssueTypeOptions = (options: Options<GetIssueTypeData>) => queryOptions<GetIssueTypeResponse, GetIssueTypeError, GetIssueTypeResponse, ReturnType<typeof getIssueTypeQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getIssueType({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getIssueTypeQueryKey(options)
+});
+
+/**
+ * Update Issue Type
+ */
+export const updateIssueTypeMutation = (options?: Partial<Options<UpdateIssueTypeData>>): UseMutationOptions<UpdateIssueTypeResponse, UpdateIssueTypeError, Options<UpdateIssueTypeData>> => {
+    const mutationOptions: UseMutationOptions<UpdateIssueTypeResponse, UpdateIssueTypeError, Options<UpdateIssueTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateIssueType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listIssueTypesQueryKey = (options?: Options<ListIssueTypesData>) => createQueryKey('listIssueTypes', options);
+
+/**
+ * List Issue Types
+ */
+export const listIssueTypesOptions = (options?: Options<ListIssueTypesData>) => queryOptions<ListIssueTypesResponse, ListIssueTypesError, ListIssueTypesResponse, ReturnType<typeof listIssueTypesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listIssueTypes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listIssueTypesQueryKey(options)
+});
+
+export const listIssueTypesInfiniteQueryKey = (options?: Options<ListIssueTypesData>): QueryKey<Options<ListIssueTypesData>> => createQueryKey('listIssueTypes', options, true);
+
+/**
+ * List Issue Types
+ */
+export const listIssueTypesInfiniteOptions = (options?: Options<ListIssueTypesData>) => {
+    const opts = infiniteQueryOptions<ListIssueTypesResponse, ListIssueTypesError, InfiniteData<ListIssueTypesResponse>, QueryKey<Options<ListIssueTypesData>>, number | Pick<QueryKey<Options<ListIssueTypesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListIssueTypesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listIssueTypes({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listIssueTypesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Create Issue Type
+ */
+export const createIssueTypeMutation = (options?: Partial<Options<CreateIssueTypeData>>): UseMutationOptions<CreateIssueTypeResponse, CreateIssueTypeError, Options<CreateIssueTypeData>> => {
+    const mutationOptions: UseMutationOptions<CreateIssueTypeResponse, CreateIssueTypeError, Options<CreateIssueTypeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createIssueType({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getTicketOptionsQueryKey = (options?: Options<GetTicketOptionsData>) => createQueryKey('getTicketOptions', options);
+
+/**
+ * Get Ticket Options
+ *
+ * Categories, services and issue types, for ticket forms and filters.
+ */
+export const getTicketOptionsOptions = (options?: Options<GetTicketOptionsData>) => queryOptions<GetTicketOptionsResponse, DefaultError, GetTicketOptionsResponse, ReturnType<typeof getTicketOptionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTicketOptions2({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTicketOptionsQueryKey(options)
+});
+
 export const listTagsQueryKey = (options?: Options<ListTagsData>) => createQueryKey('listTags', options);
 
 /**
@@ -1039,6 +1569,130 @@ export const listTagsOptions = (options?: Options<ListTagsData>) => queryOptions
     },
     queryKey: listTagsQueryKey(options)
 });
+
+/**
+ * Create Tag
+ */
+export const createTagMutation = (options?: Partial<Options<CreateTagData>>): UseMutationOptions<CreateTagResponse, CreateTagError, Options<CreateTagData>> => {
+    const mutationOptions: UseMutationOptions<CreateTagResponse, CreateTagError, Options<CreateTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listTagUsageQueryKey = (options?: Options<ListTagUsageData>) => createQueryKey('listTagUsage', options);
+
+/**
+ * List Tag Usage
+ *
+ * Every tag with how many tickets have it.
+ */
+export const listTagUsageOptions = (options?: Options<ListTagUsageData>) => queryOptions<ListTagUsageResponse, ListTagUsageError, ListTagUsageResponse, ReturnType<typeof listTagUsageQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listTagUsage({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listTagUsageQueryKey(options)
+});
+
+export const listTagUsageInfiniteQueryKey = (options?: Options<ListTagUsageData>): QueryKey<Options<ListTagUsageData>> => createQueryKey('listTagUsage', options, true);
+
+/**
+ * List Tag Usage
+ *
+ * Every tag with how many tickets have it.
+ */
+export const listTagUsageInfiniteOptions = (options?: Options<ListTagUsageData>) => {
+    const opts = infiniteQueryOptions<ListTagUsageResponse, ListTagUsageError, InfiniteData<ListTagUsageResponse>, QueryKey<Options<ListTagUsageData>>, number | Pick<QueryKey<Options<ListTagUsageData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListTagUsageData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    page: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listTagUsage({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listTagUsageInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Delete Tag
+ *
+ * Delete the tag and take it off every ticket.
+ */
+export const deleteTagMutation = (options?: Partial<Options<DeleteTagData>>): UseMutationOptions<DeleteTagResponse, DeleteTagError, Options<DeleteTagData>> => {
+    const mutationOptions: UseMutationOptions<DeleteTagResponse, DeleteTagError, Options<DeleteTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Rename Tag
+ */
+export const renameTagMutation = (options?: Partial<Options<RenameTagData>>): UseMutationOptions<RenameTagResponse, RenameTagError, Options<RenameTagData>> => {
+    const mutationOptions: UseMutationOptions<RenameTagResponse, RenameTagError, Options<RenameTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await renameTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Merge Tag
+ *
+ * Move this tag's tickets to another tag. Returns the tag that is left.
+ */
+export const mergeTagMutation = (options?: Partial<Options<MergeTagData>>): UseMutationOptions<MergeTagResponse, MergeTagError, Options<MergeTagData>> => {
+    const mutationOptions: UseMutationOptions<MergeTagResponse, MergeTagError, Options<MergeTagData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await mergeTag({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getDashboardQueryKey = (options?: Options<GetDashboardData>) => createQueryKey('getDashboard', options);
 
@@ -1327,6 +1981,43 @@ export const updateTicketRulesMutation = (options?: Partial<Options<UpdateTicket
     const mutationOptions: UseMutationOptions<UpdateTicketRulesResponse, UpdateTicketRulesError, Options<UpdateTicketRulesData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateTicketRules({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPriorityMatrixQueryKey = (options?: Options<GetPriorityMatrixData>) => createQueryKey('getPriorityMatrix', options);
+
+/**
+ * Get Priority Matrix
+ */
+export const getPriorityMatrixOptions = (options?: Options<GetPriorityMatrixData>) => queryOptions<GetPriorityMatrixResponse, DefaultError, GetPriorityMatrixResponse, ReturnType<typeof getPriorityMatrixQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPriorityMatrix({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPriorityMatrixQueryKey(options)
+});
+
+/**
+ * Update Priority Matrix
+ *
+ * Used for new tickets and later edits, never for existing tickets.
+ */
+export const updatePriorityMatrixMutation = (options?: Partial<Options<UpdatePriorityMatrixData>>): UseMutationOptions<UpdatePriorityMatrixResponse, UpdatePriorityMatrixError, Options<UpdatePriorityMatrixData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePriorityMatrixResponse, UpdatePriorityMatrixError, Options<UpdatePriorityMatrixData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePriorityMatrix({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

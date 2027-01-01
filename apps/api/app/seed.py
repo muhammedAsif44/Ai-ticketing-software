@@ -1,8 +1,9 @@
 """Sample data for local development.
 
 Run: uv run python -m app.seed
-Safe to run twice: if the admin user already exists, no new rows are added
-(the sample users' passwords are reset to the dev password).
+Safe to run twice: if the admin user already exists, only the ticket lists
+(categories, services, issue types) are added, when there are none yet, and the
+sample users' passwords are reset to the dev password.
 Refuses to run when ENVIRONMENT=production.
 """
 
@@ -17,28 +18,34 @@ from app.core.db import SessionLocal
 from app.core.security import hash_password
 from app.models import (
     ActivityLog,
+    Category,
     Department,
+    IssueType,
     Location,
     Message,
     Notification,
     Rating,
     SavedReply,
+    Service,
     StaffRole,
+    Subcategory,
     Tag,
     Team,
     Ticket,
     User,
 )
 from app.models.enums import (
+    Level,
     MessageVisibility,
+    RequestType,
     TicketPriority,
     TicketScope,
     TicketSource,
     TicketStatus,
-    TicketType,
     UserRole,
 )
 from app.schemas.custom_fields import CustomFields
+from app.services import ticket_number
 
 ADMIN_EMAIL = "admin@ticketing.example"
 SAMPLE_EMAILS = (
@@ -60,6 +67,46 @@ DUE_AFTER = {
 }
 
 
+# Impact and urgency that give each priority in the default matrix.
+LEVELS = {
+    TicketPriority.CRITICAL: (Level.HIGH, Level.HIGH),
+    TicketPriority.HIGH: (Level.HIGH, Level.MEDIUM),
+    TicketPriority.MEDIUM: (Level.MEDIUM, Level.MEDIUM),
+    TicketPriority.LOW: (Level.LOW, Level.LOW),
+}
+
+# English name, Arabic name
+Names = tuple[str, str]
+CATEGORIES: dict[Names, tuple[Names, ...]] = {
+    ("Hardware", "الأجهزة"): (
+        ("Laptop", "حاسوب محمول"),
+        ("Printer", "طابعة"),
+        ("Phone", "هاتف"),
+    ),
+    ("Software", "البرامج"): (
+        ("Installation", "تثبيت"),
+        ("Error or crash", "خطأ أو توقف"),
+    ),
+    ("Network", "الشبكة"): (("Wi-Fi", "واي فاي"), ("VPN", "الشبكة الافتراضية")),
+    ("Accounts and access", "الحسابات والصلاحيات"): (
+        ("Password", "كلمة المرور"),
+        ("New account", "حساب جديد"),
+    ),
+}
+SERVICES: tuple[Names, ...] = (
+    ("Email", "البريد الإلكتروني"),
+    ("VPN", "الشبكة الافتراضية"),
+    ("Printer", "الطباعة"),
+)
+ISSUE_TYPES: tuple[Names, ...] = (
+    ("Not working", "لا يعمل"),
+    ("Slow", "بطيء"),
+    ("Error message", "رسالة خطأ"),
+    ("Access problem", "مشكلة في الوصول"),
+    ("Damaged or lost", "تالف أو مفقود"),
+)
+
+
 @dataclass
 class SampleTicket:
     title: str
@@ -67,13 +114,36 @@ class SampleTicket:
     created_by: User
     priority: TicketPriority
     status: TicketStatus
-    type: TicketType
+    request_type: RequestType
     source: TicketSource
     days_ago: int
+    category: Category | None = None
     owner: User | None = None
     tags: tuple[Tag, ...] = ()
     reopen_count: int = 0
     custom_fields: dict[str, str | int | float | bool | None] | None = None
+
+
+def seed_catalogue(db: Session) -> None:
+    """Categories, services and issue types, unless there are some already."""
+    if db.scalar(select(Category.id).limit(1)) is not None:
+        return
+    for order, ((name, name_ar), children) in enumerate(CATEGORIES.items(), start=1):
+        db.add(
+            Category(
+                name=name,
+                name_ar=name_ar,
+                sort_order=order,
+                subcategories=[
+                    Subcategory(name=child, name_ar=child_ar, sort_order=position)
+                    for position, (child, child_ar) in enumerate(children, start=1)
+                ],
+            )
+        )
+    for model, entries in ((Service, SERVICES), (IssueType, ISSUE_TYPES)):
+        for order, (name, name_ar) in enumerate(entries, start=1):
+            db.add(model(name=name, name_ar=name_ar, sort_order=order))
+    db.flush()
 
 
 def seed(db: Session) -> bool:
@@ -82,6 +152,7 @@ def seed(db: Session) -> bool:
         select(User).where(func.lower(User.email) == ADMIN_EMAIL.lower())
     )
     if existing is not None:
+        seed_catalogue(db)
         set_dev_passwords(db)
         db.commit()
         return False
@@ -120,6 +191,7 @@ def seed(db: Session) -> bool:
                 "tickets": ["read", "create", "update", "delete"],
                 "internal_notes": ["read", "create"],
                 "organisation": ["read", "update"],
+                "ticket_setup": ["read", "create", "update"],
                 "users": ["read"],
                 "settings": ["read"],
             },
@@ -129,6 +201,12 @@ def seed(db: Session) -> bool:
     john.department_id, john.location_id = finance.id, head_office.id
     mary.department_id, mary.location_id = events.id, stadium.id
 
+    # --- Categories, services, issue types ---
+    seed_catalogue(db)
+    category = {c.name: c for c in db.scalars(select(Category))}
+    software, network_cat = category["Software"], category["Network"]
+    access = category["Accounts and access"]
+
     # --- Tags ---
     login, payment, ui, performance = (
         Tag(name=n) for n in ("login", "payment", "ui", "performance")
@@ -136,33 +214,41 @@ def seed(db: Session) -> bool:
     db.add_all([login, payment, ui, performance])
 
     # --- Tickets: a mix of every status and priority ---
-    P, S, T, Src = TicketPriority, TicketStatus, TicketType, TicketSource
+    P, S, T, Src = TicketPriority, TicketStatus, RequestType, TicketSource
     samples = [
         SampleTicket("Users cannot log in", helpdesk, john, P.CRITICAL, S.NEW,
-                     T.BUG, Src.PORTAL, 0, tags=(login,)),
+                     T.INCIDENT, Src.PORTAL, 0, tags=(login,),
+                     category=access),
         SampleTicket("Payment page shows error 500", helpdesk, john, P.HIGH,
-                     S.ASSIGNED, T.BUG, Src.EMAIL, 1, owner=rahul,
+                     S.ASSIGNED, T.INCIDENT, Src.EMAIL, 1, owner=rahul,
                      tags=(payment,), custom_fields={"order_id": "A-5521"}),
         SampleTicket("Add export to CSV", helpdesk, john, P.LOW, S.IN_PROGRESS,
-                     T.FEATURE_REQUEST, Src.PORTAL, 6, owner=rahul),
+                     T.SERVICE_REQUEST, Src.PORTAL, 6, owner=rahul,
+                     category=software),
         SampleTicket("How do I reset a user password?", helpdesk, john, P.MEDIUM,
-                     S.WAITING_CUSTOMER, T.SUPPORT_QUESTION, Src.PORTAL, 3,
-                     owner=rahul, tags=(login,)),
+                     S.WAITING_CUSTOMER, T.QUESTION, Src.PORTAL, 3,
+                     owner=rahul, tags=(login,),
+                     category=access),
         SampleTicket("Dashboard loads slowly", helpdesk, rahul, P.MEDIUM,
-                     S.RESOLVED, T.BUG, Src.MANUAL, 9, owner=rahul,
-                     tags=(performance,)),
+                     S.RESOLVED, T.INCIDENT, Src.MANUAL, 9, owner=rahul,
+                     tags=(performance,),
+                     category=software),
         SampleTicket("App crashes on startup (Android 15)", network, mary,
-                     P.CRITICAL, S.IN_PROGRESS, T.BUG, Src.PORTAL, 2, owner=sara,
-                     custom_fields={"app_version": "3.2.1", "device_count": 40}),
+                     P.CRITICAL, S.IN_PROGRESS, T.INCIDENT, Src.PORTAL, 2, owner=sara,
+                     custom_fields={"app_version": "3.2.1", "device_count": 40},
+                     category=software),
         SampleTicket("Dark mode colours are wrong", network, mary, P.LOW,
-                     S.CLOSED, T.BUG, Src.PORTAL, 20, owner=sara, tags=(ui,)),
+                     S.CLOSED, T.INCIDENT, Src.PORTAL, 20, owner=sara, tags=(ui,),
+                     category=software),
         SampleTicket("Push notifications arrive late", network, mary, P.HIGH,
-                     S.IN_PROGRESS, T.BUG, Src.EMAIL, 8, owner=rahul,
-                     reopen_count=1),  # reopened once, and now overdue
+                     S.IN_PROGRESS, T.INCIDENT, Src.EMAIL, 8, owner=rahul,
+                     reopen_count=1,
+                     category=network_cat),  # reopened once, and now overdue
         SampleTicket("Add Apple Pay", network, sara, P.MEDIUM, S.NEW,
-                     T.FEATURE_REQUEST, Src.MANUAL, 1, tags=(payment,)),
+                     T.SERVICE_REQUEST, Src.MANUAL, 1, tags=(payment,)),
         SampleTicket("Login button does nothing", helpdesk, john, P.HIGH,
-                     S.CLOSED, T.BUG, Src.PORTAL, 0, owner=rahul, tags=(login,)),
+                     S.CLOSED, T.INCIDENT, Src.PORTAL, 0, owner=rahul, tags=(login,),
+                     category=access),
     ]  # fmt: skip
 
     tickets: list[Ticket] = []
@@ -173,7 +259,11 @@ def seed(db: Session) -> bool:
         ticket = Ticket(
             title=s.title,
             description=f"{s.title}. Reported by {s.created_by.full_name}.",
-            type=s.type,
+            number_year=ticket_number.year_of(db, created_at),
+            request_type=s.request_type,
+            category=s.category,
+            impact=LEVELS[s.priority][0],
+            urgency=LEVELS[s.priority][1],
             priority=s.priority,
             status=s.status,
             source=s.source,

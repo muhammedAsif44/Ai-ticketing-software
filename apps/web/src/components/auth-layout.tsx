@@ -13,9 +13,9 @@ const SAMPLE_TICKETS: {
   status: TicketStatus
   priority: TicketPriority
 }[] = [
-  { number: 'TKT-2041', title: t('Checkout page shows error 500'), status: 'IN_PROGRESS', priority: 'HIGH' },
-  { number: 'TKT-2040', title: t('Add export to CSV'), status: 'NEW', priority: 'LOW' },
-  { number: 'TKT-2037', title: t('Reset email never arrives'), status: 'RESOLVED', priority: 'MEDIUM' },
+  { number: 'IT-2026-2041', title: t('Checkout page shows error 500'), status: 'IN_PROGRESS', priority: 'HIGH' },
+  { number: 'IT-2026-2040', title: t('Add export to CSV'), status: 'NEW', priority: 'LOW' },
+  { number: 'IT-2026-2037', title: t('Reset email never arrives'), status: 'RESOLVED', priority: 'MEDIUM' },
 ]
 
 /** Sign-in, password reset and invite pages: brand panel on wide screens, form on the right. */

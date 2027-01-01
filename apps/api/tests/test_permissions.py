@@ -35,6 +35,7 @@ def test_agent_without_custom_role_gets_support_staff_rights(world: World) -> No
         "tickets": ["read", "create", "update", "delete"],
         "internal_notes": ["read", "create"],
         "organisation": ["read"],
+        "ticket_setup": ["read"],
         "settings": ["read"],
     }
 

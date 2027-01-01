@@ -1,8 +1,8 @@
 """Development only: play the customer's mail app against the test mailbox.
 
     uv run python -m app.dev_mail new john@acme.example "Printer broken" "It stopped."
-    uv run python -m app.dev_mail reply TKT-1001 "It works now, thanks."
-    uv run python -m app.dev_mail auto-reply TKT-1001
+    uv run python -m app.dev_mail reply IT-2026-1001 "It works now, thanks."
+    uv run python -m app.dev_mail auto-reply IT-2026-1001
 
 `new` sends a brand-new email from that address to the support mailbox, as
 if a person wrote to support for the first time. A known, active user gets a
@@ -29,17 +29,20 @@ from app.models.email import OutboundEmail
 from app.models.enums import EmailStatus
 from app.models.ticket import Ticket
 from app.services.email_out import build_message
+from app.services.ticket_number import matches_number
 
 SMTP_HOST, SMTP_PORT = "127.0.0.1", 3025  # GreenMail, see docker-compose.yml
 
 
 def _latest_sent(number: str) -> OutboundEmail:
-    value = int(number.upper().removeprefix("TKT-"))
+    same_ticket = matches_number(number)
+    if same_ticket is None:
+        sys.exit(f"{number} is not a ticket number.")
     with SessionLocal() as db:
         email = db.scalar(
             select(OutboundEmail)
             .join(Ticket, Ticket.id == OutboundEmail.ticket_id)
-            .where(Ticket.number == value, OutboundEmail.status == EmailStatus.SENT)
+            .where(same_ticket, OutboundEmail.status == EmailStatus.SENT)
             .order_by(OutboundEmail.created_at.desc())
             .limit(1)
         )

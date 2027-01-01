@@ -2,6 +2,7 @@ import { t, locale } from '@/lib/i18n'
 import { Link } from '@tanstack/react-router'
 import { OverdueBadge, PriorityBadge, StatusBadge } from '@/components/badges'
 import type { TicketListItem } from '@/lib/api/gen'
+import { localName } from '@/lib/catalogue'
 
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
 
@@ -35,7 +36,12 @@ export function TicketList({
               </p>
               <p className="truncate font-medium"><bdi>{ticket.title}</bdi></p>
               <p className="truncate text-xs text-muted-foreground">
-                {ticket.owner ? t('Owner: {{name}}', { name: ticket.owner.full_name }) : t('No owner yet')}
+                {[
+                  ticket.owner ? t('Owner: {{name}}', { name: ticket.owner.full_name }) : t('No owner yet'),
+                  ticket.category ? localName(ticket.category) : !forRequester && t('Not categorised'),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">

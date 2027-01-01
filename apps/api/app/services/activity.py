@@ -7,15 +7,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import ActivityLog, Ticket, User
-from app.models.enums import TicketPriority, TicketStatus, TicketType
+from app.models.enums import Level, RequestType, TicketPriority, TicketStatus
 from app.schemas.ticket import HistoryEntry, PersonRef
 from app.services.ticket_status import LABELS
 
 _PRIORITY = {p.value: p.value.title() for p in TicketPriority}
+_LEVEL = {level.value: level.value.title() for level in Level}
+_REQUEST_TYPE = {
+    RequestType.INCIDENT.value: "Incident",
+    RequestType.SERVICE_REQUEST.value: "Service request",
+    RequestType.QUESTION.value: "Question",
+}
+# Before request types, tickets had a type. Old history rows still say so.
 _TYPE = {
-    TicketType.BUG.value: "Bug",
-    TicketType.FEATURE_REQUEST.value: "Feature request",
-    TicketType.SUPPORT_QUESTION.value: "Support question",
+    "BUG": "Bug",
+    "FEATURE_REQUEST": "Feature request",
+    "SUPPORT_QUESTION": "Support question",
 }
 _STATUS = {s.value: label for s, label in LABELS.items()}
 
@@ -49,10 +56,25 @@ def _updated(changes: dict[str, Any]) -> str:
                 parts.append(f"Priority: {_PRIORITY[old]} → {_PRIORITY[new]}")
             case "type":
                 parts.append(f"Type: {_TYPE[old]} → {_TYPE[new]}")
+            case "request_type":
+                parts.append(
+                    f"Request type: {_REQUEST_TYPE[old]} → {_REQUEST_TYPE[new]}"
+                )
+            case "impact" | "urgency":
+                before = _LEVEL[old] if old else "none"
+                parts.append(f"{field.title()}: {before} → {_LEVEL[new]}")
             case "title":
                 parts.append(f'Title: "{new}"')
-            case "department" | "location":
-                parts.append(f"{field.title()}: {old or 'none'} → {new or 'none'}")
+            case (
+                "department"
+                | "location"
+                | "category"
+                | "subcategory"
+                | "service"
+                | "issue_type"
+            ):
+                label = field.replace("_", " ").capitalize()
+                parts.append(f"{label}: {old or 'none'} → {new or 'none'}")
             case "description":
                 parts.append("Changed the description")
             case _:
@@ -70,6 +92,12 @@ def summary(action: str, details: dict[str, Any]) -> str:
             return f"Reopened: {move}" if details.get("reopened") else f"Status: {move}"
         case "ticket.updated":
             return _updated(details.get("changes", {}))
+        case "ticket.priority_overridden":
+            priority = _PRIORITY[details["priority"]]
+            return f"Priority set by hand to {priority}: {details['reason']}"
+        case "ticket.priority_from_matrix":
+            priority = _PRIORITY[details["priority"]]
+            return f"Priority follows the matrix again: {priority}"
         case "ticket.assigned":
             parts: list[str] = []
             if "team" in details:

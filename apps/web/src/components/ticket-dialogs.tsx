@@ -3,12 +3,15 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { FormProvider, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { StatusBadge } from '@/components/badges'
+import { FormDialog } from '@/components/form-dialog'
 import { FormField, SelectField, TextareaField } from '@/components/form-field'
+import { RadioCard } from '@/components/radio-card'
 import { TagsField } from '@/components/tag-input'
+import { ClassificationFields } from '@/components/ticket-classification'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -25,19 +28,22 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
-import type { TicketDetail, TicketPriority, TicketRef, TicketType } from '@/lib/api/gen'
+import type { TicketDetail, TicketOptions, TicketPriority, TicketRef } from '@/lib/api/gen'
 import {
   assignTicketMutation,
   getOrganisationOptionsOptions,
+  getTicketOptionsOptions,
   listAssignableOptions,
   listMergeCandidatesOptions,
   mergeTicketMutation,
+  overridePriorityMutation,
   updateTicketMutation,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { showFormError } from '@/lib/forms'
 import { idOrNull, NONE, optionItems } from '@/lib/organisation'
-import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { classificationBody, classificationShape, classificationValues } from '@/lib/ticket-classification'
+import { PRIORITY_ITEMS } from '@/lib/tickets'
 import { ticketDescriptionField, ticketTitleField } from '@/lib/validation'
 
 type DialogProps = {
@@ -49,8 +55,6 @@ type DialogProps = {
 /** Lists and the page that show this ticket load it again after a change. */
 const TICKET_QUERIES = ['getTicket', 'getHistory', 'listTickets'] as const
 
-const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]]))
-
 // Each dialog's form lives in its own component inside DialogContent. The
 // content is removed when the dialog closes, so every opening starts from
 // the ticket as saved, and a reload of the ticket never wipes what is typed.
@@ -58,8 +62,7 @@ const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LAB
 const editSchema = z.object({
   title: ticketTitleField,
   description: ticketDescriptionField,
-  type: z.string().min(1, t('Choose a type.')),
-  priority: z.string().min(1, t('Choose a priority.')),
+  ...classificationShape,
   department_id: z.string(),
   location_id: z.string(),
   tags: z.array(z.string()),
@@ -74,13 +77,42 @@ export function EditTicketDialog({ ticket, open, onOpenChange }: DialogProps) {
           <DialogTitle>{t('Edit {{number}}', { number: ticket.number })}</DialogTitle>
           <DialogDescription>{t('Every change is kept in the ticket history.')}</DialogDescription>
         </DialogHeader>
-        <EditForm ticket={ticket} onDone={() => onOpenChange(false)} />
+        <EditBody ticket={ticket} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
+/** The form needs the choices first, or a saved one would look empty. */
+function EditBody({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void }) {
+  const options = useQuery(getTicketOptionsOptions())
+  if (options.isPending) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-label={t('Loading')}>
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    )
+  }
+  if (options.isError) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {errorMessage(options.error)}
+      </p>
+    )
+  }
+  return <EditForm ticket={ticket} options={options.data} onDone={onDone} />
+}
+
+function EditForm({
+  ticket,
+  options,
+  onDone,
+}: {
+  ticket: TicketDetail
+  options: TicketOptions
+  onDone: () => void
+}) {
   const queryClient = useQueryClient()
   const update = useMutation(updateTicketMutation())
   const organisation = useQuery(getOrganisationOptionsOptions())
@@ -89,8 +121,7 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
     defaultValues: {
       title: ticket.title,
       description: ticket.description,
-      type: ticket.type,
-      priority: ticket.priority,
+      ...classificationValues(ticket),
       tags: ticket.tags,
       department_id: ticket.department?.id ?? NONE,
       location_id: ticket.location?.id ?? NONE,
@@ -104,8 +135,7 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
         body: {
           title: values.title,
           description: values.description,
-          type: values.type as TicketType,
-          priority: values.priority as TicketPriority,
+          ...classificationBody(values, true),
           tags: values.tags,
           department_id: idOrNull(values.department_id),
           location_id: idOrNull(values.location_id),
@@ -131,16 +161,9 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
       <FieldGroup>
         <FormField control={form.control} name="title" label={t('Title')} maxLength={200} />
         <TextareaField control={form.control} name="description" label={t('Description')} rows={6} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField control={form.control} name="type" label={t('Type')} items={TYPE_LABEL} />
-          <SelectField
-            control={form.control}
-            name="priority"
-            label={t('Priority')}
-            items={PRIORITY_ITEMS}
-            description={t('A new priority moves the due date.')}
-          />
-        </div>
+        <FormProvider {...form}>
+          <ClassificationFields options={options} staff ticket={ticket} />
+        </FormProvider>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField
             control={form.control}
@@ -164,6 +187,54 @@ function EditForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => void
         </Button>
       </DialogFooter>
     </form>
+  )
+}
+
+const overrideSchema = z.object({
+  priority: z.string(),
+  reason: z
+    .string()
+    .trim()
+    .min(1, t('Say why the priority is different.'))
+    .max(500, t('{{label}} must be at most {{max}} characters.', { label: t('Reason'), max: 500 })),
+})
+
+/** Sets a priority by hand, with a reason. Mounted only while open. */
+export function PriorityDialog({ ticket, onClose }: { ticket: TicketDetail; onClose: () => void }) {
+  const queryClient = useQueryClient()
+  const override = useMutation(overridePriorityMutation())
+  const form = useForm({
+    resolver: zodResolver(overrideSchema),
+    defaultValues: { priority: ticket.priority as string, reason: ticket.triage?.reason ?? '' },
+  })
+
+  const submit = form.handleSubmit(async ({ priority, reason }) => {
+    try {
+      await override.mutateAsync({
+        path: { ticket_id: ticket.id },
+        body: { priority: priority as TicketPriority, reason },
+      })
+      await invalidate(queryClient, ...TICKET_QUERIES)
+      toast.success(t('Priority saved.'))
+      onClose()
+    } catch (error) {
+      showFormError(form, error)
+    }
+  })
+
+  return (
+    <FormDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t('Set the priority by hand')}
+      description={t('It stays when impact or urgency change, and it moves the due date. The reason is kept in the history.')}
+      submitLabel={t('Save')}
+      pending={override.isPending}
+      onSubmit={() => void submit()}
+    >
+      <SelectField control={form.control} name="priority" label={t('Priority')} items={PRIORITY_ITEMS} />
+      <TextareaField control={form.control} name="reason" label={t('Reason')} rows={3} />
+    </FormDialog>
   )
 }
 
@@ -421,24 +492,19 @@ function MergeForm({ ticket, onDone }: { ticket: TicketDetail; onDone: () => voi
         ) : (
           <div role="radiogroup" aria-label={t('Ticket to merge into')} className="grid max-h-72 gap-1.5 overflow-y-auto p-0.5">
             {candidates.data.map((c) => (
-              <label
+              <RadioCard
                 key={c.id}
-                className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                name="merge-target"
+                value={c.id}
+                checked={target?.id === c.id}
+                onSelect={() => setTarget(c)}
               >
-                <input
-                  type="radio"
-                  name="merge-target"
-                  value={c.id}
-                  checked={target?.id === c.id}
-                  onChange={() => setTarget(c)}
-                  className="size-4 accent-primary outline-none"
-                />
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs text-muted-foreground tabular-nums">{c.number}</span>
                   <span className="block truncate font-medium">{c.title}</span>
                 </span>
                 <StatusBadge status={c.status} />
-              </label>
+              </RadioCard>
             ))}
           </div>
         )}

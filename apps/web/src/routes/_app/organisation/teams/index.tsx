@@ -10,6 +10,7 @@ import {
 import { can } from '@/lib/auth'
 import { guardPage } from '@/lib/guards'
 import { listQuery, listSearchSchema } from '@/lib/list-search'
+import { ORGANISATION_QUERIES } from '@/lib/organisation'
 
 export const Route = createFileRoute('/_app/organisation/teams/')({
   validateSearch: listSearchSchema,
@@ -40,7 +41,9 @@ function TeamsPage() {
         noMatch: t('No teams match your search'),
         addFirst: t('Add the first one with New team.'),
       }}
-      peopleLabel={t('Members')}
+      countLabel={t('Members')}
+      countOf={(entry) => entry.people}
+      queries={ORGANISATION_QUERIES}
       withDescription
       renderName={(team) => (
         <Link to="/organisation/teams/$teamId" params={{ teamId: team.id }} className="hover:underline">

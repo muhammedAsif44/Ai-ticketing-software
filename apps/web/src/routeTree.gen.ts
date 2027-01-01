@@ -20,8 +20,12 @@ import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppOrganisationDepartmentsRouteImport } from './routes/_app/organisation/departments'
 import { Route as AppOrganisationLocationsRouteImport } from './routes/_app/organisation/locations'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
+import { Route as AppSettingsIssueTypesRouteImport } from './routes/_app/settings/issue-types'
+import { Route as AppSettingsPriorityMatrixRouteImport } from './routes/_app/settings/priority-matrix'
 import { Route as AppSettingsRolesRouteImport } from './routes/_app/settings/roles'
 import { Route as AppSettingsSavedRepliesRouteImport } from './routes/_app/settings/saved-replies'
+import { Route as AppSettingsServicesRouteImport } from './routes/_app/settings/services'
+import { Route as AppSettingsTagsRouteImport } from './routes/_app/settings/tags'
 import { Route as AppSettingsTicketRulesRouteImport } from './routes/_app/settings/ticket-rules'
 import { Route as AppSettingsUsersRouteImport } from './routes/_app/settings/users'
 import { Route as AppTicketsIndexRouteImport } from './routes/_app/tickets/index'
@@ -29,6 +33,8 @@ import { Route as AppTicketsTicketIdRouteImport } from './routes/_app/tickets/$t
 import { Route as AppTicketsNewRouteImport } from './routes/_app/tickets/new'
 import { Route as AppOrganisationTeamsIndexRouteImport } from './routes/_app/organisation/teams/index'
 import { Route as AppOrganisationTeamsTeamIdRouteImport } from './routes/_app/organisation/teams/$teamId'
+import { Route as AppSettingsCategoriesIndexRouteImport } from './routes/_app/settings/categories/index'
+import { Route as AppSettingsCategoriesCategoryIdRouteImport } from './routes/_app/settings/categories/$categoryId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -86,6 +92,17 @@ const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsIssueTypesRoute = AppSettingsIssueTypesRouteImport.update({
+  id: '/settings/issue-types',
+  path: '/settings/issue-types',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsPriorityMatrixRoute =
+  AppSettingsPriorityMatrixRouteImport.update({
+    id: '/settings/priority-matrix',
+    path: '/settings/priority-matrix',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
   id: '/settings/roles',
   path: '/settings/roles',
@@ -94,6 +111,16 @@ const AppSettingsRolesRoute = AppSettingsRolesRouteImport.update({
 const AppSettingsSavedRepliesRoute = AppSettingsSavedRepliesRouteImport.update({
   id: '/settings/saved-replies',
   path: '/settings/saved-replies',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsServicesRoute = AppSettingsServicesRouteImport.update({
+  id: '/settings/services',
+  path: '/settings/services',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsTagsRoute = AppSettingsTagsRouteImport.update({
+  id: '/settings/tags',
+  path: '/settings/tags',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsTicketRulesRoute = AppSettingsTicketRulesRouteImport.update({
@@ -133,6 +160,18 @@ const AppOrganisationTeamsTeamIdRoute =
     path: '/organisation/teams/$teamId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppSettingsCategoriesIndexRoute =
+  AppSettingsCategoriesIndexRouteImport.update({
+    id: '/settings/categories/',
+    path: '/settings/categories/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsCategoriesCategoryIdRoute =
+  AppSettingsCategoriesCategoryIdRouteImport.update({
+    id: '/settings/categories/$categoryId',
+    path: '/settings/categories/$categoryId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -144,8 +183,12 @@ export interface FileRoutesByFullPath {
   '/help': typeof AppHelpRoute
   '/organisation/departments': typeof AppOrganisationDepartmentsRoute
   '/organisation/locations': typeof AppOrganisationLocationsRoute
+  '/settings/issue-types': typeof AppSettingsIssueTypesRoute
+  '/settings/priority-matrix': typeof AppSettingsPriorityMatrixRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
+  '/settings/services': typeof AppSettingsServicesRoute
+  '/settings/tags': typeof AppSettingsTagsRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -153,7 +196,9 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AppSettingsIndexRoute
   '/tickets/': typeof AppTicketsIndexRoute
   '/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/settings/categories/$categoryId': typeof AppSettingsCategoriesCategoryIdRoute
   '/organisation/teams/': typeof AppOrganisationTeamsIndexRoute
+  '/settings/categories/': typeof AppSettingsCategoriesIndexRoute
 }
 export interface FileRoutesByTo {
   '/accept-invite': typeof AcceptInviteRoute
@@ -165,8 +210,12 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/organisation/departments': typeof AppOrganisationDepartmentsRoute
   '/organisation/locations': typeof AppOrganisationLocationsRoute
+  '/settings/issue-types': typeof AppSettingsIssueTypesRoute
+  '/settings/priority-matrix': typeof AppSettingsPriorityMatrixRoute
   '/settings/roles': typeof AppSettingsRolesRoute
   '/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
+  '/settings/services': typeof AppSettingsServicesRoute
+  '/settings/tags': typeof AppSettingsTagsRoute
   '/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/settings/users': typeof AppSettingsUsersRoute
   '/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -174,7 +223,9 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsIndexRoute
   '/tickets': typeof AppTicketsIndexRoute
   '/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/settings/categories/$categoryId': typeof AppSettingsCategoriesCategoryIdRoute
   '/organisation/teams': typeof AppOrganisationTeamsIndexRoute
+  '/settings/categories': typeof AppSettingsCategoriesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,8 +239,12 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/organisation/departments': typeof AppOrganisationDepartmentsRoute
   '/_app/organisation/locations': typeof AppOrganisationLocationsRoute
+  '/_app/settings/issue-types': typeof AppSettingsIssueTypesRoute
+  '/_app/settings/priority-matrix': typeof AppSettingsPriorityMatrixRoute
   '/_app/settings/roles': typeof AppSettingsRolesRoute
   '/_app/settings/saved-replies': typeof AppSettingsSavedRepliesRoute
+  '/_app/settings/services': typeof AppSettingsServicesRoute
+  '/_app/settings/tags': typeof AppSettingsTagsRoute
   '/_app/settings/ticket-rules': typeof AppSettingsTicketRulesRoute
   '/_app/settings/users': typeof AppSettingsUsersRoute
   '/_app/tickets/$ticketId': typeof AppTicketsTicketIdRoute
@@ -197,7 +252,9 @@ export interface FileRoutesById {
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/tickets/': typeof AppTicketsIndexRoute
   '/_app/organisation/teams/$teamId': typeof AppOrganisationTeamsTeamIdRoute
+  '/_app/settings/categories/$categoryId': typeof AppSettingsCategoriesCategoryIdRoute
   '/_app/organisation/teams/': typeof AppOrganisationTeamsIndexRoute
+  '/_app/settings/categories/': typeof AppSettingsCategoriesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -211,8 +268,12 @@ export interface FileRouteTypes {
     | '/help'
     | '/organisation/departments'
     | '/organisation/locations'
+    | '/settings/issue-types'
+    | '/settings/priority-matrix'
     | '/settings/roles'
     | '/settings/saved-replies'
+    | '/settings/services'
+    | '/settings/tags'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
@@ -220,7 +281,9 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/tickets/'
     | '/organisation/teams/$teamId'
+    | '/settings/categories/$categoryId'
     | '/organisation/teams/'
+    | '/settings/categories/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/accept-invite'
@@ -232,8 +295,12 @@ export interface FileRouteTypes {
     | '/'
     | '/organisation/departments'
     | '/organisation/locations'
+    | '/settings/issue-types'
+    | '/settings/priority-matrix'
     | '/settings/roles'
     | '/settings/saved-replies'
+    | '/settings/services'
+    | '/settings/tags'
     | '/settings/ticket-rules'
     | '/settings/users'
     | '/tickets/$ticketId'
@@ -241,7 +308,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tickets'
     | '/organisation/teams/$teamId'
+    | '/settings/categories/$categoryId'
     | '/organisation/teams'
+    | '/settings/categories'
   id:
     | '__root__'
     | '/_app'
@@ -254,8 +323,12 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/organisation/departments'
     | '/_app/organisation/locations'
+    | '/_app/settings/issue-types'
+    | '/_app/settings/priority-matrix'
     | '/_app/settings/roles'
     | '/_app/settings/saved-replies'
+    | '/_app/settings/services'
+    | '/_app/settings/tags'
     | '/_app/settings/ticket-rules'
     | '/_app/settings/users'
     | '/_app/tickets/$ticketId'
@@ -263,7 +336,9 @@ export interface FileRouteTypes {
     | '/_app/settings/'
     | '/_app/tickets/'
     | '/_app/organisation/teams/$teamId'
+    | '/_app/settings/categories/$categoryId'
     | '/_app/organisation/teams/'
+    | '/_app/settings/categories/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -353,6 +428,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/issue-types': {
+      id: '/_app/settings/issue-types'
+      path: '/settings/issue-types'
+      fullPath: '/settings/issue-types'
+      preLoaderRoute: typeof AppSettingsIssueTypesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/priority-matrix': {
+      id: '/_app/settings/priority-matrix'
+      path: '/settings/priority-matrix'
+      fullPath: '/settings/priority-matrix'
+      preLoaderRoute: typeof AppSettingsPriorityMatrixRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/roles': {
       id: '/_app/settings/roles'
       path: '/settings/roles'
@@ -365,6 +454,20 @@ declare module '@tanstack/react-router' {
       path: '/settings/saved-replies'
       fullPath: '/settings/saved-replies'
       preLoaderRoute: typeof AppSettingsSavedRepliesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/services': {
+      id: '/_app/settings/services'
+      path: '/settings/services'
+      fullPath: '/settings/services'
+      preLoaderRoute: typeof AppSettingsServicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/tags': {
+      id: '/_app/settings/tags'
+      path: '/settings/tags'
+      fullPath: '/settings/tags'
+      preLoaderRoute: typeof AppSettingsTagsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings/ticket-rules': {
@@ -416,6 +519,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganisationTeamsTeamIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/categories/': {
+      id: '/_app/settings/categories/'
+      path: '/settings/categories'
+      fullPath: '/settings/categories/'
+      preLoaderRoute: typeof AppSettingsCategoriesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/categories/$categoryId': {
+      id: '/_app/settings/categories/$categoryId'
+      path: '/settings/categories/$categoryId'
+      fullPath: '/settings/categories/$categoryId'
+      preLoaderRoute: typeof AppSettingsCategoriesCategoryIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -425,8 +542,12 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppOrganisationDepartmentsRoute: typeof AppOrganisationDepartmentsRoute
   AppOrganisationLocationsRoute: typeof AppOrganisationLocationsRoute
+  AppSettingsIssueTypesRoute: typeof AppSettingsIssueTypesRoute
+  AppSettingsPriorityMatrixRoute: typeof AppSettingsPriorityMatrixRoute
   AppSettingsRolesRoute: typeof AppSettingsRolesRoute
   AppSettingsSavedRepliesRoute: typeof AppSettingsSavedRepliesRoute
+  AppSettingsServicesRoute: typeof AppSettingsServicesRoute
+  AppSettingsTagsRoute: typeof AppSettingsTagsRoute
   AppSettingsTicketRulesRoute: typeof AppSettingsTicketRulesRoute
   AppSettingsUsersRoute: typeof AppSettingsUsersRoute
   AppTicketsTicketIdRoute: typeof AppTicketsTicketIdRoute
@@ -434,7 +555,9 @@ interface AppRouteChildren {
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTicketsIndexRoute: typeof AppTicketsIndexRoute
   AppOrganisationTeamsTeamIdRoute: typeof AppOrganisationTeamsTeamIdRoute
+  AppSettingsCategoriesCategoryIdRoute: typeof AppSettingsCategoriesCategoryIdRoute
   AppOrganisationTeamsIndexRoute: typeof AppOrganisationTeamsIndexRoute
+  AppSettingsCategoriesIndexRoute: typeof AppSettingsCategoriesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -443,8 +566,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppOrganisationDepartmentsRoute: AppOrganisationDepartmentsRoute,
   AppOrganisationLocationsRoute: AppOrganisationLocationsRoute,
+  AppSettingsIssueTypesRoute: AppSettingsIssueTypesRoute,
+  AppSettingsPriorityMatrixRoute: AppSettingsPriorityMatrixRoute,
   AppSettingsRolesRoute: AppSettingsRolesRoute,
   AppSettingsSavedRepliesRoute: AppSettingsSavedRepliesRoute,
+  AppSettingsServicesRoute: AppSettingsServicesRoute,
+  AppSettingsTagsRoute: AppSettingsTagsRoute,
   AppSettingsTicketRulesRoute: AppSettingsTicketRulesRoute,
   AppSettingsUsersRoute: AppSettingsUsersRoute,
   AppTicketsTicketIdRoute: AppTicketsTicketIdRoute,
@@ -452,7 +579,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTicketsIndexRoute: AppTicketsIndexRoute,
   AppOrganisationTeamsTeamIdRoute: AppOrganisationTeamsTeamIdRoute,
+  AppSettingsCategoriesCategoryIdRoute: AppSettingsCategoriesCategoryIdRoute,
   AppOrganisationTeamsIndexRoute: AppOrganisationTeamsIndexRoute,
+  AppSettingsCategoriesIndexRoute: AppSettingsCategoriesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

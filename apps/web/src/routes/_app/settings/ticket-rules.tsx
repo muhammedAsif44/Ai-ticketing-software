@@ -147,7 +147,7 @@ function RulesForm({ rules }: { rules: TicketRules }) {
             label={t('Time zone')}
             list="time-zones"
             autoComplete="off"
-            description={t('For example Asia/Kolkata or Europe/London.')}
+            description={t('For example Asia/Dubai or Europe/London.')}
           />
           <datalist id="time-zones">
             {ZONES.map((zone) => (

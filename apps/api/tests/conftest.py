@@ -123,7 +123,7 @@ def world(db: Session) -> World:
 
 @pytest.fixture
 def frozen_clock(monkeypatch: pytest.MonkeyPatch) -> datetime:
-    """The app's clock stops at FIXED_NOW (Tuesday 10:00 in Kolkata)."""
+    """The app's clock stops at FIXED_NOW (Tuesday 10:00 in Dubai)."""
     from tests.ticket_helpers import FIXED_NOW
 
     monkeypatch.setattr("app.core.clock.utcnow", lambda: FIXED_NOW)

@@ -10,6 +10,7 @@ import {
 import { can } from '@/lib/auth'
 import { guardPage } from '@/lib/guards'
 import { listQuery, listSearchSchema } from '@/lib/list-search'
+import { ORGANISATION_QUERIES } from '@/lib/organisation'
 
 export const Route = createFileRoute('/_app/organisation/locations')({
   validateSearch: listSearchSchema,
@@ -40,7 +41,9 @@ function LocationsPage() {
         noMatch: t('No locations match your search'),
         addFirst: t('Add the first one with New location.'),
       }}
-      peopleLabel={t('People')}
+      countLabel={t('People')}
+      countOf={(entry) => entry.people}
+      queries={ORGANISATION_QUERIES}
       search={search}
       entries={entries}
       canCreate={can(user, 'organisation', 'create')}

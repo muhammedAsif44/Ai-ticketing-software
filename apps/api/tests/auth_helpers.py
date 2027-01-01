@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models import Team, Ticket, User
-from app.models.enums import TicketPriority, TicketSource, TicketType, UserRole
+from app.models.enums import RequestType, TicketPriority, TicketSource, UserRole
 from app.routers.deps import CSRF_COOKIE
 
 PASSWORD = "Correct-Horse-42"
@@ -54,7 +54,7 @@ def build_world(db: Session) -> World:
         return Ticket(
             title=title,
             description="details",
-            type=TicketType.BUG,
+            request_type=RequestType.INCIDENT,
             priority=TicketPriority.HIGH,
             source=TicketSource.PORTAL,
             team=team,

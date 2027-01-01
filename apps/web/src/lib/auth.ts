@@ -2,6 +2,12 @@ import { t } from '@/lib/i18n'
 import { queryOptions } from '@tanstack/react-query'
 import {
   Building2,
+  CircleAlert,
+  FolderTree,
+  Grid3x3,
+  Layers,
+  ListChecks,
+  Tags,
   MapPin,
   Network,
   KeyRound,
@@ -39,7 +45,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 }
 
 /** Areas and actions of the rights table (app/services/permissions.py). */
-export type Module = 'tickets' | 'internal_notes' | 'organisation' | 'users' | 'roles' | 'settings'
+export type Module = 'tickets' | 'internal_notes' | 'organisation' | 'users' | 'roles' | 'settings' | 'ticket_setup'
 export type Action = 'read' | 'create' | 'update' | 'delete'
 
 /** True when this person's role gives them the right. The API checks again. */
@@ -58,6 +64,11 @@ export type AppPath =
   | '/settings/roles'
   | '/settings/ticket-rules'
   | '/settings/saved-replies'
+  | '/settings/categories'
+  | '/settings/services'
+  | '/settings/issue-types'
+  | '/settings/priority-matrix'
+  | '/settings/tags'
   | '/help'
 
 export type NavLink = {
@@ -134,6 +145,18 @@ export const NAV: readonly NavSection[] = [
           { to: '/settings/ticket-rules', label: t('Ticket rules'), icon: Timer, need: ['settings', 'read'] },
           // Staff only: customers never have the right to edit tickets.
           { to: '/settings/saved-replies', label: t('Saved replies'), icon: MessageSquareText, need: ['tickets', 'update'] },
+        ],
+      },
+      {
+        id: 'ticket-setup',
+        label: t('Ticket setup'),
+        icon: ListChecks,
+        children: [
+          { to: '/settings/categories', label: t('Categories'), icon: FolderTree, need: ['ticket_setup', 'read'] },
+          { to: '/settings/services', label: t('Services'), icon: Layers, need: ['ticket_setup', 'read'] },
+          { to: '/settings/issue-types', label: t('Issue types'), icon: CircleAlert, need: ['ticket_setup', 'read'] },
+          { to: '/settings/priority-matrix', label: t('Priority matrix'), icon: Grid3x3, need: ['settings', 'read'] },
+          { to: '/settings/tags', label: t('Tags'), icon: Tags, need: ['ticket_setup', 'read'] },
         ],
       },
     ],

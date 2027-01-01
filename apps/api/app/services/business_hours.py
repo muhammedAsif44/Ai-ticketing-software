@@ -21,7 +21,7 @@ class Schedule:
 
 
 DEFAULT_SCHEDULE = Schedule(
-    ZoneInfo("Asia/Kolkata"), frozenset({1, 2, 3, 4, 5}), time(9), time(18)
+    ZoneInfo("Asia/Dubai"), frozenset({1, 2, 3, 4, 5}), time(9), time(18)
 )
 
 

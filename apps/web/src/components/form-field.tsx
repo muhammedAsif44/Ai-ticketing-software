@@ -134,6 +134,8 @@ type SelectFieldProps<T extends FieldValues> = {
   placeholder?: string
   description?: string
   disabled?: boolean
+  /** Runs after the field has its new value, to adjust a field that depends on it. */
+  onChange?: (value: string) => void
 }
 
 /** A labelled drop-down wired to React Hook Form. */
@@ -145,6 +147,7 @@ export function SelectField<T extends FieldValues>({
   placeholder = t('Choose...'),
   description,
   disabled,
+  onChange,
 }: SelectFieldProps<T>) {
   return (
     <Controller
@@ -158,7 +161,10 @@ export function SelectField<T extends FieldValues>({
             <Select
               items={items}
               value={(field.value as string | undefined) || null}
-              onValueChange={(value) => field.onChange(value ?? '')}
+              onValueChange={(value) => {
+                field.onChange(value ?? '')
+                onChange?.(value ?? '')
+              }}
               disabled={disabled}
             >
               <SelectTrigger

@@ -7,18 +7,29 @@ from sqlalchemy import (
     CheckConstraint,
     Computed,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Sequence,
+    SmallInteger,
     String,
     Text,
     func,
     text,
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
+from app.core.config import get_settings
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enum
-from app.models.enums import TicketPriority, TicketSource, TicketStatus, TicketType
+from app.models.catalogue import Category, IssueType, Service, Subcategory
+from app.models.enums import (
+    Level,
+    RequestType,
+    TicketPriority,
+    TicketSource,
+    TicketStatus,
+    TicketType,
+)
 from app.models.organisation import Department, Location, Team
 from app.models.user import User
 
@@ -26,8 +37,16 @@ if TYPE_CHECKING:
     from app.models.conversation import Rating
 
 # Ticket numbers come from a database sequence: unique, never reused,
-# safe when two tickets are created at the same moment. Shown as TKT-1001.
+# safe when two tickets are created at the same moment. It never restarts, so
+# the year in IT-2026-1045 is only for people to read.
 ticket_number_seq = Sequence("ticket_number_seq", start=1001, metadata=Base.metadata)
+
+# What the old `type` column gets for each request type.
+OLD_TYPE = {
+    RequestType.INCIDENT: TicketType.BUG,
+    RequestType.SERVICE_REQUEST: TicketType.FEATURE_REQUEST,
+    RequestType.QUESTION: TicketType.SUPPORT_QUESTION,
+}
 
 
 class Tag(UUIDPrimaryKey, CreatedAt, Base):
@@ -44,12 +63,39 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
     number: Mapped[int] = mapped_column(
         BigInteger, server_default=ticket_number_seq.next_value(), unique=True
     )
+    # The year it was raised, in the support team's time zone. Never changes.
+    # The default is only for the previous release, which does not send it.
+    number_year: Mapped[int] = mapped_column(
+        SmallInteger, server_default=text("EXTRACT(year FROM now())")
+    )
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
+    # Set by set_old_type below. See TicketType.
     type: Mapped[TicketType] = mapped_column(str_enum(TicketType, "ticket_type"))
+    request_type: Mapped[RequestType] = mapped_column(
+        str_enum(RequestType, "ticket_request_type"),
+        server_default=RequestType.QUESTION,
+    )
+    # No category: "Not categorised", for example a ticket from an email.
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("categories.id", ondelete="RESTRICT"), index=True
+    )
+    subcategory_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    service_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("services.id", ondelete="RESTRICT"), index=True
+    )
+    issue_type_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("issue_types.id", ondelete="RESTRICT"), index=True
+    )
+    # Both empty on tickets older than the priority matrix.
+    impact: Mapped[Level | None] = mapped_column(str_enum(Level, "ticket_impact"))
+    urgency: Mapped[Level | None] = mapped_column(str_enum(Level, "ticket_urgency"))
     priority: Mapped[TicketPriority] = mapped_column(
         str_enum(TicketPriority, "ticket_priority")
     )
+    # Staff set the priority by hand: impact and urgency no longer change it.
+    priority_overridden: Mapped[bool] = mapped_column(server_default=text("false"))
+    priority_override_reason: Mapped[str | None] = mapped_column(String(500))
     status: Mapped[TicketStatus] = mapped_column(
         str_enum(TicketStatus, "ticket_status"), server_default=TicketStatus.NEW
     )
@@ -101,6 +147,15 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
         deferred=True,
     )
 
+    category: Mapped[Category | None] = relationship()
+    # Its foreign key is the pair (subcategory, category), so the join is
+    # written out: this relationship only sets subcategory_id.
+    subcategory: Mapped[Subcategory | None] = relationship(
+        primaryjoin="Ticket.subcategory_id == Subcategory.id",
+        foreign_keys=[subcategory_id],
+    )
+    service: Mapped[Service | None] = relationship()
+    issue_type: Mapped[IssueType | None] = relationship()
     team: Mapped[Team | None] = relationship()
     department: Mapped[Department | None] = relationship()
     location: Mapped[Location | None] = relationship()
@@ -120,6 +175,24 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
     __table_args__ = (
         CheckConstraint("reopen_count >= 0", name="reopen_count_not_negative"),
         CheckConstraint("merged_into_id <> id", name="not_merged_into_self"),
+        # The database itself refuses a subcategory of another category. The
+        # pair is not checked when category_id is empty, hence the CHECK.
+        ForeignKeyConstraint(
+            ["subcategory_id", "category_id"],
+            ["subcategories.id", "subcategories.category_id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "subcategory_id IS NULL OR category_id IS NOT NULL",
+            name="subcategory_needs_category",
+        ),
+        CheckConstraint(
+            "(impact IS NULL) = (urgency IS NULL)", name="impact_with_urgency"
+        ),
+        CheckConstraint(
+            "priority_overridden = (priority_override_reason IS NOT NULL)",
+            name="override_has_reason",
+        ),
         Index(None, "project_id", "status"),
         Index(None, "team_id", "status"),
         Index(None, "owner_id", "status"),
@@ -134,9 +207,15 @@ class Ticket(UUIDPrimaryKey, Timestamps, Base):
         ),
     )
 
+    @validates("request_type")
+    def set_old_type(self, _key: str, value: RequestType) -> RequestType:
+        """Runs on every `ticket.request_type = ...`, like a setter in a class."""
+        self.type = OLD_TYPE[value]
+        return value
+
     @property
     def display_number(self) -> str:
-        return f"TKT-{self.number}"
+        return f"{get_settings().ticket_prefix}-{self.number_year}-{self.number}"
 
 
 class TicketAssignee(CreatedAt, Base):

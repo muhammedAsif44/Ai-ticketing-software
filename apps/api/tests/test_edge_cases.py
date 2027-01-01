@@ -135,7 +135,7 @@ def test_nul_in_a_new_ticket_is_refused(client: TestClient, world: World) -> Non
     response = client.post(
         "/api/tickets",
         headers=csrf(client),
-        json={"title": "a\x00b", "description": "d", "type": "BUG"},
+        json={"title": "a\x00b", "description": "d", "request_type": "INCIDENT"},
     )
     assert response.status_code == 400
 

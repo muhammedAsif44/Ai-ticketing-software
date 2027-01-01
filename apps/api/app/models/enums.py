@@ -25,7 +25,24 @@ class TicketPriority(StrEnum):
     LOW = "LOW"
 
 
+class Level(StrEnum):
+    """How big the impact is, or how urgent the ticket is."""
+
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class RequestType(StrEnum):
+    INCIDENT = "INCIDENT"  # something is broken
+    SERVICE_REQUEST = "SERVICE_REQUEST"  # someone needs something
+    QUESTION = "QUESTION"
+
+
 class TicketType(StrEnum):
+    """Replaced by RequestType. Still written, so the previous release can run
+    on this database. Drop it with the column in a later release."""
+
     BUG = "BUG"
     FEATURE_REQUEST = "FEATURE_REQUEST"
     SUPPORT_QUESTION = "SUPPORT_QUESTION"

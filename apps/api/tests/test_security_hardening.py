@@ -78,7 +78,7 @@ def _raise_ticket(client: TestClient, world: World, title: str = "Broken"):
         json={
             "title": title,
             "description": "d",
-            "type": "BUG",
+            "request_type": "INCIDENT",
         },
         headers=csrf(client),
     )

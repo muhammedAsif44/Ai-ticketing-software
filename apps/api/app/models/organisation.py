@@ -4,6 +4,7 @@ import uuid
 
 from sqlalchemy import ForeignKey, Index, String, func, text
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
+from sqlalchemy.schema import SchemaItem
 
 from app.models.base import Base, CreatedAt, Timestamps, UUIDPrimaryKey
 from app.models.user import User
@@ -19,7 +20,7 @@ class NamedRecord(UUIDPrimaryKey, Timestamps):
 
     # declared_attr: built once per table, so each gets its own index name.
     @declared_attr.directive
-    def __table_args__(cls) -> tuple[Index]:
+    def __table_args__(cls) -> tuple[SchemaItem, ...]:
         return (
             Index(
                 f"uq_{cls.__tablename__}_name_lower", func.lower(cls.name), unique=True

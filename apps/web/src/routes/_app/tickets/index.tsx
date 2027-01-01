@@ -12,10 +12,12 @@ import { errorMessage } from '@/lib/api/client'
 import {
   getDashboardOptions,
   getOrganisationOptionsOptions,
+  getTicketOptionsOptions,
   listStaffOptions,
   listTicketsOptions,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { can } from '@/lib/auth'
+import { filterItems } from '@/lib/catalogue'
 import { guardPage } from '@/lib/guards'
 import { NONE, optionItems } from '@/lib/organisation'
 import {
@@ -27,7 +29,7 @@ import {
   ticketSearchSchema,
   type TicketView,
 } from '@/lib/ticket-search'
-import { CUSTOMER_STATUS_LABEL, PRIORITIES, PRIORITY_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { CUSTOMER_STATUS_LABEL, LEVEL_LABEL, PRIORITY_ITEMS, REQUEST_TYPE_LABEL, STATUS_LABEL } from '@/lib/tickets'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/_app/tickets/')({
@@ -40,8 +42,14 @@ const ANY = 'any'
 const withAny = (label: string, items: Record<string, string>) => ({ [ANY]: label, ...items })
 const STATUS_ITEMS = withAny(t('Any status'), STATUS_LABEL)
 const CUSTOMER_STATUS_ITEMS = withAny(t('Any status'), CUSTOMER_STATUS_LABEL)
-const PRIORITY_ITEMS = withAny(t('Any priority'), Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]])))
-const TYPE_ITEMS = withAny(t('Any type'), TYPE_LABEL)
+const ANY_PRIORITY_ITEMS = withAny(t('Any priority'), PRIORITY_ITEMS)
+const REQUEST_TYPE_ITEMS = withAny(t('Any request type'), REQUEST_TYPE_LABEL)
+const IMPACT_ITEMS = withAny(t('Any impact'), LEVEL_LABEL)
+const URGENCY_ITEMS = withAny(t('Any urgency'), LEVEL_LABEL)
+/** Choice of the category filter for tickets that have none. */
+const UNCATEGORISED = 'uncategorised'
+/** Filters staff open with More filters. */
+const MORE_FILTERS = ['department_id', 'service_id', 'issue_type_id', 'impact', 'urgency', 'tag'] as const
 
 function TicketsPage() {
   const { user } = Route.useRouteContext()
@@ -50,6 +58,7 @@ function TicketsPage() {
   const staff = user.role !== 'CUSTOMER'
   const tickets = useQuery({ ...listTicketsOptions({ query: ticketQuery(search) }), placeholderData: keepPreviousData })
   const organisation = useQuery({ ...getOrganisationOptionsOptions(), enabled: staff })
+  const choices = useQuery(getTicketOptionsOptions())
   const people = useQuery({ ...listStaffOptions(), enabled: staff })
   const counts = useQuery(getDashboardOptions())
   const canRaise = can(user, 'tickets', 'create')
@@ -64,7 +73,10 @@ function TicketsPage() {
   const pick = (value: string) => (value === ANY ? undefined : value)
   // Phones: filters fold away behind a button so the list starts higher up.
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const activeFilters = [search.status, search.priority, search.type, search.team_id, search.department_id, search.owner_id, search.tag].filter(Boolean).length
+  const { page: _page, view: _view, search: _text, sort: _sort, ...filters } = search
+  const activeFilters = Object.values(filters).filter(Boolean).length
+  const moreActive = MORE_FILTERS.filter((name) => search[name]).length
+  const [moreOpen, setMoreOpen] = useState(moreActive > 0)
 
   const views: [TicketView, string][] = staff
     ? [['all', t('All')], ['open', t('Open')], ['mine', t('My tickets')], ['unassigned', t('Unassigned')], ['overdue', t('Overdue')]]
@@ -82,6 +94,13 @@ function TicketsPage() {
   }
   const teamItems = optionItems(organisation.data?.teams, t('Any team'))
   const departmentItems = optionItems(organisation.data?.departments, t('Any department'))
+  const { [NONE]: anyCategory, ...categories } = filterItems(choices.data?.categories, t('Any category'))
+  const categoryItems = {
+    [NONE]: anyCategory,
+    ...(staff && { [UNCATEGORISED]: t('Not categorised') }),
+    ...categories,
+  }
+  const category = choices.data?.categories.find((c) => c.id === search.category_id)
   const pickId = (value: string) => (value === NONE ? undefined : value)
   const ownerItems = withAny(t('Any owner'), Object.fromEntries((people.data ?? []).map((p) => [p.id, p.full_name])))
 
@@ -157,22 +176,52 @@ function TicketsPage() {
           className={cn('grid grid-cols-2 gap-2 sm:contents', !filtersOpen && 'max-sm:hidden')}
         >
           <FilterSelect label={t('Status')} items={staff ? STATUS_ITEMS : CUSTOMER_STATUS_ITEMS} value={search.status ?? ANY} onChange={(v) => setSearch({ status: pick(v) as TicketSearch['status'] })} />
-          <FilterSelect label={t('Priority')} items={PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
-          <FilterSelect label={t('Type')} items={TYPE_ITEMS} value={search.type ?? ANY} onChange={(v) => setSearch({ type: pick(v) as TicketSearch['type'] })} />
+          <FilterSelect label={t('Priority')} items={ANY_PRIORITY_ITEMS} value={search.priority ?? ANY} onChange={(v) => setSearch({ priority: pick(v) as TicketSearch['priority'] })} />
+          <FilterSelect label={t('Request type')} items={REQUEST_TYPE_ITEMS} value={search.request_type ?? ANY} onChange={(v) => setSearch({ request_type: pick(v) as TicketSearch['request_type'] })} />
+          <FilterSelect
+            label={t('Category')}
+            items={categoryItems}
+            value={search.uncategorised ? UNCATEGORISED : (search.category_id ?? NONE)}
+            onChange={(v) =>
+              setSearch({
+                uncategorised: v === UNCATEGORISED || undefined,
+                category_id: v === UNCATEGORISED ? undefined : pickId(v),
+                subcategory_id: undefined,
+              })
+            }
+          />
+          {category && category.subcategories.length > 0 && (
+            <FilterSelect label={t('Subcategory')} items={filterItems(category.subcategories, t('Any subcategory'))} value={search.subcategory_id ?? NONE} onChange={(v) => setSearch({ subcategory_id: pickId(v) })} />
+          )}
           {staff && (
-            <>
-              <FilterSelect label={t('Team')} items={teamItems} value={search.team_id ?? NONE} onChange={(v) => setSearch({ team_id: pickId(v) })} />
-              <FilterSelect label={t('Department')} items={departmentItems} value={search.department_id ?? NONE} onChange={(v) => setSearch({ department_id: pickId(v) })} />
-            </>
+            <FilterSelect label={t('Team')} items={teamItems} value={search.team_id ?? NONE} onChange={(v) => setSearch({ team_id: pickId(v) })} />
           )}
           {staff && (
             <FilterSelect label={t('Owner')} items={ownerItems} value={search.owner_id ?? ANY} onChange={(v) => setSearch({ owner_id: pick(v) })} />
           )}
           <FilterSelect label={t('Sort')} className="sm:w-44" items={SORT_LABEL} value={search.sort ?? '-updated'} onChange={(v) => setSearch({ sort: v as TicketSearch['sort'] })} />
           {staff && (
-            <div className="col-span-2 sm:w-40">
-              <SearchInput value={search.tag ?? ''} onChange={onTag} label={t('Tag')} />
-            </div>
+            <Button
+              variant="outline"
+              className="col-span-2 sm:col-span-1"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+            >
+              {moreOpen ? t('Fewer filters') : t('More filters')}
+              {!moreOpen && moreActive > 0 && ` (${moreActive})`}
+            </Button>
+          )}
+          {staff && moreOpen && (
+            <>
+              <FilterSelect label={t('Service')} items={filterItems(choices.data?.services, t('Any service'))} value={search.service_id ?? NONE} onChange={(v) => setSearch({ service_id: pickId(v) })} />
+              <FilterSelect label={t('Issue type')} items={filterItems(choices.data?.issue_types, t('Any issue type'))} value={search.issue_type_id ?? NONE} onChange={(v) => setSearch({ issue_type_id: pickId(v) })} />
+              <FilterSelect label={t('Impact')} items={IMPACT_ITEMS} value={search.impact ?? ANY} onChange={(v) => setSearch({ impact: pick(v) as TicketSearch['impact'] })} />
+              <FilterSelect label={t('Urgency')} items={URGENCY_ITEMS} value={search.urgency ?? ANY} onChange={(v) => setSearch({ urgency: pick(v) as TicketSearch['urgency'] })} />
+              <FilterSelect label={t('Department')} items={departmentItems} value={search.department_id ?? NONE} onChange={(v) => setSearch({ department_id: pickId(v) })} />
+              <div className="sm:w-40">
+                <SearchInput value={search.tag ?? ''} onChange={onTag} label={t('Tag')} />
+              </div>
+            </>
           )}
           {hasFilters(search) && (
             <Button

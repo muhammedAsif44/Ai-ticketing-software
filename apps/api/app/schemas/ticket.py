@@ -4,7 +4,15 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.models.enums import TicketPriority, TicketSource, TicketStatus, TicketType
+from app.models.enums import (
+    Level,
+    RequestType,
+    TicketPriority,
+    TicketSource,
+    TicketStatus,
+)
+from app.schemas.catalogue import CatalogueRef
+from app.schemas.tag import Tags
 from app.schemas.text import OneLine
 
 Title = Annotated[
@@ -15,10 +23,6 @@ Title = Annotated[
 Description = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)
 ]
-TagName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)
-]
-Tags = Annotated[list[TagName], Field(max_length=10)]
 
 
 class TicketSummary(BaseModel):
@@ -27,7 +31,7 @@ class TicketSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
-    # Read from Ticket.display_number, shown as "TKT-1001".
+    # Read from Ticket.display_number, shown as "IT-2026-1001".
     number: str = Field(validation_alias="display_number")
     title: str
     status: TicketStatus
@@ -50,7 +54,9 @@ class TicketListItem(BaseModel):
     title: str
     status: TicketStatus
     priority: TicketPriority
-    type: TicketType
+    request_type: RequestType
+    # Empty: not categorised.
+    category: CatalogueRef | None
     team_name: str | None
     department_name: str | None
     requester_name: str
@@ -110,13 +116,32 @@ class ReopenRequest(BaseModel):
     ] = None
 
 
+class Triage(BaseModel):
+    """How staff judged the ticket, and where its priority comes from."""
+
+    # Both empty on tickets older than the priority matrix.
+    impact: Level | None
+    urgency: Level | None
+    # What the matrix gives for them now.
+    matrix_priority: TicketPriority | None
+    # True: someone set the priority by hand, for this reason.
+    overridden: bool
+    reason: str | None
+
+
 class TicketDetail(BaseModel):
     id: uuid.UUID
     number: str
     title: str
     description: str
-    type: TicketType
+    request_type: RequestType
+    category: CatalogueRef | None
+    subcategory: CatalogueRef | None
+    service: CatalogueRef | None
+    issue_type: CatalogueRef | None
     priority: TicketPriority
+    # Staff only. Empty for requesters.
+    triage: Triage | None
     status: TicketStatus
     source: TicketSource
     team: NamedRef | None
@@ -140,28 +165,39 @@ class TicketDetail(BaseModel):
     rating: RatingOut | None
 
 
-class TicketCreate(BaseModel):
+class ClassificationIn(BaseModel):
+    """What a ticket is about. On an edit, only the fields sent are changed;
+    null clears a category, subcategory, service or issue type."""
+
+    request_type: RequestType | None = None
+    category_id: uuid.UUID | None = None
+    subcategory_id: uuid.UUID | None = None
+    service_id: uuid.UUID | None = None
+    # Only for incidents.
+    issue_type_id: uuid.UUID | None = None
+    # Staff only. The server works out the priority from these two.
+    impact: Level | None = None
+    urgency: Level | None = None
+
+
+class TicketCreate(ClassificationIn):
     title: Title
     description: Description
-    type: TicketType
+    request_type: RequestType  # pyright: ignore[reportIncompatibleVariableOverride, reportGeneralTypeIssues]
     # Left out: the requester's own department and location.
     department_id: uuid.UUID | None = None
     location_id: uuid.UUID | None = None
     # Staff only: the person the ticket is for. Left out: yourself.
     requester_id: uuid.UUID | None = None
-    # Staff only. Requesters' tickets start as MEDIUM.
-    priority: TicketPriority | None = None
     # Staff only.
     tags: Tags = []
 
 
-class TicketUpdate(BaseModel):
+class TicketUpdate(ClassificationIn):
     """Only the fields that are sent are changed. tags replaces the list."""
 
     title: Title | None = None
     description: Description | None = None
-    type: TicketType | None = None
-    priority: TicketPriority | None = None
     tags: Tags | None = None
     # Send null to clear.
     department_id: uuid.UUID | None = None
@@ -175,6 +211,13 @@ class AssignRequest(BaseModel):
     team_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None
     helper_ids: Annotated[list[uuid.UUID], Field(max_length=20)] = []
+
+
+class PriorityOverride(BaseModel):
+    priority: TicketPriority
+    reason: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
+    ]
 
 
 class StatusChange(BaseModel):

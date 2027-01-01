@@ -1,6 +1,6 @@
 import { t, formatList, locale } from '@/lib/i18n'
 import { toast } from 'sonner'
-import type { TicketPriority, TicketSource, TicketStatus, TicketType } from '@/lib/api/gen'
+import type { Level, RequestType, TicketPriority, TicketSource, TicketStatus } from '@/lib/api/gen'
 
 /** Anything with a status and a due date: a list row or a full ticket. */
 type Timed = { status: TicketStatus; due_at: string | null }
@@ -39,10 +39,22 @@ export const PRIORITY_LABEL: Record<TicketPriority, string> = {
 /** Highest first, the order drop-downs and settings use. */
 export const PRIORITIES: readonly TicketPriority[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 
-export const TYPE_LABEL: Record<TicketType, string> = {
-  BUG: t('Bug'),
-  FEATURE_REQUEST: t('Feature request'),
-  SUPPORT_QUESTION: t('Question'),
+/** For drop-downs, highest first. */
+export const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]]))
+
+/** Impact and urgency. */
+export const LEVEL_LABEL: Record<Level, string> = {
+  HIGH: t('High'),
+  MEDIUM: t('Medium'),
+  LOW: t('Low'),
+}
+
+export const LEVELS: readonly Level[] = ['HIGH', 'MEDIUM', 'LOW']
+
+export const REQUEST_TYPE_LABEL: Record<RequestType, string> = {
+  INCIDENT: t('Incident'),
+  SERVICE_REQUEST: t('Service request'),
+  QUESTION: t('Question'),
 }
 
 export const SOURCE_LABEL: Record<TicketSource, string> = {

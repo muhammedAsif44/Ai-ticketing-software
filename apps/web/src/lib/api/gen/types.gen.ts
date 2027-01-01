@@ -96,6 +96,148 @@ export type BodyAddMessage = {
 };
 
 /**
+ * CatalogueEntryCreate
+ */
+export type CatalogueEntryCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Ar
+     */
+    name_ar: string;
+    /**
+     * Sort Order
+     */
+    sort_order?: number;
+};
+
+/**
+ * CatalogueEntryOut
+ */
+export type CatalogueEntryOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Ar
+     */
+    name_ar: string;
+    /**
+     * Sort Order
+     */
+    sort_order: number;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Tickets
+     */
+    tickets: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * CatalogueEntryUpdate
+ */
+export type CatalogueEntryUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean | null;
+    /**
+     * Name Ar
+     */
+    name_ar?: string | null;
+    /**
+     * Sort Order
+     */
+    sort_order?: number | null;
+};
+
+/**
+ * CatalogueOption
+ */
+export type CatalogueOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Ar
+     */
+    name_ar: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+};
+
+/**
+ * CatalogueRef
+ *
+ * An entry in both languages. The screen picks the one to show.
+ */
+export type CatalogueRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Ar
+     */
+    name_ar: string;
+};
+
+/**
+ * CategoryOption
+ */
+export type CategoryOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Name Ar
+     */
+    name_ar: string;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Subcategories
+     */
+    subcategories: Array<CatalogueOption>;
+};
+
+/**
  * CurrentUser
  */
 export type CurrentUser = {
@@ -280,6 +422,13 @@ export type InviteRequest = {
 };
 
 /**
+ * Level
+ *
+ * How big the impact is, or how urgent the ticket is.
+ */
+export type Level = 'HIGH' | 'MEDIUM' | 'LOW';
+
+/**
  * LoginRequest
  */
 export type LoginRequest = {
@@ -291,6 +440,15 @@ export type LoginRequest = {
      * Password
      */
     password: string;
+};
+
+/**
+ * MatrixCell
+ */
+export type MatrixCell = {
+    impact: Level;
+    urgency: Level;
+    priority: TicketPriority;
 };
 
 /**
@@ -357,7 +515,7 @@ export type ModuleOut = {
     /**
      * Key
      */
-    key: 'tickets' | 'internal_notes' | 'organisation' | 'users' | 'roles' | 'settings';
+    key: 'tickets' | 'internal_notes' | 'organisation' | 'ticket_setup' | 'users' | 'roles' | 'settings';
     /**
      * Label
      */
@@ -467,6 +625,28 @@ export type OrganisationOptions = {
 };
 
 /**
+ * Page[CatalogueEntryOut]
+ */
+export type PageCatalogueEntryOut = {
+    /**
+     * Items
+     */
+    items: Array<CatalogueEntryOut>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+};
+
+/**
  * Page[EntryOut]
  */
 export type PageEntryOut = {
@@ -474,6 +654,28 @@ export type PageEntryOut = {
      * Items
      */
     items: Array<EntryOut>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+};
+
+/**
+ * Page[TagOut]
+ */
+export type PageTagOut = {
+    /**
+     * Items
+     */
+    items: Array<TagOut>;
     /**
      * Total
      */
@@ -614,6 +816,29 @@ export type PresenceOut = {
 };
 
 /**
+ * PriorityMatrix
+ *
+ * The priority for each impact and urgency. Always all nine cells.
+ */
+export type PriorityMatrix = {
+    /**
+     * Cells
+     */
+    cells: Array<MatrixCell>;
+};
+
+/**
+ * PriorityOverride
+ */
+export type PriorityOverride = {
+    priority: TicketPriority;
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+/**
  * PriorityTarget
  */
 export type PriorityTarget = {
@@ -665,6 +890,11 @@ export type ReopenRequest = {
      */
     reason?: string | null;
 };
+
+/**
+ * RequestType
+ */
+export type RequestType = 'INCIDENT' | 'SERVICE_REQUEST' | 'QUESTION';
 
 /**
  * RoleCreate
@@ -851,6 +1081,44 @@ export type StatusChange = {
 };
 
 /**
+ * TagIn
+ */
+export type TagIn = {
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * TagMerge
+ */
+export type TagMerge = {
+    /**
+     * Target Id
+     */
+    target_id: string;
+};
+
+/**
+ * TagOut
+ */
+export type TagOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Tickets
+     */
+    tickets: number;
+};
+
+/**
  * TeamCreate
  */
 export type TeamCreate = {
@@ -1004,6 +1272,25 @@ export type TicketCounts = {
  * TicketCreate
  */
 export type TicketCreate = {
+    request_type: RequestType;
+    /**
+     * Category Id
+     */
+    category_id?: string | null;
+    /**
+     * Subcategory Id
+     */
+    subcategory_id?: string | null;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Issue Type Id
+     */
+    issue_type_id?: string | null;
+    impact?: Level | null;
+    urgency?: Level | null;
     /**
      * Title
      */
@@ -1012,7 +1299,6 @@ export type TicketCreate = {
      * Description
      */
     description: string;
-    type: TicketType;
     /**
      * Department Id
      */
@@ -1025,7 +1311,6 @@ export type TicketCreate = {
      * Requester Id
      */
     requester_id?: string | null;
-    priority?: TicketPriority | null;
     /**
      * Tags
      */
@@ -1052,8 +1337,13 @@ export type TicketDetail = {
      * Description
      */
     description: string;
-    type: TicketType;
+    request_type: RequestType;
+    category: CatalogueRef | null;
+    subcategory: CatalogueRef | null;
+    service: CatalogueRef | null;
+    issue_type: CatalogueRef | null;
     priority: TicketPriority;
+    triage: Triage | null;
     status: TicketStatus;
     source: TicketSource;
     team: NamedRef | null;
@@ -1125,7 +1415,8 @@ export type TicketListItem = {
     title: string;
     status: TicketStatus;
     priority: TicketPriority;
-    type: TicketType;
+    request_type: RequestType;
+    category: CatalogueRef | null;
     /**
      * Team Name
      */
@@ -1155,6 +1446,26 @@ export type TicketListItem = {
      * Is Overdue
      */
     is_overdue: boolean;
+};
+
+/**
+ * TicketOptions
+ *
+ * Choices for ticket forms and filters. Requesters get active ones only.
+ */
+export type TicketOptions = {
+    /**
+     * Categories
+     */
+    categories: Array<CategoryOption>;
+    /**
+     * Services
+     */
+    services: Array<CatalogueOption>;
+    /**
+     * Issue Types
+     */
+    issue_types: Array<CatalogueOption>;
 };
 
 /**
@@ -1227,16 +1538,30 @@ export type TicketSource = 'PORTAL' | 'EMAIL' | 'MANUAL';
 export type TicketStatus = 'NEW' | 'ASSIGNED' | 'IN_PROGRESS' | 'WAITING_CUSTOMER' | 'RESOLVED' | 'CLOSED';
 
 /**
- * TicketType
- */
-export type TicketType = 'BUG' | 'FEATURE_REQUEST' | 'SUPPORT_QUESTION';
-
-/**
  * TicketUpdate
  *
  * Only the fields that are sent are changed. tags replaces the list.
  */
 export type TicketUpdate = {
+    request_type?: RequestType | null;
+    /**
+     * Category Id
+     */
+    category_id?: string | null;
+    /**
+     * Subcategory Id
+     */
+    subcategory_id?: string | null;
+    /**
+     * Service Id
+     */
+    service_id?: string | null;
+    /**
+     * Issue Type Id
+     */
+    issue_type_id?: string | null;
+    impact?: Level | null;
+    urgency?: Level | null;
     /**
      * Title
      */
@@ -1245,8 +1570,6 @@ export type TicketUpdate = {
      * Description
      */
     description?: string | null;
-    type?: TicketType | null;
-    priority?: TicketPriority | null;
     /**
      * Tags
      */
@@ -1259,6 +1582,25 @@ export type TicketUpdate = {
      * Location Id
      */
     location_id?: string | null;
+};
+
+/**
+ * Triage
+ *
+ * How staff judged the ticket, and where its priority comes from.
+ */
+export type Triage = {
+    impact: Level | null;
+    urgency: Level | null;
+    matrix_priority: TicketPriority | null;
+    /**
+     * Overridden
+     */
+    overridden: boolean;
+    /**
+     * Reason
+     */
+    reason: string | null;
 };
 
 /**
@@ -2351,9 +2693,37 @@ export type ListTicketsData = {
          */
         priority?: Array<TicketPriority> | null;
         /**
-         * Type
+         * Request Type
          */
-        type?: Array<TicketType> | null;
+        request_type?: Array<RequestType> | null;
+        /**
+         * Category Id
+         */
+        category_id?: string | null;
+        /**
+         * Uncategorised
+         */
+        uncategorised?: boolean;
+        /**
+         * Subcategory Id
+         */
+        subcategory_id?: string | null;
+        /**
+         * Service Id
+         */
+        service_id?: string | null;
+        /**
+         * Issue Type Id
+         */
+        issue_type_id?: string | null;
+        /**
+         * Impact
+         */
+        impact?: Level | null;
+        /**
+         * Urgency
+         */
+        urgency?: Level | null;
         /**
          * Team Id
          */
@@ -2554,6 +2924,82 @@ export type UpdateTicketResponses = {
 };
 
 export type UpdateTicketResponse = UpdateTicketResponses[keyof UpdateTicketResponses];
+
+export type ClearPriorityOverrideData = {
+    body?: never;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/priority';
+};
+
+export type ClearPriorityOverrideErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ClearPriorityOverrideError = ClearPriorityOverrideErrors[keyof ClearPriorityOverrideErrors];
+
+export type ClearPriorityOverrideResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type ClearPriorityOverrideResponse = ClearPriorityOverrideResponses[keyof ClearPriorityOverrideResponses];
+
+export type OverridePriorityData = {
+    body: PriorityOverride;
+    path: {
+        /**
+         * Ticket Id
+         */
+        ticket_id: string;
+    };
+    query?: never;
+    url: '/api/tickets/{ticket_id}/priority';
+};
+
+export type OverridePriorityErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OverridePriorityError = OverridePriorityErrors[keyof OverridePriorityErrors];
+
+export type OverridePriorityResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketDetail;
+};
+
+export type OverridePriorityResponse = OverridePriorityResponses[keyof OverridePriorityResponses];
 
 export type AssignTicketData = {
     body: AssignRequest;
@@ -2921,6 +3367,764 @@ export type RateTicketResponses = {
 
 export type RateTicketResponse = RateTicketResponses[keyof RateTicketResponses];
 
+export type DeleteCategoryData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/categories/{entry_id}';
+};
+
+export type DeleteCategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteCategoryError = DeleteCategoryErrors[keyof DeleteCategoryErrors];
+
+export type DeleteCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteCategoryResponse = DeleteCategoryResponses[keyof DeleteCategoryResponses];
+
+export type GetCategoryData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/categories/{entry_id}';
+};
+
+export type GetCategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetCategoryError = GetCategoryErrors[keyof GetCategoryErrors];
+
+export type GetCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type GetCategoryResponse = GetCategoryResponses[keyof GetCategoryResponses];
+
+export type UpdateCategoryData = {
+    body: CatalogueEntryUpdate;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/categories/{entry_id}';
+};
+
+export type UpdateCategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateCategoryError = UpdateCategoryErrors[keyof UpdateCategoryErrors];
+
+export type UpdateCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type UpdateCategoryResponse = UpdateCategoryResponses[keyof UpdateCategoryResponses];
+
+export type ListCategoriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/categories';
+};
+
+export type ListCategoriesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCategoriesError = ListCategoriesErrors[keyof ListCategoriesErrors];
+
+export type ListCategoriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCatalogueEntryOut;
+};
+
+export type ListCategoriesResponse = ListCategoriesResponses[keyof ListCategoriesResponses];
+
+export type CreateCategoryData = {
+    body: CatalogueEntryCreate;
+    path?: never;
+    query?: never;
+    url: '/api/categories';
+};
+
+export type CreateCategoryErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCategoryError = CreateCategoryErrors[keyof CreateCategoryErrors];
+
+export type CreateCategoryResponses = {
+    /**
+     * Successful Response
+     */
+    201: CatalogueEntryOut;
+};
+
+export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategoryResponses];
+
+export type ListSubcategoriesData = {
+    body?: never;
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/categories/{category_id}/subcategories';
+};
+
+export type ListSubcategoriesErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSubcategoriesError = ListSubcategoriesErrors[keyof ListSubcategoriesErrors];
+
+export type ListSubcategoriesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCatalogueEntryOut;
+};
+
+export type ListSubcategoriesResponse = ListSubcategoriesResponses[keyof ListSubcategoriesResponses];
+
+export type CreateSubcategoryData = {
+    body: CatalogueEntryCreate;
+    path: {
+        /**
+         * Category Id
+         */
+        category_id: string;
+    };
+    query?: never;
+    url: '/api/categories/{category_id}/subcategories';
+};
+
+export type CreateSubcategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateSubcategoryError = CreateSubcategoryErrors[keyof CreateSubcategoryErrors];
+
+export type CreateSubcategoryResponses = {
+    /**
+     * Successful Response
+     */
+    201: CatalogueEntryOut;
+};
+
+export type CreateSubcategoryResponse = CreateSubcategoryResponses[keyof CreateSubcategoryResponses];
+
+export type DeleteSubcategoryData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/subcategories/{entry_id}';
+};
+
+export type DeleteSubcategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteSubcategoryError = DeleteSubcategoryErrors[keyof DeleteSubcategoryErrors];
+
+export type DeleteSubcategoryResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSubcategoryResponse = DeleteSubcategoryResponses[keyof DeleteSubcategoryResponses];
+
+export type GetSubcategoryData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/subcategories/{entry_id}';
+};
+
+export type GetSubcategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSubcategoryError = GetSubcategoryErrors[keyof GetSubcategoryErrors];
+
+export type GetSubcategoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type GetSubcategoryResponse = GetSubcategoryResponses[keyof GetSubcategoryResponses];
+
+export type UpdateSubcategoryData = {
+    body: CatalogueEntryUpdate;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/subcategories/{entry_id}';
+};
+
+export type UpdateSubcategoryErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateSubcategoryError = UpdateSubcategoryErrors[keyof UpdateSubcategoryErrors];
+
+export type UpdateSubcategoryResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type UpdateSubcategoryResponse = UpdateSubcategoryResponses[keyof UpdateSubcategoryResponses];
+
+export type DeleteServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/services/{entry_id}';
+};
+
+export type DeleteServiceErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteServiceError = DeleteServiceErrors[keyof DeleteServiceErrors];
+
+export type DeleteServiceResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteServiceResponse = DeleteServiceResponses[keyof DeleteServiceResponses];
+
+export type GetServiceData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/services/{entry_id}';
+};
+
+export type GetServiceErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetServiceError = GetServiceErrors[keyof GetServiceErrors];
+
+export type GetServiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type GetServiceResponse = GetServiceResponses[keyof GetServiceResponses];
+
+export type UpdateServiceData = {
+    body: CatalogueEntryUpdate;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/services/{entry_id}';
+};
+
+export type UpdateServiceErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateServiceError = UpdateServiceErrors[keyof UpdateServiceErrors];
+
+export type UpdateServiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type UpdateServiceResponse = UpdateServiceResponses[keyof UpdateServiceResponses];
+
+export type ListServicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/services';
+};
+
+export type ListServicesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListServicesError = ListServicesErrors[keyof ListServicesErrors];
+
+export type ListServicesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCatalogueEntryOut;
+};
+
+export type ListServicesResponse = ListServicesResponses[keyof ListServicesResponses];
+
+export type CreateServiceData = {
+    body: CatalogueEntryCreate;
+    path?: never;
+    query?: never;
+    url: '/api/services';
+};
+
+export type CreateServiceErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateServiceError = CreateServiceErrors[keyof CreateServiceErrors];
+
+export type CreateServiceResponses = {
+    /**
+     * Successful Response
+     */
+    201: CatalogueEntryOut;
+};
+
+export type CreateServiceResponse = CreateServiceResponses[keyof CreateServiceResponses];
+
+export type DeleteIssueTypeData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/issue-types/{entry_id}';
+};
+
+export type DeleteIssueTypeErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteIssueTypeError = DeleteIssueTypeErrors[keyof DeleteIssueTypeErrors];
+
+export type DeleteIssueTypeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteIssueTypeResponse = DeleteIssueTypeResponses[keyof DeleteIssueTypeResponses];
+
+export type GetIssueTypeData = {
+    body?: never;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/issue-types/{entry_id}';
+};
+
+export type GetIssueTypeErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetIssueTypeError = GetIssueTypeErrors[keyof GetIssueTypeErrors];
+
+export type GetIssueTypeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type GetIssueTypeResponse = GetIssueTypeResponses[keyof GetIssueTypeResponses];
+
+export type UpdateIssueTypeData = {
+    body: CatalogueEntryUpdate;
+    path: {
+        /**
+         * Entry Id
+         */
+        entry_id: string;
+    };
+    query?: never;
+    url: '/api/issue-types/{entry_id}';
+};
+
+export type UpdateIssueTypeErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateIssueTypeError = UpdateIssueTypeErrors[keyof UpdateIssueTypeErrors];
+
+export type UpdateIssueTypeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CatalogueEntryOut;
+};
+
+export type UpdateIssueTypeResponse = UpdateIssueTypeResponses[keyof UpdateIssueTypeResponses];
+
+export type ListIssueTypesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/issue-types';
+};
+
+export type ListIssueTypesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListIssueTypesError = ListIssueTypesErrors[keyof ListIssueTypesErrors];
+
+export type ListIssueTypesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageCatalogueEntryOut;
+};
+
+export type ListIssueTypesResponse = ListIssueTypesResponses[keyof ListIssueTypesResponses];
+
+export type CreateIssueTypeData = {
+    body: CatalogueEntryCreate;
+    path?: never;
+    query?: never;
+    url: '/api/issue-types';
+};
+
+export type CreateIssueTypeErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateIssueTypeError = CreateIssueTypeErrors[keyof CreateIssueTypeErrors];
+
+export type CreateIssueTypeResponses = {
+    /**
+     * Successful Response
+     */
+    201: CatalogueEntryOut;
+};
+
+export type CreateIssueTypeResponse = CreateIssueTypeResponses[keyof CreateIssueTypeResponses];
+
+export type GetTicketOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ticket-options';
+};
+
+export type GetTicketOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TicketOptions;
+};
+
+export type GetTicketOptionsResponse = GetTicketOptionsResponses[keyof GetTicketOptionsResponses];
+
 export type ListTagsData = {
     body?: never;
     path?: never;
@@ -2952,6 +4156,187 @@ export type ListTagsResponses = {
 };
 
 export type ListTagsResponse = ListTagsResponses[keyof ListTagsResponses];
+
+export type CreateTagData = {
+    body: TagIn;
+    path?: never;
+    query?: never;
+    url: '/api/tags';
+};
+
+export type CreateTagErrors = {
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTagError = CreateTagErrors[keyof CreateTagErrors];
+
+export type CreateTagResponses = {
+    /**
+     * Successful Response
+     */
+    201: TagOut;
+};
+
+export type CreateTagResponse = CreateTagResponses[keyof CreateTagResponses];
+
+export type ListTagUsageData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Page Size
+         */
+        page_size?: number;
+        /**
+         * Search
+         */
+        search?: string;
+        /**
+         * Status
+         */
+        status?: 'active' | 'inactive' | 'all';
+    };
+    url: '/api/tags/usage';
+};
+
+export type ListTagUsageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListTagUsageError = ListTagUsageErrors[keyof ListTagUsageErrors];
+
+export type ListTagUsageResponses = {
+    /**
+     * Successful Response
+     */
+    200: PageTagOut;
+};
+
+export type ListTagUsageResponse = ListTagUsageResponses[keyof ListTagUsageResponses];
+
+export type DeleteTagData = {
+    body?: never;
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/tags/{tag_id}';
+};
+
+export type DeleteTagErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteTagError = DeleteTagErrors[keyof DeleteTagErrors];
+
+export type DeleteTagResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteTagResponse = DeleteTagResponses[keyof DeleteTagResponses];
+
+export type RenameTagData = {
+    body: TagIn;
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/tags/{tag_id}';
+};
+
+export type RenameTagErrors = {
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RenameTagError = RenameTagErrors[keyof RenameTagErrors];
+
+export type RenameTagResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagOut;
+};
+
+export type RenameTagResponse = RenameTagResponses[keyof RenameTagResponses];
+
+export type MergeTagData = {
+    body: TagMerge;
+    path: {
+        /**
+         * Tag Id
+         */
+        tag_id: string;
+    };
+    query?: never;
+    url: '/api/tags/{tag_id}/merge';
+};
+
+export type MergeTagErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MergeTagError = MergeTagErrors[keyof MergeTagErrors];
+
+export type MergeTagResponses = {
+    /**
+     * Successful Response
+     */
+    200: TagOut;
+};
+
+export type MergeTagResponse = MergeTagResponses[keyof MergeTagResponses];
 
 export type GetDashboardData = {
     body?: never;
@@ -3460,3 +4845,44 @@ export type UpdateTicketRulesResponses = {
 };
 
 export type UpdateTicketRulesResponse = UpdateTicketRulesResponses[keyof UpdateTicketRulesResponses];
+
+export type GetPriorityMatrixData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/settings/priority-matrix';
+};
+
+export type GetPriorityMatrixResponses = {
+    /**
+     * Successful Response
+     */
+    200: PriorityMatrix;
+};
+
+export type GetPriorityMatrixResponse = GetPriorityMatrixResponses[keyof GetPriorityMatrixResponses];
+
+export type UpdatePriorityMatrixData = {
+    body: PriorityMatrix;
+    path?: never;
+    query?: never;
+    url: '/api/settings/priority-matrix';
+};
+
+export type UpdatePriorityMatrixErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdatePriorityMatrixError = UpdatePriorityMatrixErrors[keyof UpdatePriorityMatrixErrors];
+
+export type UpdatePriorityMatrixResponses = {
+    /**
+     * Successful Response
+     */
+    200: PriorityMatrix;
+};
+
+export type UpdatePriorityMatrixResponse = UpdatePriorityMatrixResponses[keyof UpdatePriorityMatrixResponses];

@@ -11,7 +11,8 @@ from sqlalchemy import event, insert
 from sqlalchemy.orm import Session
 
 from app.models import Tag, Ticket
-from app.models.enums import TicketPriority, TicketSource, TicketStatus, TicketType
+from app.models.enums import RequestType, TicketPriority, TicketSource, TicketStatus
+from app.models.ticket import OLD_TYPE
 from tests.auth_helpers import World, login
 from tests.ticket_helpers import make_ticket
 
@@ -39,7 +40,7 @@ def three(db: Session, world: World) -> dict[str, Ticket]:
     crash.tags = [Tag(name="android")]
     slow = make_ticket(db, world, status=S.NEW, owner=None, title="Report is slow")
     slow.priority = TicketPriority.LOW
-    slow.type = TicketType.FEATURE_REQUEST
+    slow.request_type = RequestType.SERVICE_REQUEST
     slow.due_at = datetime.now(UTC) - timedelta(hours=2)
     done = make_ticket(
         db, world, status=S.RESOLVED, owner=world.admin, title="Old login issue"
@@ -56,7 +57,7 @@ def test_filters(client: TestClient, world: World, three: dict[str, Ticket]) -> 
     both = set(_titles(client, status=["NEW", "RESOLVED"]))
     assert both == {"Report is slow", "Old login issue", *world_titles}
     assert _titles(client, priority="CRITICAL") == ["App crashes on start"]
-    assert _titles(client, type="FEATURE_REQUEST") == ["Report is slow"]
+    assert _titles(client, request_type="SERVICE_REQUEST") == ["Report is slow"]
     assert _titles(client, tag="ANDROID") == ["App crashes on start"]
     assert _titles(client, owner_id=str(world.admin.id)) == ["Old login issue"]
     team_b = str(world.team_b.id)
@@ -187,7 +188,8 @@ def test_lists_stay_quick_with_10000_tickets(
         {
             "title": f"Sample {i} {'payment' if i % 7 == 0 else 'login'} problem",
             "description": "Sample ticket text for the speed test.",
-            "type": TicketType.BUG,
+            "type": OLD_TYPE[RequestType.INCIDENT],
+            "request_type": RequestType.INCIDENT,
             "priority": list(TicketPriority)[i % 4],
             "status": list(TicketStatus)[i % 6],
             "source": TicketSource.PORTAL,

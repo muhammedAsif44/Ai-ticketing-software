@@ -16,6 +16,7 @@ from app.core.monitoring import init_sentry
 from app.core.security_headers import security_headers
 from app.routers import (
     auth,
+    catalogue,
     dashboard,
     directory,
     health,
@@ -62,6 +63,11 @@ def create_app(config: Settings) -> FastAPI:
     api.include_router(directory.teams)
     api.include_router(directory.options)
     api.include_router(tickets.router)
+    api.include_router(catalogue.categories)
+    api.include_router(catalogue.subcategories)
+    api.include_router(catalogue.services)
+    api.include_router(catalogue.issue_types)
+    api.include_router(catalogue.options)
     api.include_router(tags.router)
     api.include_router(dashboard.router)
     api.include_router(messages.router)

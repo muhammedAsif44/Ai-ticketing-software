@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddTeamMemberData, AddTeamMemberErrors, AddTeamMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, ConfirmFixedData, ConfirmFixedErrors, ConfirmFixedResponses, CreateDepartmentData, CreateDepartmentErrors, CreateDepartmentResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateTeamData, CreateTeamErrors, CreateTeamResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetDashboardData, GetDashboardResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetOrganisationOptionsData, GetOrganisationOptionsResponses, GetTeamData, GetTeamErrors, GetTeamResponses, GetTicketData, GetTicketErrors, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListDepartmentsData, ListDepartmentsErrors, ListDepartmentsResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListRequestersData, ListRequestersErrors, ListRequestersResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTeamsData, ListTeamsErrors, ListTeamsResponses, ListTicketsData, ListTicketsErrors, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsReadData, MarkAllNotificationsReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, MeData, MeResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RateTicketData, RateTicketErrors, RateTicketResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveTeamMemberData, RemoveTeamMemberErrors, RemoveTeamMemberResponses, ReopenTicketData, ReopenTicketErrors, ReopenTicketResponses, UpdateDepartmentData, UpdateDepartmentErrors, UpdateDepartmentResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateTeamData, UpdateTeamErrors, UpdateTeamResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
+import type { AddMessageData, AddMessageErrors, AddMessageResponses, AddTeamMemberData, AddTeamMemberErrors, AddTeamMemberResponses, AssignTicketData, AssignTicketErrors, AssignTicketResponses, ChangeStatusData, ChangeStatusErrors, ChangeStatusResponses, ClearPriorityOverrideData, ClearPriorityOverrideErrors, ClearPriorityOverrideResponses, ConfirmFixedData, ConfirmFixedErrors, ConfirmFixedResponses, CreateCategoryData, CreateCategoryErrors, CreateCategoryResponses, CreateDepartmentData, CreateDepartmentErrors, CreateDepartmentResponses, CreateIssueTypeData, CreateIssueTypeErrors, CreateIssueTypeResponses, CreateLocationData, CreateLocationErrors, CreateLocationResponses, CreateRoleData, CreateRoleErrors, CreateRoleResponses, CreateSavedReplyData, CreateSavedReplyErrors, CreateSavedReplyResponses, CreateServiceData, CreateServiceErrors, CreateServiceResponses, CreateSubcategoryData, CreateSubcategoryErrors, CreateSubcategoryResponses, CreateTagData, CreateTagErrors, CreateTagResponses, CreateTeamData, CreateTeamErrors, CreateTeamResponses, CreateTicketData, CreateTicketErrors, CreateTicketResponses, DeleteCategoryData, DeleteCategoryErrors, DeleteCategoryResponses, DeleteIssueTypeData, DeleteIssueTypeErrors, DeleteIssueTypeResponses, DeleteRoleData, DeleteRoleErrors, DeleteRoleResponses, DeleteSavedReplyData, DeleteSavedReplyErrors, DeleteSavedReplyResponses, DeleteServiceData, DeleteServiceErrors, DeleteServiceResponses, DeleteSubcategoryData, DeleteSubcategoryErrors, DeleteSubcategoryResponses, DeleteTagData, DeleteTagErrors, DeleteTagResponses, GetAttachmentLinkData, GetAttachmentLinkErrors, GetAttachmentLinkResponses, GetCategoryData, GetCategoryErrors, GetCategoryResponses, GetDashboardData, GetDashboardResponses, GetHistoryData, GetHistoryErrors, GetHistoryResponses, GetIssueTypeData, GetIssueTypeErrors, GetIssueTypeResponses, GetOrganisationOptionsData, GetOrganisationOptionsResponses, GetPriorityMatrixData, GetPriorityMatrixResponses, GetServiceData, GetServiceErrors, GetServiceResponses, GetSubcategoryData, GetSubcategoryErrors, GetSubcategoryResponses, GetTeamData, GetTeamErrors, GetTeamResponses, GetTicketData, GetTicketErrors, GetTicketOptionsData, GetTicketOptionsResponses, GetTicketResponses, GetTicketRulesData, GetTicketRulesResponses, HealthData, HealthErrors, HealthResponses, HeartbeatData, HeartbeatErrors, HeartbeatResponses, InviteAcceptData, InviteAcceptErrors, InviteAcceptResponses, InviteData, InviteErrors, InviteResponses, LeaveTicketData, LeaveTicketErrors, LeaveTicketResponses, ListAssignableData, ListAssignableErrors, ListAssignableResponses, ListCategoriesData, ListCategoriesErrors, ListCategoriesResponses, ListDepartmentsData, ListDepartmentsErrors, ListDepartmentsResponses, ListIssueTypesData, ListIssueTypesErrors, ListIssueTypesResponses, ListLocationsData, ListLocationsErrors, ListLocationsResponses, ListMentionableData, ListMentionableErrors, ListMentionableResponses, ListMergeCandidatesData, ListMergeCandidatesErrors, ListMergeCandidatesResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListRequestersData, ListRequestersErrors, ListRequestersResponses, ListRoleOptionsData, ListRoleOptionsResponses, ListRolesData, ListRolesResponses, ListSavedRepliesData, ListSavedRepliesErrors, ListSavedRepliesResponses, ListServicesData, ListServicesErrors, ListServicesResponses, ListStaffData, ListStaffErrors, ListStaffResponses, ListSubcategoriesData, ListSubcategoriesErrors, ListSubcategoriesResponses, ListTagsData, ListTagsErrors, ListTagsResponses, ListTagUsageData, ListTagUsageErrors, ListTagUsageResponses, ListTeamsData, ListTeamsErrors, ListTeamsResponses, ListTicketsData, ListTicketsErrors, ListTicketsResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkAllNotificationsReadData, MarkAllNotificationsReadResponses, MarkNotificationReadData, MarkNotificationReadErrors, MarkNotificationReadResponses, MeData, MeResponses, MergeTagData, MergeTagErrors, MergeTagResponses, MergeTicketData, MergeTicketErrors, MergeTicketResponses, OverridePriorityData, OverridePriorityErrors, OverridePriorityResponses, PasswordResetConfirmData, PasswordResetConfirmErrors, PasswordResetConfirmResponses, PasswordResetRequestData, PasswordResetRequestErrors, PasswordResetRequestResponses, RateTicketData, RateTicketErrors, RateTicketResponses, RefreshData, RefreshErrors, RefreshResponses, RemoveTeamMemberData, RemoveTeamMemberErrors, RemoveTeamMemberResponses, RenameTagData, RenameTagErrors, RenameTagResponses, ReopenTicketData, ReopenTicketErrors, ReopenTicketResponses, UpdateCategoryData, UpdateCategoryErrors, UpdateCategoryResponses, UpdateDepartmentData, UpdateDepartmentErrors, UpdateDepartmentResponses, UpdateIssueTypeData, UpdateIssueTypeErrors, UpdateIssueTypeResponses, UpdateLocationData, UpdateLocationErrors, UpdateLocationResponses, UpdatePriorityMatrixData, UpdatePriorityMatrixErrors, UpdatePriorityMatrixResponses, UpdateRoleData, UpdateRoleErrors, UpdateRoleResponses, UpdateSavedReplyData, UpdateSavedReplyErrors, UpdateSavedReplyResponses, UpdateServiceData, UpdateServiceErrors, UpdateServiceResponses, UpdateSubcategoryData, UpdateSubcategoryErrors, UpdateSubcategoryResponses, UpdateTeamData, UpdateTeamErrors, UpdateTeamResponses, UpdateTicketData, UpdateTicketErrors, UpdateTicketResponses, UpdateTicketRulesData, UpdateTicketRulesErrors, UpdateTicketRulesResponses, UpdateUserData, UpdateUserErrors, UpdateUserResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -281,7 +281,9 @@ export const getOrganisationOptions = <ThrowOnError extends boolean = true>(opti
  *
  * One page of the tickets this person may see.
  *
- * search: a ticket number (1234 or TKT-1234), words, or part of a title.
+ * search: a ticket number (1045, IT-2026-1045 or the old TKT-1045), words,
+ * or part of a title.
+ * uncategorised: only tickets without a category.
  * view: mine (I own or help; for requesters, their own), unassigned or
  * overdue, each counting open tickets only.
  */
@@ -323,6 +325,27 @@ export const getTicket = <ThrowOnError extends boolean = true>(options: Options<
  */
 export const updateTicket = <ThrowOnError extends boolean = true>(options: Options<UpdateTicketData, ThrowOnError>): RequestResult<UpdateTicketResponses, UpdateTicketErrors, ThrowOnError> => (options.client ?? client).patch<UpdateTicketResponses, UpdateTicketErrors, ThrowOnError>({
     url: '/api/tickets/{ticket_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Clear Priority Override
+ *
+ * Let impact and urgency decide the priority again.
+ */
+export const clearPriorityOverride = <ThrowOnError extends boolean = true>(options: Options<ClearPriorityOverrideData, ThrowOnError>): RequestResult<ClearPriorityOverrideResponses, ClearPriorityOverrideErrors, ThrowOnError> => (options.client ?? client).delete<ClearPriorityOverrideResponses, ClearPriorityOverrideErrors, ThrowOnError>({ url: '/api/tickets/{ticket_id}/priority', ...options });
+
+/**
+ * Override Priority
+ *
+ * Set the priority by hand, with a reason. It stays until it is cleared.
+ */
+export const overridePriority = <ThrowOnError extends boolean = true>(options: Options<OverridePriorityData, ThrowOnError>): RequestResult<OverridePriorityResponses, OverridePriorityErrors, ThrowOnError> => (options.client ?? client).put<OverridePriorityResponses, OverridePriorityErrors, ThrowOnError>({
+    url: '/api/tickets/{ticket_id}/priority',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -424,11 +447,226 @@ export const rateTicket = <ThrowOnError extends boolean = true>(options: Options
 });
 
 /**
+ * Delete Category
+ */
+export const deleteCategory = <ThrowOnError extends boolean = true>(options: Options<DeleteCategoryData, ThrowOnError>): RequestResult<DeleteCategoryResponses, DeleteCategoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCategoryResponses, DeleteCategoryErrors, ThrowOnError>({ url: '/api/categories/{entry_id}', ...options });
+
+/**
+ * Get Category
+ */
+export const getCategory = <ThrowOnError extends boolean = true>(options: Options<GetCategoryData, ThrowOnError>): RequestResult<GetCategoryResponses, GetCategoryErrors, ThrowOnError> => (options.client ?? client).get<GetCategoryResponses, GetCategoryErrors, ThrowOnError>({ url: '/api/categories/{entry_id}', ...options });
+
+/**
+ * Update Category
+ */
+export const updateCategory = <ThrowOnError extends boolean = true>(options: Options<UpdateCategoryData, ThrowOnError>): RequestResult<UpdateCategoryResponses, UpdateCategoryErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCategoryResponses, UpdateCategoryErrors, ThrowOnError>({
+    url: '/api/categories/{entry_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Categories
+ */
+export const listCategories = <ThrowOnError extends boolean = true>(options?: Options<ListCategoriesData, ThrowOnError>): RequestResult<ListCategoriesResponses, ListCategoriesErrors, ThrowOnError> => (options?.client ?? client).get<ListCategoriesResponses, ListCategoriesErrors, ThrowOnError>({ url: '/api/categories', ...options });
+
+/**
+ * Create Category
+ */
+export const createCategory = <ThrowOnError extends boolean = true>(options: Options<CreateCategoryData, ThrowOnError>): RequestResult<CreateCategoryResponses, CreateCategoryErrors, ThrowOnError> => (options.client ?? client).post<CreateCategoryResponses, CreateCategoryErrors, ThrowOnError>({
+    url: '/api/categories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Subcategories
+ */
+export const listSubcategories = <ThrowOnError extends boolean = true>(options: Options<ListSubcategoriesData, ThrowOnError>): RequestResult<ListSubcategoriesResponses, ListSubcategoriesErrors, ThrowOnError> => (options.client ?? client).get<ListSubcategoriesResponses, ListSubcategoriesErrors, ThrowOnError>({ url: '/api/categories/{category_id}/subcategories', ...options });
+
+/**
+ * Create Subcategory
+ */
+export const createSubcategory = <ThrowOnError extends boolean = true>(options: Options<CreateSubcategoryData, ThrowOnError>): RequestResult<CreateSubcategoryResponses, CreateSubcategoryErrors, ThrowOnError> => (options.client ?? client).post<CreateSubcategoryResponses, CreateSubcategoryErrors, ThrowOnError>({
+    url: '/api/categories/{category_id}/subcategories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Subcategory
+ */
+export const deleteSubcategory = <ThrowOnError extends boolean = true>(options: Options<DeleteSubcategoryData, ThrowOnError>): RequestResult<DeleteSubcategoryResponses, DeleteSubcategoryErrors, ThrowOnError> => (options.client ?? client).delete<DeleteSubcategoryResponses, DeleteSubcategoryErrors, ThrowOnError>({ url: '/api/subcategories/{entry_id}', ...options });
+
+/**
+ * Get Subcategory
+ */
+export const getSubcategory = <ThrowOnError extends boolean = true>(options: Options<GetSubcategoryData, ThrowOnError>): RequestResult<GetSubcategoryResponses, GetSubcategoryErrors, ThrowOnError> => (options.client ?? client).get<GetSubcategoryResponses, GetSubcategoryErrors, ThrowOnError>({ url: '/api/subcategories/{entry_id}', ...options });
+
+/**
+ * Update Subcategory
+ */
+export const updateSubcategory = <ThrowOnError extends boolean = true>(options: Options<UpdateSubcategoryData, ThrowOnError>): RequestResult<UpdateSubcategoryResponses, UpdateSubcategoryErrors, ThrowOnError> => (options.client ?? client).patch<UpdateSubcategoryResponses, UpdateSubcategoryErrors, ThrowOnError>({
+    url: '/api/subcategories/{entry_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Service
+ */
+export const deleteService = <ThrowOnError extends boolean = true>(options: Options<DeleteServiceData, ThrowOnError>): RequestResult<DeleteServiceResponses, DeleteServiceErrors, ThrowOnError> => (options.client ?? client).delete<DeleteServiceResponses, DeleteServiceErrors, ThrowOnError>({ url: '/api/services/{entry_id}', ...options });
+
+/**
+ * Get Service
+ */
+export const getService = <ThrowOnError extends boolean = true>(options: Options<GetServiceData, ThrowOnError>): RequestResult<GetServiceResponses, GetServiceErrors, ThrowOnError> => (options.client ?? client).get<GetServiceResponses, GetServiceErrors, ThrowOnError>({ url: '/api/services/{entry_id}', ...options });
+
+/**
+ * Update Service
+ */
+export const updateService = <ThrowOnError extends boolean = true>(options: Options<UpdateServiceData, ThrowOnError>): RequestResult<UpdateServiceResponses, UpdateServiceErrors, ThrowOnError> => (options.client ?? client).patch<UpdateServiceResponses, UpdateServiceErrors, ThrowOnError>({
+    url: '/api/services/{entry_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Services
+ */
+export const listServices = <ThrowOnError extends boolean = true>(options?: Options<ListServicesData, ThrowOnError>): RequestResult<ListServicesResponses, ListServicesErrors, ThrowOnError> => (options?.client ?? client).get<ListServicesResponses, ListServicesErrors, ThrowOnError>({ url: '/api/services', ...options });
+
+/**
+ * Create Service
+ */
+export const createService = <ThrowOnError extends boolean = true>(options: Options<CreateServiceData, ThrowOnError>): RequestResult<CreateServiceResponses, CreateServiceErrors, ThrowOnError> => (options.client ?? client).post<CreateServiceResponses, CreateServiceErrors, ThrowOnError>({
+    url: '/api/services',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Issue Type
+ */
+export const deleteIssueType = <ThrowOnError extends boolean = true>(options: Options<DeleteIssueTypeData, ThrowOnError>): RequestResult<DeleteIssueTypeResponses, DeleteIssueTypeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteIssueTypeResponses, DeleteIssueTypeErrors, ThrowOnError>({ url: '/api/issue-types/{entry_id}', ...options });
+
+/**
+ * Get Issue Type
+ */
+export const getIssueType = <ThrowOnError extends boolean = true>(options: Options<GetIssueTypeData, ThrowOnError>): RequestResult<GetIssueTypeResponses, GetIssueTypeErrors, ThrowOnError> => (options.client ?? client).get<GetIssueTypeResponses, GetIssueTypeErrors, ThrowOnError>({ url: '/api/issue-types/{entry_id}', ...options });
+
+/**
+ * Update Issue Type
+ */
+export const updateIssueType = <ThrowOnError extends boolean = true>(options: Options<UpdateIssueTypeData, ThrowOnError>): RequestResult<UpdateIssueTypeResponses, UpdateIssueTypeErrors, ThrowOnError> => (options.client ?? client).patch<UpdateIssueTypeResponses, UpdateIssueTypeErrors, ThrowOnError>({
+    url: '/api/issue-types/{entry_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Issue Types
+ */
+export const listIssueTypes = <ThrowOnError extends boolean = true>(options?: Options<ListIssueTypesData, ThrowOnError>): RequestResult<ListIssueTypesResponses, ListIssueTypesErrors, ThrowOnError> => (options?.client ?? client).get<ListIssueTypesResponses, ListIssueTypesErrors, ThrowOnError>({ url: '/api/issue-types', ...options });
+
+/**
+ * Create Issue Type
+ */
+export const createIssueType = <ThrowOnError extends boolean = true>(options: Options<CreateIssueTypeData, ThrowOnError>): RequestResult<CreateIssueTypeResponses, CreateIssueTypeErrors, ThrowOnError> => (options.client ?? client).post<CreateIssueTypeResponses, CreateIssueTypeErrors, ThrowOnError>({
+    url: '/api/issue-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Ticket Options
+ *
+ * Categories, services and issue types, for ticket forms and filters.
+ */
+export const getTicketOptions = <ThrowOnError extends boolean = true>(options?: Options<GetTicketOptionsData, ThrowOnError>): RequestResult<GetTicketOptionsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetTicketOptionsResponses, unknown, ThrowOnError>({ url: '/api/ticket-options', ...options });
+
+/**
  * List Tags
  *
  * Tag names for autocomplete, up to 20.
  */
 export const listTags = <ThrowOnError extends boolean = true>(options?: Options<ListTagsData, ThrowOnError>): RequestResult<ListTagsResponses, ListTagsErrors, ThrowOnError> => (options?.client ?? client).get<ListTagsResponses, ListTagsErrors, ThrowOnError>({ url: '/api/tags', ...options });
+
+/**
+ * Create Tag
+ */
+export const createTag = <ThrowOnError extends boolean = true>(options: Options<CreateTagData, ThrowOnError>): RequestResult<CreateTagResponses, CreateTagErrors, ThrowOnError> => (options.client ?? client).post<CreateTagResponses, CreateTagErrors, ThrowOnError>({
+    url: '/api/tags',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Tag Usage
+ *
+ * Every tag with how many tickets have it.
+ */
+export const listTagUsage = <ThrowOnError extends boolean = true>(options?: Options<ListTagUsageData, ThrowOnError>): RequestResult<ListTagUsageResponses, ListTagUsageErrors, ThrowOnError> => (options?.client ?? client).get<ListTagUsageResponses, ListTagUsageErrors, ThrowOnError>({ url: '/api/tags/usage', ...options });
+
+/**
+ * Delete Tag
+ *
+ * Delete the tag and take it off every ticket.
+ */
+export const deleteTag = <ThrowOnError extends boolean = true>(options: Options<DeleteTagData, ThrowOnError>): RequestResult<DeleteTagResponses, DeleteTagErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTagResponses, DeleteTagErrors, ThrowOnError>({ url: '/api/tags/{tag_id}', ...options });
+
+/**
+ * Rename Tag
+ */
+export const renameTag = <ThrowOnError extends boolean = true>(options: Options<RenameTagData, ThrowOnError>): RequestResult<RenameTagResponses, RenameTagErrors, ThrowOnError> => (options.client ?? client).patch<RenameTagResponses, RenameTagErrors, ThrowOnError>({
+    url: '/api/tags/{tag_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Merge Tag
+ *
+ * Move this tag's tickets to another tag. Returns the tag that is left.
+ */
+export const mergeTag = <ThrowOnError extends boolean = true>(options: Options<MergeTagData, ThrowOnError>): RequestResult<MergeTagResponses, MergeTagErrors, ThrowOnError> => (options.client ?? client).post<MergeTagResponses, MergeTagErrors, ThrowOnError>({
+    url: '/api/tags/{tag_id}/merge',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Get Dashboard
@@ -557,6 +795,25 @@ export const getTicketRules = <ThrowOnError extends boolean = true>(options?: Op
  */
 export const updateTicketRules = <ThrowOnError extends boolean = true>(options: Options<UpdateTicketRulesData, ThrowOnError>): RequestResult<UpdateTicketRulesResponses, UpdateTicketRulesErrors, ThrowOnError> => (options.client ?? client).put<UpdateTicketRulesResponses, UpdateTicketRulesErrors, ThrowOnError>({
     url: '/api/settings/ticket-rules',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Priority Matrix
+ */
+export const getPriorityMatrix = <ThrowOnError extends boolean = true>(options?: Options<GetPriorityMatrixData, ThrowOnError>): RequestResult<GetPriorityMatrixResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPriorityMatrixResponses, unknown, ThrowOnError>({ url: '/api/settings/priority-matrix', ...options });
+
+/**
+ * Update Priority Matrix
+ *
+ * Used for new tickets and later edits, never for existing tickets.
+ */
+export const updatePriorityMatrix = <ThrowOnError extends boolean = true>(options: Options<UpdatePriorityMatrixData, ThrowOnError>): RequestResult<UpdatePriorityMatrixResponses, UpdatePriorityMatrixErrors, ThrowOnError> => (options.client ?? client).put<UpdatePriorityMatrixResponses, UpdatePriorityMatrixErrors, ThrowOnError>({
+    url: '/api/settings/priority-matrix',
     ...options,
     headers: {
         'Content-Type': 'application/json',

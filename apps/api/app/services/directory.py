@@ -1,16 +1,29 @@
 """Departments, locations and teams. No HTTP code here.
 
 The three lists behave the same (unique name, deactivate instead of delete),
-so one set of functions serves all of them. Teams also have members.
+so one set of functions serves all of them. Teams also have members. The
+ticket lists in app/services/catalogue.py use the same functions for one entry.
 """
 
 import uuid
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 
-from app.models import Department, Location, NamedRecord, Team, TeamMember, User
+from app.models import (
+    Category,
+    Department,
+    IssueType,
+    Location,
+    NamedRecord,
+    Service,
+    Subcategory,
+    Team,
+    TeamMember,
+    User,
+)
 from app.models.enums import UserRole
 from app.schemas.common import ListParams, Page
 from app.schemas.directory import (
@@ -22,7 +35,6 @@ from app.schemas.directory import (
     TeamDetail,
     TeamMemberOut,
     TeamOut,
-    TeamUpdate,
 )
 from app.services import permissions
 from app.services.errors import ConflictError, NotFoundError, RuleError
@@ -34,6 +46,10 @@ LABELS: dict[type[NamedRecord], str] = {
     Department: "department",
     Location: "location",
     Team: "team",
+    Category: "category",
+    Subcategory: "subcategory",
+    Service: "service",
+    IssueType: "issue type",
 }
 REQUESTERS_NOT_ALLOWED = "Requesters cannot join a support team."
 ALREADY_MEMBER = "This person is already on the team."
@@ -139,46 +155,43 @@ def active_entry[M: NamedRecord](db: Session, model: type[M], entry_id: uuid.UUI
 
 
 def _name_taken(model: type[NamedRecord]) -> ConflictError:
-    return ConflictError(f"A {LABELS[model]} with this name already exists.")
+    label = LABELS[model]
+    article = "An" if label[0] in "aeiou" else "A"
+    return ConflictError(f"{article} {label} with this name already exists.")
 
 
-def _ensure_name_free(
-    db: Session,
-    model: type[NamedRecord],
-    name: str,
-    except_id: uuid.UUID | None = None,
-) -> None:
+def _ensure_name_free(db: Session, record: NamedRecord, name: str) -> None:
+    """No other entry of the same list has this name. For a subcategory the
+    list is its category."""
+    model = type(record)
     query = select(model.id).where(func.lower(model.name) == name.lower())
-    if except_id is not None:
-        query = query.where(model.id != except_id)
+    if isinstance(record, Subcategory):
+        query = query.where(Subcategory.category_id == record.category_id)
+    if record.id is not None:  # pyright: ignore[reportUnnecessaryComparison]
+        query = query.where(model.id != record.id)
     if db.scalar(query) is not None:
         raise _name_taken(model)
 
 
-def create_entry[M: NamedRecord](db: Session, model: type[M], data: EntryCreate) -> M:
-    _ensure_name_free(db, model, data.name)
+def create_entry[M: NamedRecord](
+    db: Session, model: type[M], data: EntryCreate, **extra: Any
+) -> M:
+    """extra: columns that do not come from the form, such as category_id."""
     # model_dump matches the columns: name, and for teams description.
-    record = model(**data.model_dump())
+    record = model(**data.model_dump(), **extra)
+    _ensure_name_free(db, record, data.name)
     with unique_or_raise(db, _name_taken(model)):
         db.add(record)
     return record
 
 
 def update_entry[M: NamedRecord](db: Session, record: M, data: EntryUpdate) -> M:
-    model = type(record)
-    if data.name is not None and data.name != record.name:
-        _ensure_name_free(db, model, data.name, except_id=record.id)
-        with unique_or_raise(db, _name_taken(model)):
-            record.name = data.name
-    if data.is_active is not None:
-        record.is_active = data.is_active
-    if (
-        isinstance(record, Team)
-        and isinstance(data, TeamUpdate)
-        and data.description is not None
-    ):
-        record.description = data.description
-    db.flush()
+    changes = data.model_dump(exclude_none=True)
+    if changes.get("name", record.name) != record.name:
+        _ensure_name_free(db, record, changes["name"])
+    with unique_or_raise(db, _name_taken(type(record))):
+        for field, value in changes.items():
+            setattr(record, field, value)
     return record
 
 

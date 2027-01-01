@@ -11,7 +11,7 @@ from pydantic import (
     model_validator,
 )
 
-from app.models.enums import TicketPriority
+from app.models.enums import Level, TicketPriority
 
 
 @cache
@@ -23,6 +23,25 @@ class PriorityTarget(BaseModel):
     priority: TicketPriority
     # Business hours to resolve. Empty means no due date.
     target_hours: Annotated[int, Field(ge=1, le=2000)] | None
+
+
+class MatrixCell(BaseModel):
+    impact: Level
+    urgency: Level
+    priority: TicketPriority
+
+
+class PriorityMatrix(BaseModel):
+    """The priority for each impact and urgency. Always all nine cells."""
+
+    cells: list[MatrixCell]
+
+    @model_validator(mode="after")
+    def every_cell_once(self) -> Self:
+        given = sorted((c.impact, c.urgency) for c in self.cells)
+        if given != sorted((i, u) for i in Level for u in Level):
+            raise ValueError("Give exactly one priority for each of the nine cells.")
+        return self
 
 
 class TicketRules(BaseModel):
@@ -43,7 +62,7 @@ class TicketRules(BaseModel):
     @classmethod
     def known_zone(cls, value: str) -> str:
         if value not in _zones():
-            raise ValueError("Unknown time zone. Use a name such as Asia/Kolkata.")
+            raise ValueError("Unknown time zone. Use a name such as Asia/Dubai.")
         return value
 
     @field_validator("work_days")

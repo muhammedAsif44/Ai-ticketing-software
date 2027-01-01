@@ -16,14 +16,16 @@ from sqlalchemy import insert, select
 from app.core import clock
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.models import Team, Ticket, User
+from app.models import Category, Team, Ticket, User
 from app.models.enums import (
-    TicketPriority,
+    Level,
+    RequestType,
     TicketSource,
     TicketStatus,
-    TicketType,
     UserRole,
 )
+from app.models.ticket import OLD_TYPE
+from app.services import ticket_number, ticket_priority
 
 THINGS = [
     "Login",
@@ -70,20 +72,28 @@ def main(count: int) -> None:
             db.scalars(select(User).where(User.role == UserRole.CUSTOMER))
         ) or [admin]
         staff = list(db.scalars(select(User.id).where(User.role != UserRole.CUSTOMER)))
+        categories = list(db.scalars(select(Category.id)))
         rows: list[dict[str, object]] = []
         for i in range(count):
             requester = rng.choice(requesters)
             created = now - timedelta(minutes=rng.randint(0, 60 * 24 * 120))
             status = rng.choice(list(TicketStatus))
-            priority = rng.choice(list(TicketPriority))
+            request_type = rng.choice(list(RequestType))
+            impact, urgency = rng.choice(list(Level)), rng.choice(list(Level))
             owned = status != TicketStatus.NEW
             rows.append(
                 {
                     "title": f"{rng.choice(THINGS)} {rng.choice(PROBLEMS)} #{i + 1}",
                     "description": "Sample ticket for testing lists. "
                     f"{rng.choice(PROBLEMS).capitalize()} since the last update.",
-                    "type": rng.choice(list(TicketType)),
-                    "priority": priority,
+                    "number_year": ticket_number.year_of(db, created),
+                    "type": OLD_TYPE[request_type],
+                    "request_type": request_type,
+                    # Some stay "Not categorised".
+                    "category_id": rng.choice([None, *categories]),
+                    "impact": impact,
+                    "urgency": urgency,
+                    "priority": ticket_priority.calculate(db, impact, urgency),
                     "status": status,
                     "source": TicketSource.PORTAL,
                     "team_id": rng.choice(teams).id,

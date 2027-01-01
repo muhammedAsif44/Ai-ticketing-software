@@ -9,22 +9,33 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Conversation } from '@/components/conversation'
 import { CustomerActions, RatingStars } from '@/components/customer-actions'
 import { ErrorState } from '@/components/page'
-import { AssignDialog, EditTicketDialog, MergeDialog } from '@/components/ticket-dialogs'
+import { AssignDialog, EditTicketDialog, MergeDialog, PriorityDialog } from '@/components/ticket-dialogs'
 import { NextStep, TicketProgress } from '@/components/ticket-progress'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
-import type { CurrentUser, TicketDetail, TicketStatus } from '@/lib/api/gen'
+import type { CurrentUser, Level, TicketDetail, TicketStatus } from '@/lib/api/gen'
 import {
   assignTicketMutation,
   changeStatusMutation,
+  clearPriorityOverrideMutation,
   getHistoryOptions,
   getTicketOptions,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { can } from '@/lib/auth'
+import { localName } from '@/lib/catalogue'
 import { guardPage } from '@/lib/guards'
-import { formatDateTime, mainMove, moveLabel, SOURCE_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import {
+  formatDateTime,
+  LEVEL_LABEL,
+  mainMove,
+  moveLabel,
+  PRIORITY_LABEL,
+  REQUEST_TYPE_LABEL,
+  SOURCE_LABEL,
+  STATUS_LABEL,
+} from '@/lib/tickets'
 
 export const Route = createFileRoute('/_app/tickets/$ticketId')({
   beforeLoad: guardPage('/tickets'),
@@ -247,10 +258,22 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
             <span className="text-muted-foreground">{t('None')}</span>
           )}
         </Item>
-        <Item label={t('Priority')}>
-          <PriorityBadge priority={ticket.priority} />
+        <PriorityItem ticket={ticket} editable={editable} />
+        {ticket.triage && (
+          <div className="grid grid-cols-2 gap-4">
+            <Item label={t('Impact')}>{levelText(ticket.triage.impact)}</Item>
+            <Item label={t('Urgency')}>{levelText(ticket.triage.urgency)}</Item>
+          </div>
+        )}
+        <Item label={t('Request type')}>{REQUEST_TYPE_LABEL[ticket.request_type]}</Item>
+        {ticket.issue_type && <Item label={t('Issue type')}>{localName(ticket.issue_type)}</Item>}
+        <Item label={t('Category')}>
+          <NameOrNone value={ticket.category} none={t('Not categorised')} />
+          {ticket.subcategory && (
+            <span className="block text-xs text-muted-foreground">{localName(ticket.subcategory)}</span>
+          )}
         </Item>
-        <Item label={t('Type')}>{TYPE_LABEL[ticket.type]}</Item>
+        {ticket.service && <Item label={t('Service')}>{localName(ticket.service)}</Item>}
         {isStaff(user) && (
           <Item label={t('Tags')}>
             {ticket.tags.length > 0 ? (
@@ -313,8 +336,70 @@ function DetailsPanel({ ticket }: { ticket: TicketDetail }) {
   )
 }
 
-function NameOrNone({ value, none }: { value: { name: string } | null; none: string }) {
-  return value ? value.name : <span className="text-muted-foreground">{none}</span>
+const levelText = (level: Level | null) =>
+  level ? LEVEL_LABEL[level] : <span className="text-muted-foreground">{t('Not set')}</span>
+
+/** The priority, and for staff where it comes from: the matrix or a person. */
+function PriorityItem({ ticket, editable }: { ticket: TicketDetail; editable: boolean }) {
+  const queryClient = useQueryClient()
+  const clear = useMutation(clearPriorityOverrideMutation())
+  const [changing, setChanging] = useState(false)
+  const { triage } = ticket
+
+  async function followMatrix() {
+    try {
+      await clear.mutateAsync({ path: { ticket_id: ticket.id } })
+      await invalidate(queryClient, ...TICKET_QUERIES)
+      toast.success(t('The priority follows impact and urgency again.'))
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
+  return (
+    <>
+      <Item
+        label={t('Priority')}
+        action={
+          editable && (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={t('Change priority')}
+              onClick={() => setChanging(true)}
+            >
+              {t('Change')}
+            </Button>
+          )
+        }
+      >
+        <PriorityBadge priority={ticket.priority} />
+        {triage?.overridden && (
+          <div className="mt-1 space-y-2 text-xs text-muted-foreground">
+            <p className="whitespace-pre-wrap">
+              {t('Set by hand:')} <bdi>{triage.reason}</bdi>
+            </p>
+            {editable && triage.matrix_priority && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                disabled={clear.isPending}
+                onClick={() => void followMatrix()}
+              >
+                {t('Use the matrix: {{priority}}', { priority: PRIORITY_LABEL[triage.matrix_priority] })}
+              </Button>
+            )}
+          </div>
+        )}
+      </Item>
+      {changing && <PriorityDialog ticket={ticket} onClose={() => setChanging(false)} />}
+    </>
+  )
+}
+
+function NameOrNone({ value, none }: { value: { name: string; name_ar?: string } | null; none: string }) {
+  return value ? localName(value) : <span className="text-muted-foreground">{none}</span>
 }
 
 function Item({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {

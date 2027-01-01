@@ -7,15 +7,15 @@ from sqlalchemy.orm import Session
 
 from app.models import Team, Ticket, User
 from app.models.enums import (
+    RequestType,
     TicketPriority,
     TicketSource,
     TicketStatus,
-    TicketType,
 )
 from tests.auth_helpers import World
 
-# Tuesday 5 January 2027, 10:00 in Kolkata (the default business hours).
-FIXED_NOW = datetime(2027, 1, 5, 4, 30, tzinfo=UTC)
+# Tuesday 5 January 2027, 10:00 in Dubai (the default business hours).
+FIXED_NOW = datetime(2027, 1, 5, 6, 0, tzinfo=UTC)
 
 
 def make_ticket(
@@ -31,7 +31,7 @@ def make_ticket(
     ticket = Ticket(
         title=title,
         description="details",
-        type=TicketType.BUG,
+        request_type=RequestType.INCIDENT,
         priority=priority,
         source=TicketSource.PORTAL,
         status=status,

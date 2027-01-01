@@ -15,12 +15,20 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core import clock
 from app.models import Tag, Ticket, User
-from app.models.enums import TicketPriority, TicketStatus, TicketType, UserRole
+from app.models.enums import (
+    Level,
+    RequestType,
+    TicketPriority,
+    TicketStatus,
+    UserRole,
+)
+from app.schemas.catalogue import CatalogueRef
 from app.schemas.common import Page
 from app.schemas.ticket import PersonRef, TicketCounts, TicketListItem
 from app.services.access import visible_tickets
 from app.services.business_hours import load_schedule
 from app.services.paging import matches
+from app.services.ticket_number import matches_number
 from app.services.ticket_status import DONE
 
 View = Literal["all", "open", "mine", "unassigned", "overdue"]
@@ -33,7 +41,16 @@ class TicketFilters:
     view: View = "all"
     status: list[TicketStatus] = field(default_factory=list[TicketStatus])
     priority: list[TicketPriority] = field(default_factory=list[TicketPriority])
-    type: list[TicketType] = field(default_factory=list[TicketType])
+    request_type: list[RequestType] = field(default_factory=list[RequestType])
+    category_id: uuid.UUID | None = None
+    # Only tickets without a category.
+    uncategorised: bool = False
+    subcategory_id: uuid.UUID | None = None
+    service_id: uuid.UUID | None = None
+    issue_type_id: uuid.UUID | None = None
+    # These two are for staff; ignored for requesters.
+    impact: Level | None = None
+    urgency: Level | None = None
     team_id: uuid.UUID | None = None
     department_id: uuid.UUID | None = None
     owner_id: uuid.UUID | None = None
@@ -72,15 +89,16 @@ def _mine(user: User) -> ColumnElement[bool]:
 
 
 def _search(text: str) -> ColumnElement[bool]:
-    """Ticket number (1234 or TKT-1234), whole words, or part of the title."""
+    """Ticket number (1045, IT-2026-1045 or TKT-1045), whole words, or part of
+    the title."""
     words = text.strip()
     conditions: list[ColumnElement[bool]] = [
         Ticket.search_vector.bool_op("@@")(func.websearch_to_tsquery("english", words)),
         matches(Ticket.title, words),
     ]
-    digits = words.upper().removeprefix("TKT-").strip()
-    if digits.isdecimal() and len(digits) <= 9:
-        conditions.append(Ticket.number == int(digits))
+    by_number = matches_number(words)
+    if by_number is not None:
+        conditions.append(by_number)
     return or_(*conditions)
 
 
@@ -90,8 +108,23 @@ def filtered(user: User, f: TicketFilters) -> Select[tuple[Ticket]]:
         query = query.where(Ticket.status.in_(f.status))
     if f.priority:
         query = query.where(Ticket.priority.in_(f.priority))
-    if f.type:
-        query = query.where(Ticket.type.in_(f.type))
+    if f.request_type:
+        query = query.where(Ticket.request_type.in_(f.request_type))
+    if f.uncategorised:
+        query = query.where(Ticket.category_id.is_(None))
+    for column, wanted in (
+        (Ticket.category_id, f.category_id),
+        (Ticket.subcategory_id, f.subcategory_id),
+        (Ticket.service_id, f.service_id),
+        (Ticket.issue_type_id, f.issue_type_id),
+    ):
+        if wanted:
+            query = query.where(column == wanted)
+    if user.role != UserRole.CUSTOMER:
+        if f.impact:
+            query = query.where(Ticket.impact == f.impact)
+        if f.urgency:
+            query = query.where(Ticket.urgency == f.urgency)
     if f.team_id:
         query = query.where(Ticket.team_id == f.team_id)
     if f.department_id:
@@ -125,7 +158,10 @@ def _item(ticket: Ticket, now: datetime) -> TicketListItem:
         title=ticket.title,
         status=ticket.status,
         priority=ticket.priority,
-        type=ticket.type,
+        request_type=ticket.request_type,
+        category=None
+        if ticket.category is None
+        else CatalogueRef.model_validate(ticket.category),
         team_name=None if ticket.team is None else ticket.team.name,
         department_name=None if ticket.department is None else ticket.department.name,
         requester_name=ticket.created_by.full_name,
@@ -151,6 +187,7 @@ def list_tickets(
     total = db.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
     rows = db.scalars(
         query.options(
+            joinedload(Ticket.category),
             joinedload(Ticket.team),
             joinedload(Ticket.department),
             joinedload(Ticket.created_by),

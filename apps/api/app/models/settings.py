@@ -32,7 +32,7 @@ class BusinessHours(Timestamps, Base):
     __tablename__ = "business_hours"
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, autoincrement=False)
-    # A tz database name such as Asia/Kolkata. Times below are local to it.
+    # A tz database name such as Asia/Dubai. Times below are local to it.
     timezone: Mapped[str] = mapped_column(String(64))
     # Weekdays that count: 1 is Monday, 7 is Sunday. "12345" is Monday-Friday.
     work_days: Mapped[str] = mapped_column(String(7))

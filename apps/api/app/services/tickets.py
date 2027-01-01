@@ -8,29 +8,30 @@ import uuid
 from typing import Any
 
 from sqlalchemy import ColumnElement, func, or_, select, update
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.models import (
     Attachment,
+    CatalogueEntry,
     Department,
     Location,
     Message,
     Rating,
-    Tag,
     Team,
     TeamMember,
     Ticket,
     User,
 )
 from app.models.enums import (
+    Level,
     MessageVisibility,
     TicketPriority,
     TicketSource,
     TicketStatus,
     UserRole,
 )
+from app.schemas.catalogue import CatalogueRef
 from app.schemas.ticket import (
     NamedRef,
     PersonRef,
@@ -40,19 +41,27 @@ from app.schemas.ticket import (
     TicketDetail,
     TicketRef,
     TicketUpdate,
+    Triage,
 )
 from app.services import (
     activity,
+    catalogue,
     directory,
     notify,
     permissions,
+    tags,
+    ticket_number,
+    ticket_priority,
     ticket_rules,
     ticket_status,
 )
 from app.services.access import get_visible_ticket, visible_tickets
 from app.services.errors import ConflictError, NotFoundError, RuleError
+from app.services.paging import matches
 
 S = TicketStatus
+# For the history: field name -> [old value, new value].
+Changes = dict[str, list[Any]]
 
 
 # --- Reading ---
@@ -80,7 +89,24 @@ def _may_edit(user: User) -> bool:
     )
 
 
-def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
+def _triage(db: Session, ticket: Ticket) -> Triage:
+    impact, urgency = ticket.impact, ticket.urgency
+    return Triage(
+        impact=impact,
+        urgency=urgency,
+        matrix_priority=None
+        if impact is None or urgency is None
+        else ticket_priority.calculate(db, impact, urgency),
+        overridden=ticket.priority_overridden,
+        reason=ticket.priority_override_reason,
+    )
+
+
+def _entry(record: CatalogueEntry | None) -> CatalogueRef | None:
+    return None if record is None else CatalogueRef.model_validate(record)
+
+
+def ticket_detail(db: Session, user: User, ticket: Ticket) -> TicketDetail:
     merged = ticket.merged_into
     allowed = (
         ticket_status.next_statuses(ticket.status, ticket.owner_id is not None)
@@ -92,8 +118,13 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
         number=ticket.display_number,
         title=ticket.title,
         description=ticket.description,
-        type=ticket.type,
+        request_type=ticket.request_type,
+        category=_entry(ticket.category),
+        subcategory=_entry(ticket.subcategory),
+        service=_entry(ticket.service),
+        issue_type=_entry(ticket.issue_type),
         priority=ticket.priority,
+        triage=None if user.role == UserRole.CUSTOMER else _triage(db, ticket),
         status=ticket.status,
         source=ticket.source,
         team=_ref(ticket.team),
@@ -132,13 +163,6 @@ def ticket_detail(user: User, ticket: Ticket) -> TicketDetail:
             created_at=ticket.rating.created_at,
         ),
     )
-
-
-def search_tags(db: Session, text: str | None) -> list[str]:
-    query = select(Tag.name).order_by(Tag.name).limit(20)
-    if text:
-        query = query.where(func.lower(Tag.name).contains(text.strip().lower()))
-    return list(db.scalars(query))
 
 
 # --- Who may work on a ticket ---
@@ -205,20 +229,6 @@ def assignable_staff(db: Session, team_id: uuid.UUID | None) -> list[StaffOption
 # --- Create and edit ---
 
 
-def _clean_tags(names: list[str]) -> list[str]:
-    return sorted({" ".join(name.split()).lower() for name in names if name.strip()})
-
-
-def _tag_rows(db: Session, names: list[str]) -> list[Tag]:
-    """Tags by name, adding new ones. Safe when two people add one at once."""
-    if not names:
-        return []
-    db.execute(
-        insert(Tag).values([{"name": name} for name in names]).on_conflict_do_nothing()
-    )
-    return list(db.scalars(select(Tag).where(func.lower(Tag.name).in_(names))))
-
-
 def _can_still_work(user: User) -> bool:
     return user.is_active and user.role != UserRole.CUSTOMER
 
@@ -277,14 +287,34 @@ def create_ticket(
         directory.active_entry(db, Department, data.department_id)
     if data.location_id is not None:
         directory.active_entry(db, Location, data.location_id)
-    priority = (
-        TicketPriority.MEDIUM if is_customer or data.priority is None else data.priority
+    # An email has no category: the ticket starts as "Not categorised".
+    if (
+        is_customer
+        and source is None
+        and data.category_id is None
+        and catalogue.has_active_category(db)
+    ):
+        raise RuleError("Choose a category.")
+    about = catalogue.choose(
+        db, data, catalogue.Classification(request_type=data.request_type)
     )
+    # Requesters do not choose these two; anything they send is ignored.
+    impact = urgency = ticket_priority.DEFAULT_LEVEL
+    if not is_customer:
+        impact, urgency = data.impact or impact, data.urgency or urgency
+    priority = ticket_priority.calculate(db, impact, urgency)
     now = clock.utcnow()
     ticket = Ticket(
         title=data.title,
         description=data.description,
-        type=data.type,
+        number_year=ticket_number.year_of(db, now),
+        request_type=about.request_type,
+        category=about.category,
+        subcategory=about.subcategory,
+        service=about.service,
+        issue_type=about.issue_type,
+        impact=impact,
+        urgency=urgency,
         priority=priority,
         source=source or (TicketSource.PORTAL if is_customer else TicketSource.MANUAL),
         status=S.NEW,
@@ -296,7 +326,7 @@ def create_ticket(
         due_at=ticket_rules.due_for(db, priority, now),
     )
     if not is_customer:
-        ticket.tags = _tag_rows(db, _clean_tags(data.tags))
+        ticket.tags = tags.rows_for(db, tags.clean_all(data.tags))
     db.add(ticket)
     db.flush()
     activity.record(
@@ -304,7 +334,11 @@ def create_ticket(
         ticket,
         user,
         "ticket.created",
-        {"title": ticket.title, "priority": priority.value, "type": ticket.type.value},
+        {
+            "title": ticket.title,
+            "priority": priority.value,
+            "request_type": about.request_type.value,
+        },
     )
     notify.ticket_created(db, ticket, user)
     return ticket
@@ -314,7 +348,7 @@ def _update_placement(
     db: Session,
     ticket: Ticket,
     data: TicketUpdate,
-    changes: dict[str, list[Any]],
+    changes: Changes,
 ) -> None:
     """Department and location, when sent. History keeps their names."""
     for field, model in (("department", Department), ("location", Location)):
@@ -333,33 +367,87 @@ def _update_placement(
         ]
 
 
+def _update_classification(
+    db: Session, ticket: Ticket, data: TicketUpdate, changes: Changes
+) -> None:
+    """Request type, category, subcategory, service and issue type."""
+    old = catalogue.classification_of(ticket)
+    new = catalogue.choose(db, data, old)
+    if new.request_type != old.request_type:
+        ticket.request_type = new.request_type
+        changes["request_type"] = [old.request_type.value, new.request_type.value]
+    for field in catalogue.RECORD_FIELDS:
+        before, after = getattr(old, field), getattr(new, field)
+        if after is not before:
+            setattr(ticket, field, after)
+            changes[field] = [
+                None if before is None else before.name,
+                None if after is None else after.name,
+            ]
+
+
+def _set_priority(
+    db: Session, ticket: Ticket, priority: TicketPriority, changes: Changes
+) -> None:
+    """A new priority also moves the due date."""
+    if priority == ticket.priority:
+        return
+    changes["priority"] = [ticket.priority.value, priority.value]
+    ticket.priority = priority
+    # Counted from creation; after a reopen, from now.
+    start = ticket.created_at if ticket.reopen_count == 0 else clock.utcnow()
+    due = ticket_rules.due_for(db, priority, start)
+    if due != ticket.due_at:
+        old_due, ticket.due_at = ticket.due_at, due
+        changes["due_at"] = [
+            None if old_due is None else old_due.isoformat(),
+            None if due is None else due.isoformat(),
+        ]
+
+
+def _update_triage(
+    db: Session, ticket: Ticket, data: TicketUpdate, changes: Changes
+) -> None:
+    """Impact and urgency. The priority follows, unless it was set by hand."""
+    impact = data.impact or ticket.impact
+    urgency = data.urgency or ticket.urgency
+    if (impact, urgency) == (ticket.impact, ticket.urgency):
+        return
+    if impact is None or urgency is None:
+        raise RuleError("Choose both the impact and the urgency.")
+    levels: tuple[tuple[str, Level], ...] = (("impact", impact), ("urgency", urgency))
+    for field, new in levels:
+        old: Level | None = getattr(ticket, field)
+        if new != old:
+            changes[field] = [None if old is None else old.value, new.value]
+    ticket.impact, ticket.urgency = impact, urgency
+    if not ticket.priority_overridden:
+        _set_priority(
+            db, ticket, ticket_priority.calculate(db, impact, urgency), changes
+        )
+
+
 def update_ticket(db: Session, user: User, ticket: Ticket, data: TicketUpdate) -> None:
+    # Locked, so an override made at the same moment is seen and kept.
+    db.refresh(ticket, with_for_update=True)
     _ensure_not_merged(ticket)
-    changes: dict[str, list[Any]] = {}
-    for field in ("title", "description", "type", "priority"):
+    changes: Changes = {}
+    for field in ("title", "description"):
         new = getattr(data, field)
         old = getattr(ticket, field)
         if new is not None and new != old:
             changes[field] = [str(old)[:500], str(new)[:500]]
             setattr(ticket, field, new)
-    if "priority" in changes:
-        # Counted from creation; after a reopen, from now.
-        start = ticket.created_at if ticket.reopen_count == 0 else clock.utcnow()
-        due = ticket_rules.due_for(db, ticket.priority, start)
-        if due != ticket.due_at:
-            old_due, ticket.due_at = ticket.due_at, due
-            changes["due_at"] = [
-                None if old_due is None else old_due.isoformat(),
-                None if due is None else due.isoformat(),
-            ]
+    _update_classification(db, ticket, data, changes)
+    _update_triage(db, ticket, data, changes)
     _update_placement(db, ticket, data, changes)
     if changes:
         activity.record(db, ticket, user, "ticket.updated", {"changes": changes})
     if data.tags is not None:
-        wanted = _clean_tags(data.tags)
+        wanted = tags.clean_all(data.tags)
         current = sorted(tag.name for tag in ticket.tags)
         if wanted != current:
-            ticket.tags = _tag_rows(db, wanted)
+            ticket.tags = tags.rows_for(db, wanted)
             activity.record(
                 db,
                 ticket,
@@ -370,6 +458,47 @@ def update_ticket(db: Session, user: User, ticket: Ticket, data: TicketUpdate) -
                     "removed": [n for n in current if n not in wanted],
                 },
             )
+    db.flush()
+
+
+def override_priority(
+    db: Session, user: User, ticket: Ticket, priority: TicketPriority, reason: str
+) -> None:
+    """Set the priority by hand. Impact and urgency no longer change it."""
+    db.refresh(ticket, with_for_update=True)
+    _ensure_not_merged(ticket)
+    changes: Changes = {}
+    _set_priority(db, ticket, priority, changes)
+    ticket.priority_overridden, ticket.priority_override_reason = True, reason
+    activity.record(
+        db,
+        ticket,
+        user,
+        "ticket.priority_overridden",
+        {"priority": priority.value, "reason": reason, "changes": changes},
+    )
+    db.flush()
+
+
+def clear_override(db: Session, user: User, ticket: Ticket) -> None:
+    """Back to the priority that the matrix gives."""
+    db.refresh(ticket, with_for_update=True)
+    _ensure_not_merged(ticket)
+    if not ticket.priority_overridden:
+        raise RuleError("The priority of this ticket was not set by hand.")
+    if ticket.impact is None or ticket.urgency is None:
+        raise RuleError("Choose the impact and the urgency first.")
+    priority = ticket_priority.calculate(db, ticket.impact, ticket.urgency)
+    changes: Changes = {}
+    _set_priority(db, ticket, priority, changes)
+    ticket.priority_overridden, ticket.priority_override_reason = False, None
+    activity.record(
+        db,
+        ticket,
+        user,
+        "ticket.priority_from_matrix",
+        {"priority": priority.value, "changes": changes},
+    )
     db.flush()
 
 
@@ -509,10 +638,10 @@ def merge_candidates(
     )
     if text and text.strip():
         words = text.strip()
-        digits = words.upper().removeprefix("TKT-")
-        conditions: list[ColumnElement[bool]] = [Ticket.title.ilike(f"%{words}%")]
-        if digits.isdigit():
-            conditions.append(Ticket.number == int(digits))
+        conditions: list[ColumnElement[bool]] = [matches(Ticket.title, words)]
+        by_number = ticket_number.matches_number(words)
+        if by_number is not None:
+            conditions.append(by_number)
         query = query.where(or_(*conditions))
     return [
         TicketRef(id=t.id, number=t.display_number, title=t.title, status=t.status)

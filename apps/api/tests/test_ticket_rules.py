@@ -13,7 +13,7 @@ RULES = "/api/settings/ticket-rules"
 
 def _rules(**changes: Any) -> dict[str, Any]:
     rules: dict[str, Any] = {
-        "timezone": "Asia/Kolkata",
+        "timezone": "Asia/Dubai",
         "work_days": [1, 2, 3, 4, 5],
         "day_start": "09:00",
         "day_end": "18:00",
@@ -31,7 +31,7 @@ def _rules(**changes: Any) -> dict[str, Any]:
 def test_staff_can_read_the_defaults(client: TestClient, world: World) -> None:
     login(client, "agent@t.example")
     body = client.get(RULES).json()
-    assert body["timezone"] == "Asia/Kolkata"
+    assert body["timezone"] == "Asia/Dubai"
     assert body["work_days"] == [1, 2, 3, 4, 5]
     assert body["day_start"] == "09:00:00"
     assert body["day_end"] == "18:00:00"
@@ -91,9 +91,10 @@ def test_new_rules_change_new_due_dates(
         json={
             "title": "Down",
             "description": "All down",
-            "type": "BUG",
-            "priority": "CRITICAL",
+            "request_type": "INCIDENT",
+            "impact": "HIGH",
+            "urgency": "HIGH",
         },
     ).json()
-    # Now is Tuesday 04:30 UTC; work starts 08:00, so 2 hours ends at 10:00.
+    # Now is Tuesday 06:00 UTC; work starts 08:00, so 2 hours ends at 10:00.
     assert when(ticket["due_at"]) == datetime(2027, 1, 5, 10, 0, tzinfo=UTC)

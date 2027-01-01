@@ -4,29 +4,31 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { FormProvider, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { FormField, SelectField, TextareaField } from '@/components/form-field'
 import { FilePicker } from '@/components/file-picker'
 import { ErrorState, PageHeader } from '@/components/page'
 import { TagsField } from '@/components/tag-input'
+import { ClassificationFields } from '@/components/ticket-classification'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/client'
-import type { OrganisationOptions, StaffOption, TicketPriority, TicketType } from '@/lib/api/gen'
+import type { OrganisationOptions, StaffOption, TicketOptions } from '@/lib/api/gen'
 import {
   addMessageMutation,
   createTicketMutation,
   getOrganisationOptionsOptions,
+  getTicketOptionsOptions,
   listRequestersOptions,
 } from '@/lib/api/gen/@tanstack/react-query.gen'
 import { invalidate } from '@/lib/api/queries'
 import { showFormError } from '@/lib/forms'
 import { guardRight } from '@/lib/guards'
 import { idOrNull, NONE, optionItems } from '@/lib/organisation'
-import { PRIORITIES, PRIORITY_LABEL, TYPE_LABEL } from '@/lib/tickets'
+import { classificationBody, classificationShape, classificationValues } from '@/lib/ticket-classification'
 import { ticketDescriptionField, ticketTitleField } from '@/lib/validation'
 
 export const Route = createFileRoute('/_app/tickets/new')({
@@ -40,20 +42,18 @@ const schema = z.object({
   location_id: z.string(),
   title: ticketTitleField,
   description: ticketDescriptionField,
-  type: z.string().min(1, t('Choose a type.')),
-  priority: z.string(),
+  ...classificationShape,
   tags: z.array(z.string()),
 })
 type Values = z.infer<typeof schema>
-
-const PRIORITY_ITEMS = Object.fromEntries(PRIORITIES.map((p) => [p, PRIORITY_LABEL[p]]))
 
 function NewTicketPage() {
   const { user } = Route.useRouteContext()
   const staff = user.role !== 'CUSTOMER'
   const options = useQuery(getOrganisationOptionsOptions())
   const requesters = useQuery({ ...listRequestersOptions(), enabled: staff })
-  const failed = options.error ?? requesters.error
+  const choices = useQuery(getTicketOptionsOptions())
+  const failed = options.error ?? choices.error ?? requesters.error
 
   return (
     <>
@@ -73,22 +73,30 @@ function NewTicketPage() {
       {failed ? (
         <ErrorState
           message={errorMessage(failed)}
-          onRetry={() => void Promise.all([options.refetch(), staff && requesters.refetch()])}
+          onRetry={() => void Promise.all([options.refetch(), choices.refetch(), staff && requesters.refetch()])}
         />
-      ) : !options.data || (staff && !requesters.data) ? (
+      ) : !options.data || !choices.data || (staff && !requesters.data) ? (
         <div className="max-w-2xl space-y-4 rounded-xl border bg-card p-6" aria-busy="true" aria-label={t('Loading')}>
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-14 w-full" />
           ))}
         </div>
       ) : (
-        <NewTicketForm options={options.data} requesters={requesters.data ?? []} />
+        <NewTicketForm options={options.data} choices={choices.data} requesters={requesters.data ?? []} />
       )}
     </>
   )
 }
 
-function NewTicketForm({ options, requesters }: { options: OrganisationOptions; requesters: StaffOption[] }) {
+function NewTicketForm({
+  options,
+  choices,
+  requesters,
+}: {
+  options: OrganisationOptions
+  choices: TicketOptions
+  requesters: StaffOption[]
+}) {
   const { user } = Route.useRouteContext()
   const staff = user.role !== 'CUSTOMER'
   const navigate = useNavigate()
@@ -105,8 +113,9 @@ function NewTicketForm({ options, requesters }: { options: OrganisationOptions; 
       location_id: NONE,
       title: '',
       description: '',
-      type: '',
-      priority: 'MEDIUM',
+      ...classificationValues(),
+      // Requesters have to choose one, once there are any.
+      category_id: staff || choices.categories.length === 0 ? NONE : '',
       tags: [],
     },
   })
@@ -126,8 +135,8 @@ function NewTicketForm({ options, requesters }: { options: OrganisationOptions; 
           location_id: idOrNull(values.location_id),
           title: values.title,
           description: values.description,
-          type: values.type as TicketType,
-          ...(staff ? { priority: values.priority as TicketPriority, tags: values.tags } : {}),
+          ...classificationBody(values, staff),
+          ...(staff ? { tags: values.tags } : {}),
         },
       })
       if (files.length > 0) {
@@ -178,24 +187,9 @@ function NewTicketForm({ options, requesters }: { options: OrganisationOptions; 
           description={t('What happened, what you expected, and the steps to see it again.')}
         />
         <FilePicker files={files} onChange={setFiles} disabled={busy} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <SelectField
-            control={form.control}
-            name="type"
-            label={t('Type')}
-            items={TYPE_LABEL}
-            placeholder={t('Choose a type')}
-          />
-          {staff && (
-            <SelectField
-              control={form.control}
-              name="priority"
-              label={t('Priority')}
-              items={PRIORITY_ITEMS}
-              description={t('Sets the due date.')}
-            />
-          )}
-        </div>
+        <FormProvider {...form}>
+          <ClassificationFields options={choices} staff={staff} />
+        </FormProvider>
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField control={form.control} name="department_id" label={t('Department')} items={departmentItems} />
           <SelectField control={form.control} name="location_id" label={t('Location')} items={locationItems} />

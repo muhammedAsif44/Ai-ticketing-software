@@ -8,7 +8,11 @@ import { defineConfig } from '@hey-api/openapi-ts'
 // have. This package alone uses TypeScript 6.
 export default defineConfig({
   input: './openapi.json',
-  output: '../../apps/web/src/lib/api/gen',
+  output: {
+    path: '../../apps/web/src/lib/api/gen',
+    // Fixed here, so a tsconfig.json in a parent folder cannot change the imports.
+    importFileExtension: null,
+  },
   plugins: [
     {
       name: '@hey-api/client-fetch',
